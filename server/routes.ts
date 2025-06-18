@@ -695,7 +695,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name,
         type: 'google-trends',
         userId,
-        isActive: true,
         apiUrl: `https://trends.google.com/trends/explore?q=${encodeURIComponent(keyword)}`,
         apiKey: null,
         config: {
@@ -753,7 +752,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           source: 'google-trends',
           sourceData: { sourceId, region: config.region },
           dateRange: { start: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), end: new Date() },
-          isActive: true,
           trackingFrequency: 'daily',
           status: 'active',
           userId

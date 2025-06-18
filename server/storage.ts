@@ -136,6 +136,7 @@ export class MemStorage implements IStorage {
       searchTerm: insertTrend.searchTerm,
       category: insertTrend.category || null,
       tags: Array.isArray(insertTrend.tags) ? insertTrend.tags : null,
+      sourceData: insertTrend.sourceData || null,
       dateRange: insertTrend.dateRange || null,
       trackingFrequency: insertTrend.trackingFrequency || 'daily',
       isActive: true,
@@ -208,11 +209,13 @@ export class MemStorage implements IStorage {
     const source: Source = {
       id,
       name: insertSource.name,
+      createdAt: new Date(),
       type: insertSource.type,
       userId: insertSource.userId || null,
-      config: insertSource.config || null,
       isActive: true,
-      createdAt: new Date(),
+      apiUrl: insertSource.apiUrl || null,
+      apiKey: insertSource.apiKey || null,
+      config: insertSource.config || null,
     };
     this.sources.set(id, source);
     return source;
