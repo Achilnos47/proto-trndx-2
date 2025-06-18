@@ -237,9 +237,9 @@ export class TrendCollectorService {
           author: post.subreddit,
           publishedAt: new Date(post.created_utc * 1000),
           source: 'reddit',
-          value: post.score,
+          value: String(post.score),
           mentions: 1,
-          sentiment: 0,
+          sentiment: "0.0",
           engagement: {
             score: post.score,
             comments: post.num_comments,
