@@ -117,9 +117,9 @@ export default function Register() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-white">Password</Label>
+                <Label htmlFor="password" className="text-navy">Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
                   <Input
                     id="password"
                     name="password"
@@ -127,7 +127,7 @@ export default function Register() {
                     placeholder="Enter your password"
                     value={formData.password}
                     onChange={handleChange}
-                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
+                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-navy placeholder:text-gray-500 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                     required
                   />
                 </div>
@@ -143,10 +143,10 @@ export default function Register() {
             </form>
 
             <div className="mt-6 text-center">
-              <p className="text-gray-400">
+              <p className="text-gray-600">
                 Already have an account?{' '}
                 <Link href="/">
-                  <Button variant="link" className="text-bright-mint hover:text-cyan-300 p-0">
+                  <Button variant="link" className="text-bright-mint hover:text-cyan-500 p-0">
                     Sign in here
                   </Button>
                 </Link>
