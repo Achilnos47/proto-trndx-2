@@ -78,7 +78,7 @@ export default function Register() {
                     placeholder="Doe"
                     value={formData.lastName}
                     onChange={handleChange}
-                    className="glass-card bg-white/5 border-white/20 text-white placeholder:text-gray-400"
+                    className="bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                   />
                 </div>
               </div>
@@ -93,7 +93,7 @@ export default function Register() {
                     placeholder="Enter your username"
                     value={formData.username}
                     onChange={handleChange}
-                    className="pl-10 glass-card bg-white/5 border-white/20 text-white placeholder:text-gray-400"
+                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                     required
                   />
                 </div>
@@ -110,7 +110,7 @@ export default function Register() {
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="pl-10 glass-card bg-white/5 border-white/20 text-white placeholder:text-gray-400"
+                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                     required
                   />
                 </div>
@@ -127,7 +127,7 @@ export default function Register() {
                     placeholder="Enter your password"
                     value={formData.password}
                     onChange={handleChange}
-                    className="pl-10 glass-card bg-white/5 border-white/20 text-white placeholder:text-gray-400"
+                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                     required
                   />
                 </div>
