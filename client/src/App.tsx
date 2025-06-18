@@ -12,6 +12,8 @@ import Trends from "@/pages/trends";
 import Sources from "@/pages/sources";
 import Analytics from "@/pages/analytics";
 import Tags from "@/pages/tags";
+import Collaboration from "@/pages/collaboration";
+import BoardDetail from "@/pages/board-detail";
 import Sidebar from "@/components/layout/sidebar";
 import OnboardingWizard from "@/components/onboarding/wizard";
 
@@ -61,6 +63,8 @@ function Router() {
         <Route path="/sources" component={Sources} />
         <Route path="/analytics" component={Analytics} />
         <Route path="/tags" component={Tags} />
+        <Route path="/collaboration" component={Collaboration} />
+        <Route path="/collaboration/boards/:id" component={BoardDetail} />
         <Route component={NotFound} />
       </Switch>
     </AuthenticatedLayout>

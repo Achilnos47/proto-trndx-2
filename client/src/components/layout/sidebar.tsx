@@ -29,8 +29,7 @@ const navItems = [
     label: 'Collaboration', 
     icon: Users, 
     color: 'text-gray-400',
-    tooltip: 'Share trend boards with your team',
-    disabled: true
+    tooltip: 'Share trend boards with your team'
   },
   { path: '/export', label: 'Export', icon: Download, color: 'text-gray-400', disabled: true },
 ];
