@@ -164,12 +164,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/trends", authenticateToken, async (req: Request, res: Response) => {
     try {
       const userId = (req as any).user.userId;
-      const trendData = insertTrendSchema.parse(req.body);
       
-      const trend = await storage.createTrend({
-        ...trendData,
+      const trendData = {
         userId,
-      });
+        name: req.body.name,
+        searchTerm: req.body.searchTerm,
+        description: req.body.description,
+        category: req.body.category,
+        source: req.body.source,
+        dateRange: req.body.dateRange,
+        trackingFrequency: req.body.trackingFrequency || 'daily',
+        status: 'active',
+        isActive: true
+      };
+      
+      const trend = await storage.createTrend(trendData);
+      
+      // Handle tags
+      if (req.body.tags && req.body.tags.length > 0) {
+        for (const tagId of req.body.tags) {
+          await storage.addTrendTag({ trendId: trend.id, tagId });
+        }
+      }
 
       await storage.addActivity({
         userId,
@@ -180,10 +196,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(trend);
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid input", errors: error.errors });
-      }
-      res.status(500).json({ message: "Internal server error" });
+      console.error("Error creating trend:", error);
+      res.status(500).json({ message: "Failed to create trend" });
     }
   });
 

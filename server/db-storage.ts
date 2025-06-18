@@ -153,4 +153,60 @@ export class DatabaseStorage implements IStorage {
     const result = await db.insert(activities).values(activity).returning();
     return result[0];
   }
+
+  // Search trends
+  async searchTrends(userId: number, query: string): Promise<Trend[]> {
+    return await db.select().from(trends)
+      .where(and(
+        eq(trends.userId, userId),
+        eq(trends.searchTerm, query)
+      ))
+      .orderBy(desc(trends.createdAt));
+  }
+
+  // Tags
+  async getTags(userId: number): Promise<Tag[]> {
+    return await db.select().from(tags)
+      .where(eq(tags.userId, userId))
+      .orderBy(desc(tags.createdAt));
+  }
+
+  async createTag(tag: InsertTag): Promise<Tag> {
+    const result = await db.insert(tags).values(tag).returning();
+    return result[0];
+  }
+
+  async deleteTag(id: number): Promise<boolean> {
+    const result = await db.delete(tags).where(eq(tags.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getTrendTags(trendId: number): Promise<Tag[]> {
+    const result = await db.select({
+      id: tags.id,
+      userId: tags.userId,
+      name: tags.name,
+      color: tags.color,
+      createdAt: tags.createdAt,
+    })
+    .from(trendTags)
+    .innerJoin(tags, eq(trendTags.tagId, tags.id))
+    .where(eq(trendTags.trendId, trendId));
+    
+    return result;
+  }
+
+  async addTrendTag(trendTag: InsertTrendTag): Promise<TrendTag> {
+    const result = await db.insert(trendTags).values(trendTag).returning();
+    return result[0];
+  }
+
+  async removeTrendTag(trendId: number, tagId: number): Promise<boolean> {
+    const result = await db.delete(trendTags)
+      .where(and(
+        eq(trendTags.trendId, trendId),
+        eq(trendTags.tagId, tagId)
+      ));
+    return result.rowCount > 0;
+  }
 }
