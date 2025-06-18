@@ -1,9 +1,10 @@
 import { eq, desc, and, gte } from 'drizzle-orm';
 import { db } from './db';
 import { 
-  users, trends, trendData, sources, analytics, notifications, activities,
+  users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags,
   type User, type InsertUser, type Trend, type InsertTrend, 
   type TrendData, type InsertTrendData, type Source, type InsertSource,
+  type Tag, type InsertTag, type TrendTag, type InsertTrendTag,
   type Analytics, type Notification, type InsertNotification,
   type Activity, type InsertActivity
 } from '../shared/schema';

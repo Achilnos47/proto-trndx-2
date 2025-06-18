@@ -20,6 +20,15 @@ export interface IStorage {
   createTrend(trend: InsertTrend): Promise<Trend>;
   updateTrend(id: number, updates: Partial<Trend>): Promise<Trend | undefined>;
   deleteTrend(id: number): Promise<boolean>;
+  searchTrends(userId: number, query: string): Promise<Trend[]>;
+
+  // Tags
+  getTags(userId: number): Promise<Tag[]>;
+  createTag(tag: InsertTag): Promise<Tag>;
+  deleteTag(id: number): Promise<boolean>;
+  getTrendTags(trendId: number): Promise<Tag[]>;
+  addTrendTag(trendTag: InsertTrendTag): Promise<TrendTag>;
+  removeTrendTag(trendId: number, tagId: number): Promise<boolean>;
 
   // Trend Data
   getTrendData(trendId: number, limit?: number): Promise<TrendData[]>;
