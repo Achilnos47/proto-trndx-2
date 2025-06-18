@@ -63,8 +63,8 @@ export default {
         },
         // TrndX Brand Colors
         navy: "var(--navy)",
-        "vibrant-red": "var(--vibrant-red)",
-        "bright-yellow": "var(--bright-yellow)",
+        "vibrant-pink": "var(--vibrant-pink)",
+        "bright-mint": "var(--bright-mint)",
       },
       keyframes: {
         "accordion-down": {
