@@ -11,6 +11,7 @@ import Register from "@/pages/register";
 import Trends from "@/pages/trends";
 import Sources from "@/pages/sources";
 import Analytics from "@/pages/analytics";
+import Tags from "@/pages/tags";
 import Sidebar from "@/components/layout/sidebar";
 import OnboardingWizard from "@/components/onboarding/wizard";
 
@@ -59,6 +60,7 @@ function Router() {
         <Route path="/trends" component={Trends} />
         <Route path="/sources" component={Sources} />
         <Route path="/analytics" component={Analytics} />
+        <Route path="/tags" component={Tags} />
         <Route component={NotFound} />
       </Switch>
     </AuthenticatedLayout>
