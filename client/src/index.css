@@ -27,28 +27,28 @@
   --radius: 0.75rem;
   
   /* TrndX Brand Colors */
-  --navy: hsl(222, 84%, 12%);
-  --vibrant-red: hsl(358, 100%, 67%);
-  --bright-yellow: hsl(76, 100%, 50%);
+  --navy: #1a1e3f;
+  --vibrant-red: #ff5a5f;
+  --bright-yellow: #d1fe00;
   --glass-white: hsla(0, 0%, 100%, 0.1);
   --glass-dark: hsla(222, 84%, 12%, 0.8);
   
   /* Chart colors */
-  --chart-1: hsl(76, 100%, 50%);
-  --chart-2: hsl(358, 100%, 67%);
-  --chart-3: hsl(197, 90%, 54%);
-  --chart-4: hsl(271, 91%, 65%);
-  --chart-5: hsl(28, 100%, 60%);
+  --chart-1: #d1fe00;
+  --chart-2: #ff5a5f;
+  --chart-3: #1a1e3f;
+  --chart-4: #8b5cf6;
+  --chart-5: #06b6d4;
   
   /* Sidebar colors */
-  --sidebar-background: hsla(222, 84%, 12%, 0.8);
+  --sidebar-background: rgba(26, 30, 63, 0.8);
   --sidebar-foreground: hsl(210, 40%, 98%);
-  --sidebar-primary: hsl(76, 100%, 50%);
-  --sidebar-primary-foreground: hsl(222, 84%, 12%);
-  --sidebar-accent: hsla(0, 0%, 100%, 0.1);
+  --sidebar-primary: #d1fe00;
+  --sidebar-primary-foreground: #1a1e3f;
+  --sidebar-accent: rgba(255, 255, 255, 0.1);
   --sidebar-accent-foreground: hsl(210, 40%, 98%);
-  --sidebar-border: hsla(0, 0%, 100%, 0.1);
-  --sidebar-ring: hsl(76, 100%, 50%);
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #d1fe00;
 }
 
 .dark {
@@ -62,8 +62,8 @@
   --card-foreground: hsl(210, 40%, 98%);
   --border: hsl(217, 32%, 12%);
   --input: hsl(217, 32%, 12%);
-  --primary: hsl(76, 100%, 50%);
-  --primary-foreground: hsl(222, 84%, 12%);
+  --primary: #d1fe00;
+  --primary-foreground: #1a1e3f;
   --secondary: hsl(217, 32%, 12%);
   --secondary-foreground: hsl(210, 40%, 98%);
   --accent: hsl(217, 32%, 12%);
@@ -79,9 +79,10 @@
   }
 
   body {
-    @apply bg-gradient-to-br from-slate-800 via-slate-800 to-slate-900 text-foreground;
+    background: linear-gradient(135deg, #1a1e3f 0%, #2a2f5f 50%, #1a1e3f 100%);
     font-family: 'Montserrat', sans-serif;
     min-height: 100vh;
+    color: hsl(210, 40%, 98%);
   }
 
   html {
@@ -95,7 +96,9 @@
   }
   
   .glass-nav {
-    @apply bg-slate-800/80 backdrop-blur-xl border-r border-white/10;
+    background: rgba(26, 30, 63, 0.8);
+    backdrop-filter: blur(12px);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
   }
   
   .gradient-text {
@@ -114,18 +117,19 @@
   }
   
   .fab {
-    @apply fixed bottom-8 right-8 z-50 w-14 h-14 rounded-2xl text-slate-800 hover:scale-110 transition-all duration-300 shadow-lg;
-    background: linear-gradient(135deg, var(--vibrant-red), var(--bright-yellow));
+    @apply fixed bottom-8 right-8 z-50 w-14 h-14 rounded-2xl hover:scale-110 transition-all duration-300 shadow-lg;
+    background: linear-gradient(135deg, #ff5a5f, #d1fe00);
+    color: #1a1e3f;
   }
   
   .notification-badge {
-    background: linear-gradient(135deg, var(--vibrant-red), hsl(358, 100%, 75%));
+    background: linear-gradient(135deg, #ff5a5f, #ff7a7e);
     @apply animate-pulse;
   }
   
   .trend-arrow {
-    color: var(--bright-yellow);
-    filter: drop-shadow(0 0 8px var(--bright-yellow));
+    color: #d1fe00;
+    filter: drop-shadow(0 0 8px #d1fe00);
   }
   
   .sidebar-item {
