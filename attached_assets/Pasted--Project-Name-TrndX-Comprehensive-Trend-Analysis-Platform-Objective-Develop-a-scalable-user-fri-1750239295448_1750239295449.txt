@@ -1,0 +1,114 @@
+
+Project Name: TrndX - Comprehensive Trend Analysis Platform
+Objective: Develop a scalable, user-friendly trend analysis platform named TrndX to aggregate, track, analyze, and visualize trends from multiple data sources (automated via APIs and manual entry). The platform targets individuals, businesses, and researchers by providing actionable insights through advanced analytics, collaboration tools, and customizable dashboards. This project will be built in Replit with a focus on an MVP for initial testing and demonstration.
+Brand Identity:
+Primary Color: #1a1e3f (Dark Navy)
+Accent 1: #ff5a5f (Vibrant Red)
+Accent 2: #d1fe00 (Bright Yellow)
+Font: Montserrat (Google Fonts)
+Design Style: Glassmorphism with modern animations for a sleek, futuristic look
+Logo Concept: Incorporate an upward trending arrow to symbolize growth and trends
+Target Audience: Market researchers, content creators, business analysts, academic researchers, marketing teams, and investors.
+Core Features to Implement (MVP Focus with Ease of Use & User Value):
+Dual Tracking System:
+API-based tracking for Reddit (via PRAW); mock Google Trends with sample data.
+Manual entry system for offline sources via a "Sources" area with a quick-add floating action button (FAB).
+Advanced Analytics Engine:
+Basic trend analysis (momentum, volatility) using NumPy.
+Simple forecasting with scikit-learn.
+Trend comparison tool with side-by-side charts for 2-3 trends.
+Comprehensive Data Management:
+Trends, Notes, and Statistics with categorization and tagging.
+Source Integration:
+Reddit integration and manual entry for other sources.
+Collaboration System (Simplified):
+Shared trend boards as a UI mock.
+Dashboard & Visualization:
+Simple dashboard with charts using Recharts and pre-configured layout presets (e.g., “Marketing Focus”).
+Static widgets with Glassmorphism styling.
+Add a “Top Trends” widget as mock UI for community insights.
+Export & Automation:
+Basic export to CSV/JSON.
+Mock automated reports as UI placeholder.
+Tiered Account System (Mock):
+FREE tier functional; others as UI mocks.
+Ease of Use Additions:
+Guided onboarding wizard with skippable steps in React.
+Simplified navigation sidebar using Material-UI.
+Contextual tooltips for complex features (e.g., volatility).
+User Value Additions:
+In-app trend alert notifications for significant changes (mock email delivery).
+Personalized trend suggestions based on hardcoded rules or user categories.
+Mock gamification badges in user profile as static UI.
+Tech Stack (Adjusted for Replit):
+Backend: Python with FastAPI for RESTful APIs; SQLite (via SQLAlchemy) for lightweight database storage.
+Frontend: React.js with Material-UI for UI components and Recharts for visualizations; CSS for Glassmorphism effects.
+Analytics: NumPy for calculations; scikit-learn for basic forecasting.
+Authentication: JWT for user login (via FastAPI and python-jose).
+API Integrations: Reddit (PRAW); mock others with static JSON due to Replit constraints.
+Version Control: Git in Replit for basic commits; plan for GitHub export.
+Deployment: Replit-hosted demo for MVP; plan for Heroku/AWS post-MVP.
+Development Phases in Replit (MVP Focus, ~25-35 Days):
+Setup & Environment (Day 1-2):
+Create Replit project with Python (FastAPI) and Node.js (React) environments.
+Install dependencies (FastAPI, Uvicorn, SQLAlchemy, React, Material-UI, Recharts).
+Set up basic file structure (backend/, frontend/).
+Database Schema & Models (Day 3-5):
+Design SQLite database with ~10 core models (User, Trend, Source, Note, etc.) using SQLAlchemy.
+Define relationships (e.g., User-to-Trend, Trend-to-Source).
+Authentication & User Management (Day 6-8):
+Implement JWT-based login/registration in FastAPI.
+Create basic user profile with space for gamification badges (mock UI).
+Core Features: Trends & Sources (Day 9-12):
+Build FastAPI endpoints for CRUD operations on Trends and Sources.
+Connect Reddit API (PRAW) or mock with sample data.
+Add quick-add FAB for trends/sources in React.
+Analytics Engine (Day 13-15):
+Implement momentum/volatility calculations with NumPy in FastAPI.
+Add basic forecasting with scikit-learn.
+Include trend comparison logic in FastAPI and display in React chart.
+Dashboard & Visualization (Day 16-19):
+Build dashboard with layout presets (hardcoded JSON) and mock “Top Trends” widget.
+Add personalized suggestions as a sidebar card (mock or rule-based).
+Use Recharts for trend graphs; style with Glassmorphism CSS.
+Export & Collaboration Mock (Day 20-21):
+Add CSV/JSON export endpoint in FastAPI; mock PDF as placeholder.
+Create static UI for shared boards in React.
+Ease of Use Features (Day 22-24):
+Implement onboarding wizard and navigation sidebar in React.
+Add tooltips for key UI elements with Material-UI.
+User Value Features (Day 25-27):
+Build in-app notification system for trend alerts (bell icon, list).
+Mock gamification badges and community insights in UI.
+Polish & Testing (Day 28-31):
+Fix UI bugs in Replit’s preview window; ensure mobile responsiveness.
+Test API endpoints manually with tools like Postman or Replit’s console.
+Add basic error handling for API calls.
+Documentation & Demo Prep (Day 32-35):
+Write a README in Replit describing project setup, features, and usage.
+Share the Replit project link for demo purposes or export code to GitHub.
+Note limitations (e.g., no persistent data, mock APIs) in documentation.
+Deliverables:
+Functional TrndX MVP running in Replit with core features (trend tracking, basic analytics, dashboard).
+Source code accessible in Replit (or exported to GitHub).
+Simple README for project overview and usage instructions.
+Demo-ready app in Replit’s hosted environment for showcasing.
+Specific Requests for Replit Assistance:
+Help set up FastAPI and React.js environments in Replit, including dependency installation via requirements.txt and package.json.
+Generate boilerplate code for FastAPI routes, SQLAlchemy models, and React components.
+Provide snippets for basic NumPy analytics (e.g., calculating trend momentum) and Recharts integration for charts.
+Assist with JWT authentication setup in FastAPI and connecting it to React frontend.
+Suggest minimal CSS for Glassmorphism effects (e.g., backdrop-filter) in React.
+Help troubleshoot Replit-specific issues like package conflicts, storage resets, or API rate limits.
+Provide guidance on exporting data or code from Replit for future deployment on Heroku or AWS.
+Help design a simple onboarding wizard in React with Material-UI modals or steps.
+Provide CSS snippets for a floating action button (FAB) and Glassmorphism effects.
+Assist with building a trend comparison chart using Recharts for side-by-side data.
+Suggest logic for basic trend alerts (e.g., threshold checks in FastAPI with NumPy).
+Help create a navigation sidebar with Material-UI Drawer and tooltip components.
+Provide mock data or rules for personalized trend suggestions in the dashboard.
+Notes:
+Focus on MVP features (core trend tracking, basic analytics, dashboard, authentication) due to Replit’s resource and persistence limitations.
+Use mock data for APIs (except Reddit if feasible) to avoid rate limits or connectivity issues in Replit.
+Plan for a full deployment outside Replit (e.g., Heroku, AWS) post-MVP to enable real-time features, persistent storage, and advanced integrations.
+Ensure code is lightweight and modular for easy migration from Replit to a production environment.
