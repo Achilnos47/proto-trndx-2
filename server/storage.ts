@@ -73,13 +73,15 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.currentId++;
     const user: User = {
-      ...insertUser,
       id,
+      username: insertUser.username,
+      email: insertUser.email,
+      password: insertUser.password,
+      firstName: insertUser.firstName || null,
+      lastName: insertUser.lastName || null,
       plan: "FREE",
       onboarded: false,
       createdAt: new Date(),
-      firstName: insertUser.firstName || null,
-      lastName: insertUser.lastName || null,
     };
     this.users.set(id, user);
     return user;
@@ -105,8 +107,9 @@ export class MemStorage implements IStorage {
   async createTrend(insertTrend: InsertTrend): Promise<Trend> {
     const id = this.currentId++;
     const trend: Trend = {
-      ...insertTrend,
       id,
+      name: insertTrend.name,
+      source: insertTrend.source,
       userId: insertTrend.userId || null,
       category: insertTrend.category || null,
       description: insertTrend.description || null,
@@ -143,8 +146,8 @@ export class MemStorage implements IStorage {
   async addTrendData(insertData: InsertTrendData): Promise<TrendData> {
     const id = this.currentId++;
     const data: TrendData = {
-      ...insertData,
       id,
+      value: insertData.value,
       trendId: insertData.trendId || null,
       mentions: insertData.mentions || null,
       sentiment: insertData.sentiment || null,
@@ -174,8 +177,9 @@ export class MemStorage implements IStorage {
   async createSource(insertSource: InsertSource): Promise<Source> {
     const id = this.currentId++;
     const source: Source = {
-      ...insertSource,
       id,
+      name: insertSource.name,
+      type: insertSource.type,
       userId: insertSource.userId || null,
       config: insertSource.config || null,
       isActive: true,
@@ -223,8 +227,10 @@ export class MemStorage implements IStorage {
   async createNotification(insertNotification: InsertNotification): Promise<Notification> {
     const id = this.currentId++;
     const notification: Notification = {
-      ...insertNotification,
       id,
+      type: insertNotification.type,
+      title: insertNotification.title,
+      message: insertNotification.message,
       userId: insertNotification.userId || null,
       metadata: insertNotification.metadata || null,
       isRead: false,
@@ -252,8 +258,9 @@ export class MemStorage implements IStorage {
   async addActivity(insertActivity: InsertActivity): Promise<Activity> {
     const id = this.currentId++;
     const activity: Activity = {
-      ...insertActivity,
       id,
+      type: insertActivity.type,
+      description: insertActivity.description,
       userId: insertActivity.userId || null,
       metadata: insertActivity.metadata || null,
       createdAt: new Date(),

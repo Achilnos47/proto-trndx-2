@@ -114,7 +114,7 @@
   }
   
   .fab {
-    @apply fixed bottom-8 right-8 z-50 w-14 h-14 rounded-2xl text-navy hover:scale-110 transition-all duration-300 shadow-lg;
+    @apply fixed bottom-8 right-8 z-50 w-14 h-14 rounded-2xl text-slate-800 hover:scale-110 transition-all duration-300 shadow-lg;
     background: linear-gradient(135deg, var(--vibrant-red), var(--bright-yellow));
   }
   
@@ -141,7 +141,7 @@
   }
   
   .tooltip {
-    @apply bg-navy/90 backdrop-blur-md border border-white/20;
+    @apply bg-slate-800/90 backdrop-blur-md border border-white/20;
   }
 }
 
