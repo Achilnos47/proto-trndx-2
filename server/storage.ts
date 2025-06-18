@@ -1,7 +1,9 @@
 import { 
-  users, trends, trendData, sources, analytics, notifications, activities,
+  users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags, sourceTags,
   type User, type InsertUser, type Trend, type InsertTrend, 
   type TrendData, type InsertTrendData, type Source, type InsertSource,
+  type Tag, type InsertTag, type TrendTag, type InsertTrendTag,
+  type SourceTag, type InsertSourceTag,
   type Analytics, type Notification, type InsertNotification,
   type Activity, type InsertActivity
 } from "@shared/schema";
@@ -22,13 +24,20 @@ export interface IStorage {
   deleteTrend(id: number): Promise<boolean>;
   searchTrends(userId: number, query: string): Promise<Trend[]>;
 
-  // Tags
-  getTags(userId: number): Promise<Tag[]>;
+  // Tags - Global tagging system
+  getTags(): Promise<Tag[]>;
   createTag(tag: InsertTag): Promise<Tag>;
+  updateTag(id: number, updates: Partial<Tag>): Promise<Tag | undefined>;
   deleteTag(id: number): Promise<boolean>;
+  getTagStats(): Promise<{ totalTags: number; totalAssignments: number }>;
+  
+  // Tag assignments
   getTrendTags(trendId: number): Promise<Tag[]>;
   addTrendTag(trendTag: InsertTrendTag): Promise<TrendTag>;
   removeTrendTag(trendId: number, tagId: number): Promise<boolean>;
+  getSourceTags(sourceId: number): Promise<Tag[]>;
+  addSourceTag(sourceTag: InsertSourceTag): Promise<SourceTag>;
+  removeSourceTag(sourceId: number, tagId: number): Promise<boolean>;
 
   // Trend Data
   getTrendData(trendId: number, limit?: number): Promise<TrendData[]>;

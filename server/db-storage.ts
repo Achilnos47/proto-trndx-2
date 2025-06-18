@@ -1,10 +1,11 @@
 import { eq, desc, and, gte } from 'drizzle-orm';
 import { db } from './db';
 import { 
-  users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags,
+  users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags, sourceTags,
   type User, type InsertUser, type Trend, type InsertTrend, 
   type TrendData, type InsertTrendData, type Source, type InsertSource,
   type Tag, type InsertTag, type TrendTag, type InsertTrendTag,
+  type SourceTag, type InsertSourceTag,
   type Analytics, type Notification, type InsertNotification,
   type Activity, type InsertActivity
 } from '../shared/schema';
@@ -206,6 +207,74 @@ export class DatabaseStorage implements IStorage {
       .where(and(
         eq(trendTags.trendId, trendId),
         eq(trendTags.tagId, tagId)
+      ));
+    return result.rowCount > 0;
+  }
+
+  // Global Tags - Comprehensive tagging system
+  async getTags(): Promise<Tag[]> {
+    return await db.select().from(tags).orderBy(tags.name);
+  }
+
+  async createTag(tag: InsertTag): Promise<Tag> {
+    const result = await db.insert(tags).values(tag).returning();
+    return result[0];
+  }
+
+  async updateTag(id: number, updates: Partial<Tag>): Promise<Tag | undefined> {
+    const result = await db.update(tags).set(updates).where(eq(tags.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteTag(id: number): Promise<boolean> {
+    // Check if tag is being used
+    const trendTagUsage = await db.select().from(trendTags).where(eq(trendTags.tagId, id)).limit(1);
+    const sourceTagUsage = await db.select().from(sourceTags).where(eq(sourceTags.tagId, id)).limit(1);
+    
+    if (trendTagUsage.length > 0 || sourceTagUsage.length > 0) {
+      throw new Error('Cannot delete tag: it is currently assigned to trends or sources');
+    }
+    
+    const result = await db.delete(tags).where(eq(tags.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getTagStats(): Promise<{ totalTags: number; totalAssignments: number }> {
+    const totalTagsResult = await db.select().from(tags);
+    const trendTagsResult = await db.select().from(trendTags);
+    const sourceTagsResult = await db.select().from(sourceTags);
+    
+    return {
+      totalTags: totalTagsResult.length,
+      totalAssignments: trendTagsResult.length + sourceTagsResult.length
+    };
+  }
+
+  // Source Tags
+  async getSourceTags(sourceId: number): Promise<Tag[]> {
+    const result = await db
+      .select({
+        id: tags.id,
+        name: tags.name,
+        color: tags.color,
+        createdAt: tags.createdAt
+      })
+      .from(sourceTags)
+      .innerJoin(tags, eq(sourceTags.tagId, tags.id))
+      .where(eq(sourceTags.sourceId, sourceId));
+    return result;
+  }
+
+  async addSourceTag(sourceTag: InsertSourceTag): Promise<SourceTag> {
+    const result = await db.insert(sourceTags).values(sourceTag).returning();
+    return result[0];
+  }
+
+  async removeSourceTag(sourceId: number, tagId: number): Promise<boolean> {
+    const result = await db.delete(sourceTags)
+      .where(and(
+        eq(sourceTags.sourceId, sourceId),
+        eq(sourceTags.tagId, tagId)
       ));
     return result.rowCount > 0;
   }

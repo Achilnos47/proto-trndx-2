@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { hashPassword, verifyPassword, generateToken, verifyToken, extractTokenFromHeader } from "./services/auth";
 import { redditService } from "./services/reddit";
 import { analyticsService } from "./services/analytics";
-import { insertUserSchema, insertTrendSchema, insertSourceSchema, insertNotificationSchema, insertActivitySchema } from "@shared/schema";
+import { insertUserSchema, insertTrendSchema, insertSourceSchema, insertNotificationSchema, insertActivitySchema, insertTagSchema, insertTrendTagSchema, insertSourceTagSchema } from "@shared/schema";
 import { z } from "zod";
 
 // Auth middleware
