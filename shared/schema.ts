@@ -41,7 +41,7 @@ export const trendData = pgTable("trend_data", {
   author: text("author"),
   publishedAt: timestamp("published_at"),
   source: text("source").notNull(), // Which API/platform this came from
-  value: decimal("value", { precision: 10, scale: 2 }).notNull(),
+  value: text("value").notNull(),
   mentions: integer("mentions").default(0),
   sentiment: decimal("sentiment", { precision: 3, scale: 2 }), // -1 to 1
   engagement: jsonb("engagement"), // likes, shares, comments, etc.

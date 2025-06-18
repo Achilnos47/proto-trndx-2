@@ -43,7 +43,7 @@ export class NewsAPIService implements APIService {
       author: article.author,
       publishedAt: new Date(article.publishedAt),
       source: 'news_api',
-      value: 1,
+      value: "1",
       mentions: 1,
       sentiment: 0,
       engagement: {
@@ -96,7 +96,7 @@ export class TwitterAPIService implements APIService {
       author: tweet.author_id,
       publishedAt: new Date(tweet.created_at),
       source: 'twitter',
-      value: tweet.public_metrics?.like_count || 1,
+      value: String(tweet.public_metrics?.like_count || 1),
       mentions: 1,
       sentiment: 0,
       engagement: {

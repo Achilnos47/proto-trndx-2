@@ -240,34 +240,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/trends/:id/collect", authenticateToken, async (req: Request, res: Response) => {
     try {
-      const id = parseInt(req.params.id);
-      const trend = await storage.getTrend(id);
+      const trendId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
       
-      if (!trend || trend.userId !== (req as any).user.userId) {
+      const trend = await storage.getTrend(trendId);
+      if (!trend || trend.userId !== userId) {
         return res.status(404).json({ message: "Trend not found" });
       }
 
-      let trendData;
+      // Get user's API sources
+      const sources = await storage.getSources(userId);
+      const activeSources = sources.filter(s => s.isActive);
       
+      if (activeSources.length === 0) {
+        return res.status(400).json({ message: "No active data sources configured" });
+      }
+
+      // For now, use Reddit as primary source
+      let trendData;
       if (trend.source === 'reddit') {
         const sourceData = trend.sourceData as any;
         trendData = await redditService.collectTrendData(
-          id, 
+          trendId, 
           sourceData?.subreddit || 'all', 
-          sourceData?.query || trend.name
+          trend.searchTerm || trend.name
         );
       } else {
-        // Manual data collection would be handled differently
-        return res.status(400).json({ message: "Manual data collection not supported via API" });
+        return res.status(400).json({ message: "Data source not yet implemented" });
       }
 
       const savedData = await storage.addTrendData(trendData);
       
       await storage.addActivity({
-        userId: (req as any).user.userId,
+        userId,
         type: "data_collected",
         description: `Collected data for trend: ${trend.name}`,
-        metadata: { trendId: id, mentions: trendData.mentions },
+        metadata: { trendId, mentions: trendData.mentions },
       });
 
       res.json(savedData);
@@ -305,6 +313,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Tags routes
+  app.get("/api/tags", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const tags = await storage.getTags(userId);
+      res.json(tags);
+    } catch (error) {
+      console.error("Error fetching tags:", error);
+      res.status(500).json({ message: "Failed to fetch tags" });
+    }
+  });
+
+  app.post("/api/tags", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const tagData = {
+        userId,
+        name: req.body.name,
+        color: req.body.color || '#3b82f6'
+      };
+      
+      const tag = await storage.createTag(tagData);
+      res.status(201).json(tag);
+    } catch (error) {
+      console.error("Error creating tag:", error);
+      res.status(500).json({ message: "Failed to create tag" });
     }
   });
 
