@@ -82,7 +82,12 @@
     background: linear-gradient(135deg, #1a1e3f 0%, #2a2f5f 50%, #1a1e3f 100%);
     font-family: 'Montserrat', sans-serif;
     min-height: 100vh;
-    color: hsl(210, 40%, 98%);
+    color: hsl(var(--foreground));
+  }
+
+  .light body {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
+    color: hsl(var(--foreground));
   }
 
   html {
