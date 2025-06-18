@@ -50,7 +50,7 @@ export default function Sidebar() {
   const unreadCount = notifications?.filter((n: any) => !n.isRead).length || 0;
 
   return (
-    <nav className="w-64 h-screen flex flex-col sticky top-0 bg-sidebar-background border-r border-sidebar-border">
+    <nav className="w-64 h-screen flex flex-col sticky top-0 bg-sidebar border-r border-sidebar-border">
       {/* Logo */}
       <div className="p-6 pb-4">
         <div className="flex items-center space-x-3">
@@ -76,7 +76,7 @@ export default function Sidebar() {
               variant="ghost"
               asChild={!item.disabled}
               className={`sidebar-item w-full justify-start px-4 py-3 h-auto ${
-                isActive ? 'bg-white/10' : 'hover:bg-white/10'
+                isActive ? 'bg-sidebar-accent' : 'hover:bg-sidebar-accent'
               } ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
               disabled={item.disabled}
             >
