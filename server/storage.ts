@@ -1,11 +1,15 @@
 import { 
   users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags, sourceTags,
+  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments,
   type User, type InsertUser, type Trend, type InsertTrend, 
   type TrendData, type InsertTrendData, type Source, type InsertSource,
   type Tag, type InsertTag, type TrendTag, type InsertTrendTag,
   type SourceTag, type InsertSourceTag,
   type Analytics, type Notification, type InsertNotification,
-  type Activity, type InsertActivity
+  type Activity, type InsertActivity,
+  type TrendBoard, type InsertTrendBoard, type BoardTrend, type InsertBoardTrend,
+  type BoardInvitation, type InsertBoardInvitation, type BoardLike, type InsertBoardLike,
+  type BoardComment, type InsertBoardComment
 } from "@shared/schema";
 
 export interface IStorage {
@@ -340,6 +344,13 @@ export class MemStorage implements IStorage {
   private tags: Map<number, Tag> = new Map();
   private trendTagMap: Map<number, TrendTag> = new Map();
   private sourceTagMap: Map<number, SourceTag> = new Map();
+  
+  // Collaboration Area storage
+  private trendBoards: Map<number, TrendBoard> = new Map();
+  private boardTrends: Map<number, BoardTrend> = new Map();
+  private boardInvitations: Map<number, BoardInvitation> = new Map();
+  private boardLikes: Map<number, BoardLike> = new Map();
+  private boardComments: Map<number, BoardComment> = new Map();
 
   async getTags(): Promise<Tag[]> {
     return Array.from(this.tags.values());
@@ -456,6 +467,249 @@ export class MemStorage implements IStorage {
         await this.createTag(tag);
       }
     }
+  }
+
+  // Collaboration Area Implementation
+  async getTrendBoards(userId?: number, visibility?: string, sortBy?: string, search?: string, limit: number = 20, offset: number = 0): Promise<TrendBoard[]> {
+    let boards = Array.from(this.trendBoards.values());
+    
+    // Filter by visibility
+    if (visibility) {
+      boards = boards.filter(board => board.visibility === visibility);
+    }
+    
+    // Filter by search term
+    if (search) {
+      boards = boards.filter(board => 
+        board.title.toLowerCase().includes(search.toLowerCase()) ||
+        board.description?.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+    
+    // Sort boards
+    if (sortBy === 'newest') {
+      boards.sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
+    } else if (sortBy === 'oldest') {
+      boards.sort((a, b) => new Date(a.createdAt!).getTime() - new Date(b.createdAt!).getTime());
+    } else if (sortBy === 'most_liked') {
+      boards.sort((a, b) => b.likesCount - a.likesCount);
+    }
+    
+    // Apply pagination
+    return boards.slice(offset, offset + limit);
+  }
+
+  async getTrendBoard(id: number): Promise<TrendBoard | undefined> {
+    return this.trendBoards.get(id);
+  }
+
+  async createTrendBoard(board: InsertTrendBoard): Promise<TrendBoard> {
+    const id = this.currentId++;
+    const newBoard: TrendBoard = {
+      id,
+      title: board.title,
+      description: board.description,
+      creatorId: board.creatorId,
+      visibility: board.visibility || 'private',
+      likesCount: 0,
+      teamId: board.teamId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.trendBoards.set(id, newBoard);
+    return newBoard;
+  }
+
+  async updateTrendBoard(id: number, updates: Partial<TrendBoard>): Promise<TrendBoard | undefined> {
+    const board = this.trendBoards.get(id);
+    if (!board) return undefined;
+    
+    const updatedBoard = { ...board, ...updates, updatedAt: new Date() };
+    this.trendBoards.set(id, updatedBoard);
+    return updatedBoard;
+  }
+
+  async deleteTrendBoard(id: number): Promise<boolean> {
+    return this.trendBoards.delete(id);
+  }
+
+  async getBoardTrends(boardId: number): Promise<{ trend: Trend; notes?: string; addedAt: Date }[]> {
+    const boardTrends = Array.from(this.boardTrends.values())
+      .filter(bt => bt.boardId === boardId);
+    
+    return boardTrends.map(bt => {
+      const trend = this.trends.get(bt.trendId);
+      return {
+        trend: trend!,
+        notes: bt.notes || undefined,
+        addedAt:  bt.addedAt || new Date()
+      };
+    });
+  }
+
+  async addTrendToBoard(boardTrend: InsertBoardTrend): Promise<BoardTrend> {
+    const id = this.currentId++;
+    const newBoardTrend: BoardTrend = {
+      id,
+      boardId: boardTrend.boardId,
+      trendId: boardTrend.trendId,
+      notes: boardTrend.notes,
+      addedAt: new Date(),
+    };
+    this.boardTrends.set(id, newBoardTrend);
+    return newBoardTrend;
+  }
+
+  async removeTrendFromBoard(boardId: number, trendId: number): Promise<boolean> {
+    for (const [id, bt] of Array.from(this.boardTrends.entries())) {
+      if (bt.boardId === boardId && bt.trendId === trendId) {
+        this.boardTrends.delete(id);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async getBoardInvitations(userId: number): Promise<BoardInvitation[]> {
+    return Array.from(this.boardInvitations.values())
+      .filter(invitation => invitation.userId === userId);
+  }
+
+  async createBoardInvitation(invitation: InsertBoardInvitation): Promise<BoardInvitation> {
+    const id = this.currentId++;
+    const newInvitation: BoardInvitation = {
+      id,
+      boardId: invitation.boardId,
+      userId: invitation.userId,
+      role: invitation.role || 'viewer',
+      status: 'pending',
+      invitedBy: invitation.invitedBy,
+      invitedAt: new Date(),
+      respondedAt: null,
+    };
+    this.boardInvitations.set(id, newInvitation);
+    return newInvitation;
+  }
+
+  async updateInvitationStatus(id: number, status: string): Promise<BoardInvitation | undefined> {
+    const invitation = this.boardInvitations.get(id);
+    if (!invitation) return undefined;
+    
+    const updatedInvitation = { ...invitation, status, respondedAt: new Date() };
+    this.boardInvitations.set(id, updatedInvitation);
+    return updatedInvitation;
+  }
+
+  async getBoardCollaborators(boardId: number): Promise<{ user: User; role: string; status: string }[]> {
+    const invitations = Array.from(this.boardInvitations.values())
+      .filter(inv => inv.boardId === boardId && inv.status === 'accepted');
+    
+    return invitations.map(inv => {
+      const user = this.users.get(inv.userId);
+      return {
+        user: user!,
+        role: inv.role,
+        status: inv.status
+      };
+    });
+  }
+
+  async getBoardLikes(boardId: number): Promise<number> {
+    return Array.from(this.boardLikes.values())
+      .filter(like => like.boardId === boardId).length;
+  }
+
+  async toggleBoardLike(like: InsertBoardLike): Promise<boolean> {
+    // Check if like already exists
+    for (const [id, existingLike] of Array.from(this.boardLikes.entries())) {
+      if (existingLike.boardId === like.boardId && existingLike.userId === like.userId) {
+        this.boardLikes.delete(id);
+        // Update board likes count
+        const board = this.trendBoards.get(like.boardId);
+        if (board) {
+          board.likesCount = Math.max(0, board.likesCount - 1);
+          this.trendBoards.set(like.boardId, board);
+        }
+        return false; // Unliked
+      }
+    }
+    
+    // Add new like
+    const id = this.currentId++;
+    const newLike: BoardLike = {
+      id,
+      boardId: like.boardId,
+      userId: like.userId,
+      createdAt: new Date(),
+    };
+    this.boardLikes.set(id, newLike);
+    
+    // Update board likes count
+    const board = this.trendBoards.get(like.boardId);
+    if (board) {
+      board.likesCount += 1;
+      this.trendBoards.set(like.boardId, board);
+    }
+    
+    return true; // Liked
+  }
+
+  async getBoardComments(boardId: number): Promise<{ comment: BoardComment; user: User }[]> {
+    const comments = Array.from(this.boardComments.values())
+      .filter(comment => comment.boardId === boardId)
+      .sort((a, b) => new Date(a.createdAt!).getTime() - new Date(b.createdAt!).getTime());
+    
+    return comments.map(comment => {
+      const user = this.users.get(comment.userId);
+      return {
+        comment,
+        user: user!
+      };
+    });
+  }
+
+  async addBoardComment(comment: InsertBoardComment): Promise<BoardComment> {
+    const id = this.currentId++;
+    const newComment: BoardComment = {
+      id,
+      boardId: comment.boardId,
+      userId: comment.userId,
+      content: comment.content,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.boardComments.set(id, newComment);
+    return newComment;
+  }
+
+  async canAccessBoard(boardId: number, userId: number): Promise<boolean> {
+    const board = this.trendBoards.get(boardId);
+    if (!board) return false;
+    
+    // Creator can always access
+    if (board.creatorId === userId) return true;
+    
+    // Public boards can be accessed by anyone
+    if (board.visibility === 'public') return true;
+    
+    // Private boards require invitation
+    return Array.from(this.boardInvitations.values()).some(
+      inv => inv.boardId === boardId && inv.userId === userId && inv.status === 'accepted'
+    );
+  }
+
+  async canEditBoard(boardId: number, userId: number): Promise<boolean> {
+    const board = this.trendBoards.get(boardId);
+    if (!board) return false;
+    
+    // Creator can always edit
+    if (board.creatorId === userId) return true;
+    
+    // Check if user has editor role
+    return Array.from(this.boardInvitations.values()).some(
+      inv => inv.boardId === boardId && inv.userId === userId && 
+             inv.status === 'accepted' && inv.role === 'editor'
+    );
   }
 }
 

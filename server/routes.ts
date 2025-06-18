@@ -803,6 +803,298 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Collaboration Area - Trend Boards API
+  app.get("/api/boards", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const { visibility, sortBy, search, limit, offset } = req.query;
+      const boards = await storage.getTrendBoards(
+        undefined,
+        visibility as string,
+        sortBy as string,
+        search as string,
+        limit ? parseInt(limit as string) : 20,
+        offset ? parseInt(offset as string) : 0
+      );
+      res.json(boards);
+    } catch (error) {
+      logger.error("Error fetching boards:", error);
+      res.status(500).json({ message: "Failed to fetch boards" });
+    }
+  });
+
+  app.post("/api/boards", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const boardData = { ...req.body, creatorId: userId };
+      const board = await storage.createTrendBoard(boardData);
+      res.status(201).json(board);
+    } catch (error) {
+      logger.error("Error creating board:", error);
+      res.status(500).json({ message: "Failed to create board" });
+    }
+  });
+
+  app.get("/api/boards/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const canAccess = await storage.canAccessBoard(boardId, userId);
+      if (!canAccess) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const board = await storage.getTrendBoard(boardId);
+      if (!board) {
+        return res.status(404).json({ message: "Board not found" });
+      }
+      
+      res.json(board);
+    } catch (error) {
+      logger.error("Error fetching board:", error);
+      res.status(500).json({ message: "Failed to fetch board" });
+    }
+  });
+
+  app.patch("/api/boards/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const canEdit = await storage.canEditBoard(boardId, userId);
+      if (!canEdit) {
+        return res.status(403).json({ message: "Edit access denied" });
+      }
+      
+      const board = await storage.updateTrendBoard(boardId, req.body);
+      if (!board) {
+        return res.status(404).json({ message: "Board not found" });
+      }
+      
+      res.json(board);
+    } catch (error) {
+      logger.error("Error updating board:", error);
+      res.status(500).json({ message: "Failed to update board" });
+    }
+  });
+
+  app.delete("/api/boards/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const board = await storage.getTrendBoard(boardId);
+      if (!board || board.creatorId !== userId) {
+        return res.status(403).json({ message: "Delete access denied" });
+      }
+      
+      const deleted = await storage.deleteTrendBoard(boardId);
+      if (!deleted) {
+        return res.status(404).json({ message: "Board not found" });
+      }
+      
+      res.json({ message: "Board deleted successfully" });
+    } catch (error) {
+      logger.error("Error deleting board:", error);
+      res.status(500).json({ message: "Failed to delete board" });
+    }
+  });
+
+  // Board Trends
+  app.get("/api/boards/:id/trends", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const canAccess = await storage.canAccessBoard(boardId, userId);
+      if (!canAccess) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const trends = await storage.getBoardTrends(boardId);
+      res.json(trends);
+    } catch (error) {
+      logger.error("Error fetching board trends:", error);
+      res.status(500).json({ message: "Failed to fetch board trends" });
+    }
+  });
+
+  app.post("/api/boards/:id/trends", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const canEdit = await storage.canEditBoard(boardId, userId);
+      if (!canEdit) {
+        return res.status(403).json({ message: "Edit access denied" });
+      }
+      
+      const boardTrend = await storage.addTrendToBoard({
+        boardId,
+        trendId: req.body.trendId,
+        notes: req.body.notes
+      });
+      
+      res.status(201).json(boardTrend);
+    } catch (error) {
+      logger.error("Error adding trend to board:", error);
+      res.status(500).json({ message: "Failed to add trend to board" });
+    }
+  });
+
+  app.delete("/api/boards/:boardId/trends/:trendId", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.boardId);
+      const trendId = parseInt(req.params.trendId);
+      const userId = (req as any).user.userId;
+      
+      const canEdit = await storage.canEditBoard(boardId, userId);
+      if (!canEdit) {
+        return res.status(403).json({ message: "Edit access denied" });
+      }
+      
+      const removed = await storage.removeTrendFromBoard(boardId, trendId);
+      if (!removed) {
+        return res.status(404).json({ message: "Trend not found in board" });
+      }
+      
+      res.json({ message: "Trend removed from board" });
+    } catch (error) {
+      logger.error("Error removing trend from board:", error);
+      res.status(500).json({ message: "Failed to remove trend from board" });
+    }
+  });
+
+  // Board Invitations
+  app.post("/api/boards/:id/invite", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const canEdit = await storage.canEditBoard(boardId, userId);
+      if (!canEdit) {
+        return res.status(403).json({ message: "Invite access denied" });
+      }
+      
+      const invitation = await storage.createBoardInvitation({
+        boardId,
+        userId: req.body.userId,
+        role: req.body.role || 'viewer',
+        invitedBy: userId
+      });
+      
+      res.status(201).json(invitation);
+    } catch (error) {
+      logger.error("Error creating invitation:", error);
+      res.status(500).json({ message: "Failed to create invitation" });
+    }
+  });
+
+  app.patch("/api/invitations/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const invitationId = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      const invitation = await storage.updateInvitationStatus(invitationId, status);
+      if (!invitation) {
+        return res.status(404).json({ message: "Invitation not found" });
+      }
+      
+      res.json(invitation);
+    } catch (error) {
+      logger.error("Error updating invitation:", error);
+      res.status(500).json({ message: "Failed to update invitation" });
+    }
+  });
+
+  app.get("/api/boards/:id/collaborators", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const canAccess = await storage.canAccessBoard(boardId, userId);
+      if (!canAccess) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const collaborators = await storage.getBoardCollaborators(boardId);
+      res.json(collaborators);
+    } catch (error) {
+      logger.error("Error fetching collaborators:", error);
+      res.status(500).json({ message: "Failed to fetch collaborators" });
+    }
+  });
+
+  // Board Likes
+  app.post("/api/boards/:id/like", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const liked = await storage.toggleBoardLike({ boardId, userId });
+      const likesCount = await storage.getBoardLikes(boardId);
+      
+      res.json({ liked, likesCount });
+    } catch (error) {
+      logger.error("Error toggling board like:", error);
+      res.status(500).json({ message: "Failed to toggle board like" });
+    }
+  });
+
+  // Board Comments
+  app.get("/api/boards/:id/comments", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const canAccess = await storage.canAccessBoard(boardId, userId);
+      if (!canAccess) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const comments = await storage.getBoardComments(boardId);
+      res.json(comments);
+    } catch (error) {
+      logger.error("Error fetching comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments" });
+    }
+  });
+
+  app.post("/api/boards/:id/comments", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const canAccess = await storage.canAccessBoard(boardId, userId);
+      if (!canAccess) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const comment = await storage.addBoardComment({
+        boardId,
+        userId,
+        content: req.body.content
+      });
+      
+      res.status(201).json(comment);
+    } catch (error) {
+      logger.error("Error adding comment:", error);
+      res.status(500).json({ message: "Failed to add comment" });
+    }
+  });
+
+  // User Invitations
+  app.get("/api/my-invitations", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const invitations = await storage.getBoardInvitations(userId);
+      res.json(invitations);
+    } catch (error) {
+      logger.error("Error fetching user invitations:", error);
+      res.status(500).json({ message: "Failed to fetch invitations" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
