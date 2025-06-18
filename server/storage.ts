@@ -63,6 +63,36 @@ export interface IStorage {
   // Activities
   getActivities(userId: number, limit?: number): Promise<Activity[]>;
   addActivity(activity: InsertActivity): Promise<Activity>;
+
+  // Collaboration Area - Trend Boards
+  getTrendBoards(userId?: number, visibility?: string, sortBy?: string, search?: string, limit?: number, offset?: number): Promise<TrendBoard[]>;
+  getTrendBoard(id: number): Promise<TrendBoard | undefined>;
+  createTrendBoard(board: InsertTrendBoard): Promise<TrendBoard>;
+  updateTrendBoard(id: number, updates: Partial<TrendBoard>): Promise<TrendBoard | undefined>;
+  deleteTrendBoard(id: number): Promise<boolean>;
+  
+  // Board Trends
+  getBoardTrends(boardId: number): Promise<{ trend: Trend; notes?: string; addedAt: Date }[]>;
+  addTrendToBoard(boardTrend: InsertBoardTrend): Promise<BoardTrend>;
+  removeTrendFromBoard(boardId: number, trendId: number): Promise<boolean>;
+  
+  // Board Invitations
+  getBoardInvitations(userId: number): Promise<BoardInvitation[]>;
+  createBoardInvitation(invitation: InsertBoardInvitation): Promise<BoardInvitation>;
+  updateInvitationStatus(id: number, status: string): Promise<BoardInvitation | undefined>;
+  getBoardCollaborators(boardId: number): Promise<{ user: User; role: string; status: string }[]>;
+  
+  // Board Likes
+  getBoardLikes(boardId: number): Promise<number>;
+  toggleBoardLike(like: InsertBoardLike): Promise<boolean>;
+  
+  // Board Comments
+  getBoardComments(boardId: number): Promise<{ comment: BoardComment; user: User }[]>;
+  addBoardComment(comment: InsertBoardComment): Promise<BoardComment>;
+  
+  // Board Access Control
+  canAccessBoard(boardId: number, userId: number): Promise<boolean>;
+  canEditBoard(boardId: number, userId: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {

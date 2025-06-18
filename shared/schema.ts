@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb, decimal } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, serial, integer, boolean, timestamp, jsonb, decimal } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -115,6 +115,58 @@ export const activities = pgTable("activities", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Trend Boards for Collaboration Area
+export const trendBoards = pgTable("trend_boards", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  creatorId: integer("creator_id").notNull().references(() => users.id),
+  visibility: varchar("visibility", { length: 20 }).notNull().default("private"), // public/private
+  likesCount: integer("likes_count").notNull().default(0),
+  teamId: integer("team_id"), // nullable for future team functionality
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Junction table for board-trend relationships
+export const boardTrends = pgTable("board_trends", {
+  id: serial("id").primaryKey(),
+  boardId: integer("board_id").notNull().references(() => trendBoards.id, { onDelete: "cascade" }),
+  trendId: integer("trend_id").notNull().references(() => trends.id, { onDelete: "cascade" }),
+  notes: text("notes"), // optional notes for this trend in the board
+  addedAt: timestamp("added_at").defaultNow(),
+});
+
+// Board invitations for private boards
+export const boardInvitations = pgTable("board_invitations", {
+  id: serial("id").primaryKey(),
+  boardId: integer("board_id").notNull().references(() => trendBoards.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: varchar("role", { length: 20 }).notNull().default("viewer"), // viewer/editor
+  status: varchar("status", { length: 20 }).notNull().default("pending"), // pending/accepted/declined
+  invitedBy: integer("invited_by").notNull().references(() => users.id),
+  invitedAt: timestamp("invited_at").defaultNow(),
+  respondedAt: timestamp("responded_at"),
+});
+
+// Board likes for engagement
+export const boardLikes = pgTable("board_likes", {
+  id: serial("id").primaryKey(),
+  boardId: integer("board_id").notNull().references(() => trendBoards.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Board comments for collaboration
+export const boardComments = pgTable("board_comments", {
+  id: serial("id").primaryKey(),
+  boardId: integer("board_id").notNull().references(() => trendBoards.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -192,6 +244,39 @@ export const insertActivitySchema = createInsertSchema(activities).pick({
   metadata: true,
 });
 
+// Collaboration Area Insert Schemas
+export const insertTrendBoardSchema = createInsertSchema(trendBoards).pick({
+  title: true,
+  description: true,
+  creatorId: true,
+  visibility: true,
+  teamId: true,
+});
+
+export const insertBoardTrendSchema = createInsertSchema(boardTrends).pick({
+  boardId: true,
+  trendId: true,
+  notes: true,
+});
+
+export const insertBoardInvitationSchema = createInsertSchema(boardInvitations).pick({
+  boardId: true,
+  userId: true,
+  role: true,
+  invitedBy: true,
+});
+
+export const insertBoardLikeSchema = createInsertSchema(boardLikes).pick({
+  boardId: true,
+  userId: true,
+});
+
+export const insertBoardCommentSchema = createInsertSchema(boardComments).pick({
+  boardId: true,
+  userId: true,
+  content: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -212,3 +297,15 @@ export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type Activity = typeof activities.$inferSelect;
 export type InsertActivity = z.infer<typeof insertActivitySchema>;
+
+// Collaboration Area Types
+export type TrendBoard = typeof trendBoards.$inferSelect;
+export type InsertTrendBoard = z.infer<typeof insertTrendBoardSchema>;
+export type BoardTrend = typeof boardTrends.$inferSelect;
+export type InsertBoardTrend = z.infer<typeof insertBoardTrendSchema>;
+export type BoardInvitation = typeof boardInvitations.$inferSelect;
+export type InsertBoardInvitation = z.infer<typeof insertBoardInvitationSchema>;
+export type BoardLike = typeof boardLikes.$inferSelect;
+export type InsertBoardLike = z.infer<typeof insertBoardLikeSchema>;
+export type BoardComment = typeof boardComments.$inferSelect;
+export type InsertBoardComment = z.infer<typeof insertBoardCommentSchema>;

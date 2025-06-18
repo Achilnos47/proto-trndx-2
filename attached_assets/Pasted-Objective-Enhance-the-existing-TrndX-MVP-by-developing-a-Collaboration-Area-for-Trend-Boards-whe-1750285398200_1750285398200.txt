@@ -1,0 +1,76 @@
+Objective: Enhance the existing TrndX MVP by developing a Collaboration Area for 'Trend Boards,' where users can create, share, and collaborate on trend collections with public or private visibility. This feature will be the immediate focus, laying the groundwork for future team functionality tied to pricing tiers. Additional features like Analytics and Settings page enhancements, as well as internal billing, will be deferred but planned for seamless integration. The goal is to boost user engagement, support team/company trend tracking in the future, and maintain scalability within the current architecture in Replit (for demo purposes) and beyond.
+Context: TrndX is a production-ready trend analysis platform with the following implemented features:
+Core Features: JWT-based authentication, user management (FREE/PREMIUM plans), real-time dashboard with Recharts visualizations, trend management (Reddit API, manual entry), advanced analytics (momentum, volatility, forecasting), and a global tagging system (30 default tags, color-coded UI).
+Tech Stack: Node.js, Express.js, PostgreSQL with Drizzle ORM, React 18 with TypeScript, TanStack Query, Tailwind CSS, Shadcn/UI components, and a cohesive UI with glassmorphic effects and brand colors (navy #1a1e3f, pink #ff6b9d, mint #4ecdc4).
+Current State: Fully functional MVP with real-time updates (every 30 seconds), theme compatibility, and a robust tagging system for data categorization and filtering.
+Key Development Focus: Collaboration Area (Trend Boards)
+Concept: A dedicated space where users can create, view, share, and collaborate on 'Trend Boards'—curated collections of trends, tags, and data (e.g., sources, notes)—with metadata like title, description, creator, creation date, likes count, and visibility (public/private).
+Features to Implement (MVP for Collaboration Area):
+Create/Edit Boards: Enable users to create boards, add trends (from tracked trends or manually), assign tags (using the existing tagging system), and include notes or summaries.
+Visibility Settings: Allow toggling between Public (viewable by all users) and Private (viewable only by invited users via individual invites, no teams yet).
+Collaboration Tools: Permit invited users to view or comment on boards; allow creators to toggle editing permissions (read-only vs. edit access for adding trends).
+Search & Sort: Provide filtering options for boards by newest, oldest, or most likes; enable search by title, creator, or associated tags.
+Integration with Main App: Add functionality to copy trends or entire boards to personal “Saved/Past Trends” or user-specific boards outside the Collaboration Area.
+Notification Toggles: Implement simple on/off toggles for notifications related to board invites (e.g., when invited to a private board) and trend spikes (e.g., significant changes in shared board trends), configurable temporarily in the Collaboration UI or a basic Settings stub.
+Implementation Steps:
+Database Schema (PostgreSQL with Drizzle ORM):
+Create a trend_boards table (fields: id, title, description, creator_id, created_at, updated_at, visibility [public/private], likes_count, nullable team_id for future use).
+Add a board_trends junction table for many-to-many relationships between boards and trends (board_id, trend_id).
+Create an invitations table for private boards (board_id, user_id, role [viewer/editor], status [pending/accepted]).
+Backend (Node.js with Express.js):
+Develop REST API endpoints for board CRUD operations (/boards, /boards/:id, /boards/:id/invite), like/dislike functionality (/boards/:id/like), and search/sort (/boards?sort=newest&search=keyword).
+Implement permission checks for private boards (only invited users can access) using existing JWT authentication.
+Add an endpoint to copy trends or boards to personal data (/boards/:id/copy-to-saved).
+Create basic notification endpoints (/notifications/settings) for toggling invite and spike alerts, storing preferences in the users table as JSONB (notification_settings).
+Frontend (React 18 with TypeScript, TanStack Query):
+Build a new “Collaboration” page in the navigation structure with a grid/list view of boards (using Shadcn/UI components for consistency with TrndX UI).
+Add sorting dropdowns (newest, oldest, most likes) and a search bar with tag filtering (reuse logic from the existing tag system).
+Create a board creation modal with fields for title, description, visibility toggle (public/private), and trend selection (from user’s tracked trends).
+Design an invitation UI for private boards (e.g., username search for invites, with a cap of 10 per board initially) with a permission toggle (viewer/editor).
+Implement a “Copy to Saved” button to duplicate trends or boards to the user’s personal area in the main app.
+Add a temporary notification toggle UI in the Collaboration page or a basic Settings section for “Invite Alerts” and “Trend Spikes” (on/off), to be fully integrated into the Settings page later.
+UI/UX (Tailwind CSS, Glassmorphic Design):
+Use TrndX brand colors (navy #1a1e3f, pink #ff6b9d, mint #4ecdc4) for board cards, with glassmorphic effects for a modern, cohesive look.
+Display board metadata (creator, date, likes) and visibility status (public/private icon) on each card for clarity.
+Scalability Considerations (Especially for Replit):
+Implement pagination for board listings (e.g., 20 boards per page) to handle large datasets and maintain performance in Replit’s constrained environment.
+Cache board metadata and like counts server-side (e.g., with node-cache, a lightweight library) to reduce database load for frequently accessed public boards.
+Optimize real-time notifications for spikes by throttling updates (e.g., check every minute instead of every 30 seconds) to avoid overloading the system.
+Suggestions for Collaboration Area (Incorporated into Development Plan):
+Invitation Mechanism: Start with a simple username search for invites (since user data is already in the system), with email-based invites as a future enhancement if needed. Limit invites to 10 per board initially to manage scope and performance.
+Engagement Features: Add a “Like” button (already planned) and a basic comment system (e.g., short text replies on boards) to foster interaction without overcomplicating the MVP.
+Future-Proofing for Teams: Design the database schema and API with team integration in mind (e.g., nullable team_id in trend_boards table), so adding team functionality later requires minimal refactoring. Reserve team boards for PREMIUM tiers during pricing rollout.
+User Guidance: Include a small onboarding tooltip or modal on the Collaboration page explaining how to create/share boards and copy trends to personal data, ensuring accessibility for new users.
+Feedback Loop: Embed a “Rate this Feature” button or simple feedback form on the Collaboration page to gather user input on Trend Boards, helping refine the feature before team integration.
+Deferred Features (Planning Notes for Future Development):
+Analytics Page:
+Plan: Build out after Collaboration Area, focusing on a hybrid approach (dropdown for analysis goals + guided walkthroughs with placeholder text) to balance ease and depth for users.
+Suggestion: Start gathering user feedback via a placeholder “Suggest Analytics Features” form on the current Analytics page to inform the build-out. Focus on visualizations (charts via Recharts) and pre-built metrics (momentum, volatility) for the initial release.
+Ease of Use: Prioritize educational tooltips and step-by-step input forms to make complex formulas accessible.
+Settings Page:
+Plan: Fully develop after Collaboration and Analytics, but include a minimal notification toggle section (for invites and spikes) either in the Collaboration page or a basic Settings stub for now.
+Notification Toggles: Implement simple on/off toggles for “Invite Alerts” (new board invitations) and “Trend Spikes” (significant changes in shared trends), stored in user settings as JSONB.
+Suggestion: Design Settings page tabs (Account, Plan & Billing, API Keys, Notifications, etc.) in documentation or mockups now, so the UI can be quickly built later. Reserve advanced notification customization (e.g., frequency, thresholds) for post-MVP.
+Future Team Settings: Plan a tab for team management tied to PREMIUM tiers, aligning with the delayed team feature rollout.
+Billing & Pricing Tiers:
+Plan: Internal billing system to be implemented later, after core features like Collaboration and Teams are built out.
+Suggestion: Mock a “Plan & Billing” tab in Settings with static data (e.g., “Upgrade to PREMIUM for Teams and Advanced Features”) to preview monetization to users without active payment processing. Use placeholder API endpoints for plan changes, integrating Stripe or similar later.
+Teams Tie-In: Reserve team functionality (e.g., shared boards by default, team roles) for PREMIUM tiers, creating a clear upgrade incentive when pricing rolls out.
+General Recommendations for Next Steps:
+Prioritization: Focus development on the Collaboration Area (Trend Boards) as the immediate next feature, delivering a functional MVP with public/private boards, invites, and basic notifications. Defer full Settings, Analytics, Teams, and Billing until user feedback on Collaboration is gathered or core performance is validated.
+Performance Optimization: Given Replit’s constraints and TrndX’s real-time updates (every 30 seconds), aggressively implement caching (node-cache) and pagination for Trend Boards to ensure responsiveness. Test with mock data (e.g., 100 boards) to identify bottlenecks early.
+Monetization Teaser: Even without billing in place, hint at PREMIUM benefits (e.g., “Private Boards with Unlimited Invites - Coming Soon with PREMIUM”) in the Collaboration UI to build anticipation for pricing tiers and team features.
+User Feedback: Add a lightweight feedback mechanism (e.g., thumbs-up/down or a short form) on the Collaboration page to capture user thoughts on Trend Boards, guiding refinements and team integration later.
+Documentation: Update the project README or create an in-app “Roadmap” section mentioning Collaboration Area as the current focus, with Teams, Analytics, and Settings as upcoming enhancements, keeping users informed.
+Additional Guidance for Development:
+Suggest Tailwind CSS and Shadcn/UI code for board card designs, sorting dropdowns, and onboarding modals with glassmorphic effects consistent with TrndX’s UI.
+Help implement pagination and caching mechanisms in the backend to optimize performance for board listings and real-time spike notifications.
+Troubleshoot Replit-specific performance issues (e.g., slow API responses during real-time updates) and suggest lightweight alternatives if needed.
+Provide guidance on setting up environment variables with dotenv for managing invite limits or notification settings in production readiness.
+Offer templates for updated README sections covering the Collaboration Area and future roadmap for Teams, Analytics, and Settings.
+Expected Outcomes:
+A fully functional Collaboration Area with Trend Boards, enabling users to create, share, and collaborate on trend data with public/private visibility and integration into personal saved trends.
+Improved platform engagement through interactive features like likes, comments, and search/sort capabilities for boards.
+Scalable architecture with pagination and caching to handle growing user data and maintain performance in Replit and beyond.
+Foundation for future team functionality and PREMIUM tier monetization, with placeholders in schema and UI for seamless expansion.
+Enhanced user experience with onboarding guidance and feedback mechanisms to refine features based on real user input.
