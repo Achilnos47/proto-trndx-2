@@ -123,6 +123,7 @@ TrndX is a full-stack trend analysis platform that enables users to track, analy
 ## Changelog
 - June 18, 2025. Initial setup
 - June 18, 2025. Updated brand colors to official TrndX specifications: #1a1e3f (navy), #ff5a5f (vibrant red), #d1fe00 (bright yellow)
+- June 18, 2025. Updated brand colors to use pink and mint palette: #1a1e3f (navy), #ff6b9d (vibrant pink), #4ecdc4 (bright mint)
 
 ## User Preferences
 
