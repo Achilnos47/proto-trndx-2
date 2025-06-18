@@ -24,7 +24,7 @@ export default function Login() {
       <div className="w-full max-w-md space-y-8">
         {/* Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r from-vibrant-red to-bright-yellow mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r from-vibrant-pink to-bright-mint mb-6">
             <ChartLine className="w-8 h-8 text-navy" />
           </div>
           <h1 className="text-3xl font-bold gradient-text mb-2">Welcome to TrndX</h1>
@@ -81,7 +81,7 @@ export default function Login() {
 
               <Button
                 type="submit"
-                className="w-full bg-gradient-to-r from-vibrant-red to-bright-yellow text-navy font-semibold hover:opacity-90 transition-all"
+                className="w-full bg-gradient-to-r from-vibrant-pink to-bright-mint text-white font-semibold hover:opacity-90 transition-all shadow-lg"
                 disabled={isLoggingIn}
               >
                 {isLoggingIn ? 'Signing In...' : 'Sign In'}
@@ -92,7 +92,7 @@ export default function Login() {
               <p className="text-gray-400">
                 Don't have an account?{' '}
                 <Link href="/register">
-                  <Button variant="link" className="text-bright-yellow hover:text-yellow-300 p-0">
+                  <Button variant="link" className="text-bright-mint hover:text-cyan-300 p-0">
                     Sign up here
                   </Button>
                 </Link>

@@ -135,7 +135,7 @@ export default function Register() {
 
               <Button
                 type="submit"
-                className="w-full bg-gradient-to-r from-vibrant-red to-bright-yellow text-navy font-semibold hover:opacity-90 transition-all"
+                className="w-full bg-gradient-to-r from-vibrant-pink to-bright-mint text-white font-semibold hover:opacity-90 transition-all shadow-lg"
                 disabled={isRegistering}
               >
                 {isRegistering ? 'Creating Account...' : 'Create Account'}
@@ -146,7 +146,7 @@ export default function Register() {
               <p className="text-gray-400">
                 Already have an account?{' '}
                 <Link href="/">
-                  <Button variant="link" className="text-bright-yellow hover:text-yellow-300 p-0">
+                  <Button variant="link" className="text-bright-mint hover:text-cyan-300 p-0">
                     Sign in here
                   </Button>
                 </Link>
