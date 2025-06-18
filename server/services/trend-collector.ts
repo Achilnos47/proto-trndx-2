@@ -45,7 +45,7 @@ export class NewsAPIService implements APIService {
       source: 'news_api',
       value: "1",
       mentions: 1,
-      sentiment: 0,
+      sentiment: "0.0",
       engagement: {
         source: article.source?.name,
         urlToImage: article.urlToImage
@@ -98,7 +98,7 @@ export class TwitterAPIService implements APIService {
       source: 'twitter',
       value: String(tweet.public_metrics?.like_count || 1),
       mentions: 1,
-      sentiment: 0,
+      sentiment: "0.0",
       engagement: {
         likes: tweet.public_metrics?.like_count || 0,
         retweets: tweet.public_metrics?.retweet_count || 0,
@@ -159,9 +159,9 @@ export class CustomAPIService implements APIService {
       author: item[mapping.author || 'author'],
       publishedAt: item[mapping.publishedAt || 'publishedAt'] ? new Date(item[mapping.publishedAt || 'publishedAt']) : new Date(),
       source: 'custom_api',
-      value: parseFloat(item[mapping.value || 'score']) || 1,
+      value: String(parseFloat(item[mapping.value || 'score']) || 1),
       mentions: 1,
-      sentiment: 0,
+      sentiment: "0.0",
       engagement: item[mapping.engagement || 'metrics'] || {}
     }));
   }
