@@ -32,9 +32,9 @@ export default function Login() {
         </div>
 
         {/* Login Form */}
-        <Card className="bg-white/5 backdrop-blur-xl border border-white/30 shadow-2xl">
+        <Card className="bg-white/90 backdrop-blur-xl border border-white/50 shadow-2xl">
           <CardHeader>
-            <CardTitle className="text-center text-white">Sign In</CardTitle>
+            <CardTitle className="text-center text-navy">Sign In</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -48,32 +48,32 @@ export default function Login() {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-white">Email</Label>
+                <Label htmlFor="email" className="text-navy">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
                   <Input
                     id="email"
                     type="email"
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
+                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-navy placeholder:text-gray-500 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-white">Password</Label>
+                <Label htmlFor="password" className="text-navy">Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
                   <Input
                     id="password"
                     type="password"
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
+                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-navy placeholder:text-gray-500 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                     required
                   />
                 </div>
@@ -89,10 +89,10 @@ export default function Login() {
             </form>
 
             <div className="mt-6 text-center">
-              <p className="text-gray-400">
+              <p className="text-gray-600">
                 Don't have an account?{' '}
                 <Link href="/register">
-                  <Button variant="link" className="text-bright-mint hover:text-cyan-300 p-0">
+                  <Button variant="link" className="text-bright-mint hover:text-cyan-500 p-0">
                     Sign up here
                   </Button>
                 </Link>

@@ -43,9 +43,9 @@ export default function Register() {
         </div>
 
         {/* Register Form */}
-        <Card className="bg-white/5 backdrop-blur-xl border border-white/30 shadow-2xl">
+        <Card className="bg-white/90 backdrop-blur-xl border border-white/50 shadow-2xl">
           <CardHeader>
-            <CardTitle className="text-center text-white">Create Account</CardTitle>
+            <CardTitle className="text-center text-navy">Create Account</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -60,49 +60,49 @@ export default function Register() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName" className="text-white">First Name</Label>
+                  <Label htmlFor="firstName" className="text-navy">First Name</Label>
                   <Input
                     id="firstName"
                     name="firstName"
                     placeholder="John"
                     value={formData.firstName}
                     onChange={handleChange}
-                    className="bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
+                    className="bg-bright-mint/20 border-bright-mint/40 text-navy placeholder:text-gray-500 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName" className="text-white">Last Name</Label>
+                  <Label htmlFor="lastName" className="text-navy">Last Name</Label>
                   <Input
                     id="lastName"
                     name="lastName"
                     placeholder="Doe"
                     value={formData.lastName}
                     onChange={handleChange}
-                    className="bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
+                    className="bg-bright-mint/20 border-bright-mint/40 text-navy placeholder:text-gray-500 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="username" className="text-white">Username</Label>
+                <Label htmlFor="username" className="text-navy">Username</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <User className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
                   <Input
                     id="username"
                     name="username"
                     placeholder="Enter your username"
                     value={formData.username}
                     onChange={handleChange}
-                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
+                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-navy placeholder:text-gray-500 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-white">Email</Label>
+                <Label htmlFor="email" className="text-navy">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
                   <Input
                     id="email"
                     name="email"
@@ -110,7 +110,7 @@ export default function Register() {
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
+                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-navy placeholder:text-gray-500 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                     required
                   />
                 </div>
