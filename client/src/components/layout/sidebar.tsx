@@ -15,6 +15,7 @@ import {
   Settings,
   LogOut,
   Bell,
+  Tag,
 } from 'lucide-react';
 
 const navItems = [
@@ -22,6 +23,7 @@ const navItems = [
   { path: '/trends', label: 'Trends', icon: TrendingUp, color: 'text-gray-400' },
   { path: '/sources', label: 'Sources', icon: Database, color: 'text-gray-400' },
   { path: '/analytics', label: 'Analytics', icon: ChartLine, color: 'text-gray-400' },
+  { path: '/tags', label: 'Tags', icon: Tag, color: 'text-gray-400' },
   { 
     path: '/collaboration', 
     label: 'Collaboration', 
