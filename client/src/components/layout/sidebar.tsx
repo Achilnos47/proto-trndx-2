@@ -93,7 +93,7 @@ export default function Sidebar() {
               ) : (
                 <Link href={item.path} className="flex items-center space-x-3 w-full">
                   <Icon className={`w-5 h-5 ${isActive ? 'text-bright-yellow' : item.color}`} />
-                  <span className="font-medium text-white">{item.label}</span>
+                  <span className="font-medium text-white dark:text-white light:text-navy">{item.label}</span>
                   {item.path === '/trends' && stats?.activeTrends && (
                     <Badge variant="secondary" className="ml-auto bg-vibrant-red text-white">
                       {stats.activeTrends}
@@ -147,12 +147,12 @@ export default function Sidebar() {
         
         <div className="space-y-1">
           <div className="flex items-center justify-between px-4 py-2">
-            <span className="text-sm text-gray-400">Theme</span>
+            <span className="text-sm text-gray-400 dark:text-gray-400 light:text-gray-600">Theme</span>
             <ThemeToggle />
           </div>
           <Button
             variant="ghost"
-            className="w-full justify-start px-4 py-2 text-gray-400 hover:text-white hover:bg-white/10"
+            className="w-full justify-start px-4 py-2 text-gray-400 dark:text-gray-400 light:text-gray-600 hover:text-white dark:hover:text-white light:hover:text-navy hover:bg-white/10 dark:hover:bg-white/10 light:hover:bg-navy/10"
             disabled
           >
             <Settings className="w-4 h-4 mr-3" />
@@ -161,7 +161,7 @@ export default function Sidebar() {
           <Button
             variant="ghost"
             onClick={logout}
-            className="w-full justify-start px-4 py-2 text-gray-400 hover:text-white hover:bg-white/10"
+            className="w-full justify-start px-4 py-2 text-gray-400 dark:text-gray-400 light:text-gray-600 hover:text-white dark:hover:text-white light:hover:text-navy hover:bg-white/10 dark:hover:bg-white/10 light:hover:bg-navy/10"
           >
             <LogOut className="w-4 h-4 mr-3" />
             Sign Out

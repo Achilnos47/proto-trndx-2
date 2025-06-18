@@ -28,13 +28,13 @@ export default function Login() {
             <ChartLine className="w-8 h-8 text-navy" />
           </div>
           <h1 className="text-3xl font-bold text-vibrant-pink mb-2">Welcome to TrndX</h1>
-          <p className="text-gray-400">Sign in to your trend analysis platform</p>
+          <p className="text-gray-400 dark:text-gray-400 light:text-gray-600">Sign in to your trend analysis platform</p>
         </div>
 
         {/* Login Form */}
-        <Card className="bg-white/90 backdrop-blur-xl border border-white/50 shadow-2xl">
+        <Card className="glass-card">
           <CardHeader>
-            <CardTitle className="text-center text-navy">Sign In</CardTitle>
+            <CardTitle className="text-center text-navy dark:text-white light:text-navy">Sign In</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
