@@ -1,0 +1,155 @@
+import { eq, desc, and, gte } from 'drizzle-orm';
+import { db } from './db';
+import { 
+  users, trends, trendData, sources, analytics, notifications, activities,
+  type User, type InsertUser, type Trend, type InsertTrend, 
+  type TrendData, type InsertTrendData, type Source, type InsertSource,
+  type Analytics, type Notification, type InsertNotification,
+  type Activity, type InsertActivity
+} from '../shared/schema';
+import type { IStorage } from './storage';
+
+export class DatabaseStorage implements IStorage {
+  // Users
+  async getUser(id: number): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.username, username)).limit(1);
+    return result[0];
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    return result[0];
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const result = await db.insert(users).values(user).returning();
+    return result[0];
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
+    const result = await db.update(users).set(updates).where(eq(users.id, id)).returning();
+    return result[0];
+  }
+
+  // Trends
+  async getTrends(userId: number): Promise<Trend[]> {
+    return await db.select().from(trends).where(eq(trends.userId, userId)).orderBy(desc(trends.createdAt));
+  }
+
+  async getTrend(id: number): Promise<Trend | undefined> {
+    const result = await db.select().from(trends).where(eq(trends.id, id)).limit(1);
+    return result[0];
+  }
+
+  async createTrend(trend: InsertTrend): Promise<Trend> {
+    const result = await db.insert(trends).values(trend).returning();
+    return result[0];
+  }
+
+  async updateTrend(id: number, updates: Partial<Trend>): Promise<Trend | undefined> {
+    const result = await db.update(trends).set(updates).where(eq(trends.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteTrend(id: number): Promise<boolean> {
+    const result = await db.delete(trends).where(eq(trends.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Trend Data
+  async getTrendData(trendId: number, limit: number = 100): Promise<TrendData[]> {
+    return await db.select().from(trendData)
+      .where(eq(trendData.trendId, trendId))
+      .orderBy(desc(trendData.timestamp))
+      .limit(limit);
+  }
+
+  async addTrendData(data: InsertTrendData): Promise<TrendData> {
+    const result = await db.insert(trendData).values(data).returning();
+    return result[0];
+  }
+
+  async getTrendDataByPeriod(trendId: number, hours: number): Promise<TrendData[]> {
+    const cutoffTime = new Date(Date.now() - hours * 60 * 60 * 1000);
+    return await db.select().from(trendData)
+      .where(and(
+        eq(trendData.trendId, trendId),
+        gte(trendData.timestamp, cutoffTime)
+      ))
+      .orderBy(desc(trendData.timestamp));
+  }
+
+  // Sources
+  async getSources(userId: number): Promise<Source[]> {
+    return await db.select().from(sources).where(eq(sources.userId, userId)).orderBy(desc(sources.createdAt));
+  }
+
+  async getSource(id: number): Promise<Source | undefined> {
+    const result = await db.select().from(sources).where(eq(sources.id, id)).limit(1);
+    return result[0];
+  }
+
+  async createSource(source: InsertSource): Promise<Source> {
+    const result = await db.insert(sources).values(source).returning();
+    return result[0];
+  }
+
+  async updateSource(id: number, updates: Partial<Source>): Promise<Source | undefined> {
+    const result = await db.update(sources).set(updates).where(eq(sources.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteSource(id: number): Promise<boolean> {
+    const result = await db.delete(sources).where(eq(sources.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Analytics
+  async getAnalytics(trendId: number): Promise<Analytics[]> {
+    return await db.select().from(analytics)
+      .where(eq(analytics.trendId, trendId))
+      .orderBy(desc(analytics.calculatedAt));
+  }
+
+  async saveAnalytics(analyticsData: Omit<Analytics, 'id' | 'calculatedAt'>): Promise<Analytics> {
+    const result = await db.insert(analytics).values(analyticsData).returning();
+    return result[0];
+  }
+
+  // Notifications
+  async getNotifications(userId: number): Promise<Notification[]> {
+    return await db.select().from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const result = await db.insert(notifications).values(notification).returning();
+    return result[0];
+  }
+
+  async markNotificationRead(id: number): Promise<boolean> {
+    const result = await db.update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Activities
+  async getActivities(userId: number, limit: number = 50): Promise<Activity[]> {
+    return await db.select().from(activities)
+      .where(eq(activities.userId, userId))
+      .orderBy(desc(activities.createdAt))
+      .limit(limit);
+  }
+
+  async addActivity(activity: InsertActivity): Promise<Activity> {
+    const result = await db.insert(activities).values(activity).returning();
+    return result[0];
+  }
+}
