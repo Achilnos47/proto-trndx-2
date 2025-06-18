@@ -300,8 +300,134 @@ export class MemStorage implements IStorage {
     this.activities.set(id, activity);
     return activity;
   }
+
+  async searchTrends(userId: number, query: string): Promise<Trend[]> {
+    return Array.from(this.trends.values())
+      .filter(t => t.userId === userId && t.name.toLowerCase().includes(query.toLowerCase()));
+  }
+
+  // Tags implementation
+  private tags: Map<number, Tag> = new Map();
+  private trendTagMap: Map<number, TrendTag> = new Map();
+  private sourceTagMap: Map<number, SourceTag> = new Map();
+
+  async getTags(): Promise<Tag[]> {
+    return Array.from(this.tags.values());
+  }
+
+  async createTag(tag: InsertTag): Promise<Tag> {
+    const id = this.currentId++;
+    const newTag: Tag = {
+      id,
+      name: tag.name,
+      color: tag.color || '#8B5CF6',
+      createdAt: new Date(),
+    };
+    this.tags.set(id, newTag);
+    return newTag;
+  }
+
+  async updateTag(id: number, updates: Partial<Tag>): Promise<Tag | undefined> {
+    const tag = this.tags.get(id);
+    if (!tag) return undefined;
+    const updated = { ...tag, ...updates };
+    this.tags.set(id, updated);
+    return updated;
+  }
+
+  async deleteTag(id: number): Promise<boolean> {
+    return this.tags.delete(id);
+  }
+
+  async getTagStats(): Promise<{ totalTags: number; totalAssignments: number }> {
+    return {
+      totalTags: this.tags.size,
+      totalAssignments: this.trendTagMap.size + this.sourceTagMap.size,
+    };
+  }
+
+  async getTrendTags(trendId: number): Promise<Tag[]> {
+    const trendTagIds = Array.from(this.trendTagMap.values())
+      .filter(tt => tt.trendId === trendId)
+      .map(tt => tt.tagId);
+    return Array.from(this.tags.values()).filter(tag => trendTagIds.includes(tag.id));
+  }
+
+  async addTrendTag(trendTag: InsertTrendTag): Promise<TrendTag> {
+    const id = this.currentId++;
+    const newTrendTag: TrendTag = {
+      id,
+      trendId: trendTag.trendId!,
+      tagId: trendTag.tagId!,
+    };
+    this.trendTagMap.set(id, newTrendTag);
+    return newTrendTag;
+  }
+
+  async removeTrendTag(trendId: number, tagId: number): Promise<boolean> {
+    for (const [id, tt] of Array.from(this.trendTagMap.entries())) {
+      if (tt.trendId === trendId && tt.tagId === tagId) {
+        this.trendTagMap.delete(id);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async getSourceTags(sourceId: number): Promise<Tag[]> {
+    const sourceTagIds = Array.from(this.sourceTagMap.values())
+      .filter(st => st.sourceId === sourceId)
+      .map(st => st.tagId);
+    return Array.from(this.tags.values()).filter(tag => sourceTagIds.includes(tag.id));
+  }
+
+  async addSourceTag(sourceTag: InsertSourceTag): Promise<SourceTag> {
+    const id = this.currentId++;
+    const newSourceTag: SourceTag = {
+      id,
+      sourceId: sourceTag.sourceId!,
+      tagId: sourceTag.tagId!,
+    };
+    this.sourceTagMap.set(id, newSourceTag);
+    return newSourceTag;
+  }
+
+  async removeSourceTag(sourceId: number, tagId: number): Promise<boolean> {
+    for (const [id, st] of Array.from(this.sourceTagMap.entries())) {
+      if (st.sourceId === sourceId && st.tagId === tagId) {
+        this.sourceTagMap.delete(id);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Initialize default tags
+  constructor() {
+    this.initializeDefaultTags();
+  }
+
+  private async initializeDefaultTags() {
+    const defaultTags = [
+      { name: 'AI', color: '#8B5CF6' },
+      { name: 'Tech', color: '#3B82F6' },
+      { name: 'Finance', color: '#10B981' },
+      { name: 'Health', color: '#F59E0B' },
+      { name: 'Politics', color: '#EF4444' },
+      { name: 'Sports', color: '#F97316' },
+      { name: 'Entertainment', color: '#EC4899' },
+      { name: 'Science', color: '#06B6D4' },
+      { name: 'Business', color: '#84CC16' },
+      { name: 'Gaming', color: '#8B5CF6' },
+    ];
+
+    for (const tag of defaultTags) {
+      if (this.tags.size === 0) {
+        await this.createTag(tag);
+      }
+    }
+  }
 }
 
-import { DatabaseStorage } from './db-storage';
-
-export const storage = new DatabaseStorage();
+// Using MemStorage temporarily to fix authentication issues
+export const storage = new MemStorage();
