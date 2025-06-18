@@ -79,14 +79,14 @@ export default function OnboardingWizard() {
 
   return (
     <div className="fixed inset-0 onboarding-overlay z-50 flex items-center justify-center p-4">
-      <Card className="glass-card border-white/20 max-w-md w-full">
+      <Card className="bg-white/90 backdrop-blur-xl border border-white/50 shadow-2xl max-w-md w-full">
         <CardContent className="p-8 text-center relative">
           {/* Close Button */}
           <Button
             variant="ghost"
             size="sm"
             onClick={handleSkip}
-            className="absolute top-4 right-4 text-gray-400 hover:text-white p-1 h-auto"
+            className="absolute top-4 right-4 text-gray-600 hover:text-gray-800 p-1 h-auto"
           >
             <X className="w-4 h-4" />
           </Button>
@@ -113,8 +113,8 @@ export default function OnboardingWizard() {
               <span className="text-2xl">{step.icon}</span>
             </div>
             <h2 className="text-2xl font-bold gradient-text mb-2">{step.title}</h2>
-            <p className="text-gray-300 text-sm mb-4">{step.description}</p>
-            <p className="text-gray-400 text-sm leading-relaxed">{step.content}</p>
+            <p className="text-gray-700 text-sm mb-4">{step.description}</p>
+            <p className="text-gray-600 text-sm leading-relaxed">{step.content}</p>
           </div>
 
           {/* Feature Highlights for Welcome Step */}
@@ -124,19 +124,19 @@ export default function OnboardingWizard() {
                 <div className="w-8 h-8 rounded-full bg-bright-yellow flex items-center justify-center mr-3">
                   <span className="text-navy font-bold text-sm">1</span>
                 </div>
-                <span className="text-sm text-gray-300">Track trends from multiple sources</span>
+                <span className="text-sm text-gray-700">Track trends from multiple sources</span>
               </div>
               <div className="flex items-center text-left">
                 <div className="w-8 h-8 rounded-full bg-vibrant-red flex items-center justify-center mr-3">
                   <span className="text-white font-bold text-sm">2</span>
                 </div>
-                <span className="text-sm text-gray-300">Analyze with advanced algorithms</span>
+                <span className="text-sm text-gray-700">Analyze with advanced algorithms</span>
               </div>
               <div className="flex items-center text-left">
                 <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center mr-3">
                   <span className="text-white font-bold text-sm">3</span>
                 </div>
-                <span className="text-sm text-gray-300">Get actionable insights</span>
+                <span className="text-sm text-gray-700">Get actionable insights</span>
               </div>
             </div>
           )}
@@ -147,7 +147,7 @@ export default function OnboardingWizard() {
               variant="ghost"
               onClick={handlePrevious}
               disabled={currentStep === 0}
-              className="text-gray-400 hover:text-white disabled:opacity-50"
+              className="text-gray-600 hover:text-gray-800 disabled:opacity-50"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Previous
@@ -157,7 +157,7 @@ export default function OnboardingWizard() {
               <Button
                 variant="ghost"
                 onClick={handleSkip}
-                className="border border-gray-400 text-gray-300 hover:bg-gray-700"
+                className="border border-gray-400 text-gray-600 hover:bg-gray-100"
               >
                 Skip Tour
               </Button>
@@ -184,7 +184,7 @@ export default function OnboardingWizard() {
           </div>
 
           {/* Progress Text */}
-          <div className="mt-4 text-xs text-gray-500">
+          <div className="mt-4 text-xs text-gray-600">
             Step {currentStep + 1} of {onboardingSteps.length}
           </div>
         </CardContent>
