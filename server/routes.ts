@@ -316,11 +316,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Tags routes
+  // Tags routes - Global tagging system
   app.get("/api/tags", authenticateToken, async (req: Request, res: Response) => {
     try {
-      const userId = (req as any).user.userId;
-      const tags = await storage.getTags(userId);
+      const tags = await storage.getTags();
       res.json(tags);
     } catch (error) {
       console.error("Error fetching tags:", error);
@@ -330,18 +329,182 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/tags", authenticateToken, async (req: Request, res: Response) => {
     try {
-      const userId = (req as any).user.userId;
-      const tagData = {
-        userId,
-        name: req.body.name,
-        color: req.body.color || '#3b82f6'
-      };
-      
+      const tagData = insertTagSchema.parse(req.body);
       const tag = await storage.createTag(tagData);
       res.status(201).json(tag);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
       console.error("Error creating tag:", error);
       res.status(500).json({ message: "Failed to create tag" });
+    }
+  });
+
+  app.put("/api/tags/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = insertTagSchema.partial().parse(req.body);
+      const tag = await storage.updateTag(id, updateData);
+      
+      if (!tag) {
+        return res.status(404).json({ message: "Tag not found" });
+      }
+      
+      res.json(tag);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      console.error("Error updating tag:", error);
+      res.status(500).json({ message: "Failed to update tag" });
+    }
+  });
+
+  app.delete("/api/tags/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteTag(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Tag not found" });
+      }
+      
+      res.json({ message: "Tag deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting tag:", error);
+      res.status(500).json({ message: "Failed to delete tag" });
+    }
+  });
+
+  app.get("/api/tags/stats", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const stats = await storage.getTagStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching tag stats:", error);
+      res.status(500).json({ message: "Failed to fetch tag statistics" });
+    }
+  });
+
+  // Tag assignment routes
+  app.post("/api/trends/:id/tags", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const trendId = parseInt(req.params.id);
+      const { tagId } = req.body;
+      const userId = (req as any).user.userId;
+      
+      const trend = await storage.getTrend(trendId);
+      if (!trend || trend.userId !== userId) {
+        return res.status(404).json({ message: "Trend not found" });
+      }
+      
+      const trendTag = await storage.addTrendTag({ trendId, tagId });
+      res.status(201).json(trendTag);
+    } catch (error) {
+      console.error("Error adding trend tag:", error);
+      res.status(500).json({ message: "Failed to add tag to trend" });
+    }
+  });
+
+  app.delete("/api/trends/:trendId/tags/:tagId", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const trendId = parseInt(req.params.trendId);
+      const tagId = parseInt(req.params.tagId);
+      const userId = (req as any).user.userId;
+      
+      const trend = await storage.getTrend(trendId);
+      if (!trend || trend.userId !== userId) {
+        return res.status(404).json({ message: "Trend not found" });
+      }
+      
+      const removed = await storage.removeTrendTag(trendId, tagId);
+      if (!removed) {
+        return res.status(404).json({ message: "Tag assignment not found" });
+      }
+      
+      res.json({ message: "Tag removed from trend" });
+    } catch (error) {
+      console.error("Error removing trend tag:", error);
+      res.status(500).json({ message: "Failed to remove tag from trend" });
+    }
+  });
+
+  app.get("/api/trends/:id/tags", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const trendId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const trend = await storage.getTrend(trendId);
+      if (!trend || trend.userId !== userId) {
+        return res.status(404).json({ message: "Trend not found" });
+      }
+      
+      const tags = await storage.getTrendTags(trendId);
+      res.json(tags);
+    } catch (error) {
+      console.error("Error fetching trend tags:", error);
+      res.status(500).json({ message: "Failed to fetch trend tags" });
+    }
+  });
+
+  app.post("/api/sources/:id/tags", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const sourceId = parseInt(req.params.id);
+      const { tagId } = req.body;
+      const userId = (req as any).user.userId;
+      
+      const source = await storage.getSource(sourceId);
+      if (!source || source.userId !== userId) {
+        return res.status(404).json({ message: "Source not found" });
+      }
+      
+      const sourceTag = await storage.addSourceTag({ sourceId, tagId });
+      res.status(201).json(sourceTag);
+    } catch (error) {
+      console.error("Error adding source tag:", error);
+      res.status(500).json({ message: "Failed to add tag to source" });
+    }
+  });
+
+  app.delete("/api/sources/:sourceId/tags/:tagId", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const sourceId = parseInt(req.params.sourceId);
+      const tagId = parseInt(req.params.tagId);
+      const userId = (req as any).user.userId;
+      
+      const source = await storage.getSource(sourceId);
+      if (!source || source.userId !== userId) {
+        return res.status(404).json({ message: "Source not found" });
+      }
+      
+      const removed = await storage.removeSourceTag(sourceId, tagId);
+      if (!removed) {
+        return res.status(404).json({ message: "Tag assignment not found" });
+      }
+      
+      res.json({ message: "Tag removed from source" });
+    } catch (error) {
+      console.error("Error removing source tag:", error);
+      res.status(500).json({ message: "Failed to remove tag from source" });
+    }
+  });
+
+  app.get("/api/sources/:id/tags", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const sourceId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      const source = await storage.getSource(sourceId);
+      if (!source || source.userId !== userId) {
+        return res.status(404).json({ message: "Source not found" });
+      }
+      
+      const tags = await storage.getSourceTags(sourceId);
+      res.json(tags);
+    } catch (error) {
+      console.error("Error fetching source tags:", error);
+      res.status(500).json({ message: "Failed to fetch source tags" });
     }
   });
 

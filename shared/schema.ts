@@ -61,12 +61,11 @@ export const sources = pgTable("sources", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Add tags table for custom user tags
+// Global tags table (shared across all users)
 export const tags = pgTable("tags", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").references(() => users.id),
-  name: text("name").notNull(),
-  color: text("color").default('#3b82f6'),
+  name: text("name").notNull().unique(),
+  color: text("color").notNull().default('#3b82f6'),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -74,6 +73,13 @@ export const tags = pgTable("tags", {
 export const trendTags = pgTable("trend_tags", {
   id: serial("id").primaryKey(),
   trendId: integer("trend_id").references(() => trends.id),
+  tagId: integer("tag_id").references(() => tags.id),
+});
+
+// Junction table for sources and tags
+export const sourceTags = pgTable("source_tags", {
+  id: serial("id").primaryKey(),
+  sourceId: integer("source_id").references(() => sources.id),
   tagId: integer("tag_id").references(() => tags.id),
 });
 
@@ -156,13 +162,17 @@ export const insertSourceSchema = createInsertSchema(sources).pick({
 });
 
 export const insertTagSchema = createInsertSchema(tags).pick({
-  userId: true,
   name: true,
   color: true,
 });
 
 export const insertTrendTagSchema = createInsertSchema(trendTags).pick({
   trendId: true,
+  tagId: true,
+});
+
+export const insertSourceTagSchema = createInsertSchema(sourceTags).pick({
+  sourceId: true,
   tagId: true,
 });
 
@@ -194,6 +204,8 @@ export type Tag = typeof tags.$inferSelect;
 export type InsertTag = z.infer<typeof insertTagSchema>;
 export type TrendTag = typeof trendTags.$inferSelect;
 export type InsertTrendTag = z.infer<typeof insertTrendTagSchema>;
+export type SourceTag = typeof sourceTags.$inferSelect;
+export type InsertSourceTag = z.infer<typeof insertSourceTagSchema>;
 export type Analytics = typeof analytics.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
