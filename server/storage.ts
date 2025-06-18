@@ -1,0 +1,249 @@
+import { 
+  users, trends, trendData, sources, analytics, notifications, activities,
+  type User, type InsertUser, type Trend, type InsertTrend, 
+  type TrendData, type InsertTrendData, type Source, type InsertSource,
+  type Analytics, type Notification, type InsertNotification,
+  type Activity, type InsertActivity
+} from "@shared/schema";
+
+export interface IStorage {
+  // Users
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, updates: Partial<User>): Promise<User | undefined>;
+
+  // Trends
+  getTrends(userId: number): Promise<Trend[]>;
+  getTrend(id: number): Promise<Trend | undefined>;
+  createTrend(trend: InsertTrend): Promise<Trend>;
+  updateTrend(id: number, updates: Partial<Trend>): Promise<Trend | undefined>;
+  deleteTrend(id: number): Promise<boolean>;
+
+  // Trend Data
+  getTrendData(trendId: number, limit?: number): Promise<TrendData[]>;
+  addTrendData(data: InsertTrendData): Promise<TrendData>;
+  getTrendDataByPeriod(trendId: number, hours: number): Promise<TrendData[]>;
+
+  // Sources
+  getSources(userId: number): Promise<Source[]>;
+  getSource(id: number): Promise<Source | undefined>;
+  createSource(source: InsertSource): Promise<Source>;
+  updateSource(id: number, updates: Partial<Source>): Promise<Source | undefined>;
+  deleteSource(id: number): Promise<boolean>;
+
+  // Analytics
+  getAnalytics(trendId: number): Promise<Analytics[]>;
+  saveAnalytics(analytics: Omit<Analytics, 'id' | 'calculatedAt'>): Promise<Analytics>;
+
+  // Notifications
+  getNotifications(userId: number): Promise<Notification[]>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationRead(id: number): Promise<boolean>;
+
+  // Activities
+  getActivities(userId: number, limit?: number): Promise<Activity[]>;
+  addActivity(activity: InsertActivity): Promise<Activity>;
+}
+
+export class MemStorage implements IStorage {
+  private users: Map<number, User> = new Map();
+  private trends: Map<number, Trend> = new Map();
+  private trendData: Map<number, TrendData> = new Map();
+  private sources: Map<number, Source> = new Map();
+  private analytics: Map<number, Analytics> = new Map();
+  private notifications: Map<number, Notification> = new Map();
+  private activities: Map<number, Activity> = new Map();
+  private currentId: number = 1;
+
+  // Users
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.username === username);
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.email === email);
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.currentId++;
+    const user: User = {
+      ...insertUser,
+      id,
+      plan: "FREE",
+      onboarded: false,
+      createdAt: new Date(),
+    };
+    this.users.set(id, user);
+    return user;
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    const updatedUser = { ...user, ...updates };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  // Trends
+  async getTrends(userId: number): Promise<Trend[]> {
+    return Array.from(this.trends.values()).filter(trend => trend.userId === userId);
+  }
+
+  async getTrend(id: number): Promise<Trend | undefined> {
+    return this.trends.get(id);
+  }
+
+  async createTrend(insertTrend: InsertTrend): Promise<Trend> {
+    const id = this.currentId++;
+    const trend: Trend = {
+      ...insertTrend,
+      id,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.trends.set(id, trend);
+    return trend;
+  }
+
+  async updateTrend(id: number, updates: Partial<Trend>): Promise<Trend | undefined> {
+    const trend = this.trends.get(id);
+    if (!trend) return undefined;
+    const updatedTrend = { ...trend, ...updates, updatedAt: new Date() };
+    this.trends.set(id, updatedTrend);
+    return updatedTrend;
+  }
+
+  async deleteTrend(id: number): Promise<boolean> {
+    return this.trends.delete(id);
+  }
+
+  // Trend Data
+  async getTrendData(trendId: number, limit: number = 100): Promise<TrendData[]> {
+    return Array.from(this.trendData.values())
+      .filter(data => data.trendId === trendId)
+      .sort((a, b) => b.timestamp!.getTime() - a.timestamp!.getTime())
+      .slice(0, limit);
+  }
+
+  async addTrendData(insertData: InsertTrendData): Promise<TrendData> {
+    const id = this.currentId++;
+    const data: TrendData = {
+      ...insertData,
+      id,
+      timestamp: new Date(),
+    };
+    this.trendData.set(id, data);
+    return data;
+  }
+
+  async getTrendDataByPeriod(trendId: number, hours: number): Promise<TrendData[]> {
+    const cutoff = new Date(Date.now() - hours * 60 * 60 * 1000);
+    return Array.from(this.trendData.values())
+      .filter(data => data.trendId === trendId && data.timestamp! > cutoff)
+      .sort((a, b) => a.timestamp!.getTime() - b.timestamp!.getTime());
+  }
+
+  // Sources
+  async getSources(userId: number): Promise<Source[]> {
+    return Array.from(this.sources.values()).filter(source => source.userId === userId);
+  }
+
+  async getSource(id: number): Promise<Source | undefined> {
+    return this.sources.get(id);
+  }
+
+  async createSource(insertSource: InsertSource): Promise<Source> {
+    const id = this.currentId++;
+    const source: Source = {
+      ...insertSource,
+      id,
+      isActive: true,
+      createdAt: new Date(),
+    };
+    this.sources.set(id, source);
+    return source;
+  }
+
+  async updateSource(id: number, updates: Partial<Source>): Promise<Source | undefined> {
+    const source = this.sources.get(id);
+    if (!source) return undefined;
+    const updatedSource = { ...source, ...updates };
+    this.sources.set(id, updatedSource);
+    return updatedSource;
+  }
+
+  async deleteSource(id: number): Promise<boolean> {
+    return this.sources.delete(id);
+  }
+
+  // Analytics
+  async getAnalytics(trendId: number): Promise<Analytics[]> {
+    return Array.from(this.analytics.values()).filter(a => a.trendId === trendId);
+  }
+
+  async saveAnalytics(analyticsData: Omit<Analytics, 'id' | 'calculatedAt'>): Promise<Analytics> {
+    const id = this.currentId++;
+    const analytics: Analytics = {
+      ...analyticsData,
+      id,
+      calculatedAt: new Date(),
+    };
+    this.analytics.set(id, analytics);
+    return analytics;
+  }
+
+  // Notifications
+  async getNotifications(userId: number): Promise<Notification[]> {
+    return Array.from(this.notifications.values())
+      .filter(n => n.userId === userId)
+      .sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime());
+  }
+
+  async createNotification(insertNotification: InsertNotification): Promise<Notification> {
+    const id = this.currentId++;
+    const notification: Notification = {
+      ...insertNotification,
+      id,
+      isRead: false,
+      createdAt: new Date(),
+    };
+    this.notifications.set(id, notification);
+    return notification;
+  }
+
+  async markNotificationRead(id: number): Promise<boolean> {
+    const notification = this.notifications.get(id);
+    if (!notification) return false;
+    this.notifications.set(id, { ...notification, isRead: true });
+    return true;
+  }
+
+  // Activities
+  async getActivities(userId: number, limit: number = 50): Promise<Activity[]> {
+    return Array.from(this.activities.values())
+      .filter(a => a.userId === userId)
+      .sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime())
+      .slice(0, limit);
+  }
+
+  async addActivity(insertActivity: InsertActivity): Promise<Activity> {
+    const id = this.currentId++;
+    const activity: Activity = {
+      ...insertActivity,
+      id,
+      createdAt: new Date(),
+    };
+    this.activities.set(id, activity);
+    return activity;
+  }
+}
+
+export const storage = new MemStorage();

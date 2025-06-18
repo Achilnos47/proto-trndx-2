@@ -1,0 +1,128 @@
+# TrndX - Comprehensive Trend Analysis Platform
+
+## Overview
+
+TrndX is a full-stack trend analysis platform that enables users to track, analyze, and visualize trends from multiple data sources including Reddit, manual entry, and Google Trends. The application provides comprehensive analytics, real-time monitoring, and personalized insights for trend discovery and analysis.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized production builds
+- **UI Library**: Shadcn/UI components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom design system
+- **State Management**: TanStack Query for server state management
+- **Routing**: Wouter for lightweight client-side routing
+- **Charts**: Recharts for data visualization
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js REST API
+- **Language**: TypeScript with ES modules
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: JWT-based authentication with bcrypt password hashing
+- **Session Management**: Express sessions with PostgreSQL store
+- **External APIs**: Reddit API integration for trend data collection
+
+### Database Design
+- **ORM**: Drizzle ORM with PostgreSQL dialect
+- **Schema**: Type-safe schema definitions with Zod validation
+- **Tables**: Users, trends, trend_data, sources, analytics, notifications, activities
+- **Migrations**: Managed through Drizzle Kit
+
+## Key Components
+
+### Authentication System
+- JWT token-based authentication
+- Password hashing with bcryptjs
+- Session management with express-session
+- Role-based access control with user plans (FREE/PREMIUM)
+- Onboarding flow for new users
+
+### Trend Management
+- Multiple data source integration (Reddit, manual entry, Google Trends)
+- Real-time trend data collection and storage
+- Trend categorization and tagging system
+- Active/inactive trend toggling
+- Bulk trend operations
+
+### Analytics Engine
+- Momentum calculation based on recent data points
+- Volatility analysis using statistical methods
+- Linear regression for trend prediction
+- Sentiment analysis integration
+- Custom analytics metrics
+
+### Data Sources
+- **Reddit Integration**: Subreddit monitoring and post analysis
+- **Manual Entry**: User-defined trend data points
+- **Google Trends**: API integration for search trend data
+- Configurable source parameters and API credentials
+
+### User Interface
+- Responsive design with mobile-first approach
+- Dark theme with glass morphism effects
+- Interactive charts and data visualizations
+- Real-time updates and notifications
+- Onboarding wizard for new users
+
+## Data Flow
+
+1. **Data Collection**: External APIs (Reddit, Google Trends) and manual entry
+2. **Data Processing**: Cleaning, validation, and storage in PostgreSQL
+3. **Analytics Calculation**: Real-time computation of trend metrics
+4. **API Layer**: REST endpoints serving processed data to frontend
+5. **UI Rendering**: React components displaying charts and insights
+6. **Real-time Updates**: WebSocket-like polling for live data updates
+
+## External Dependencies
+
+### Core Dependencies
+- **Database**: PostgreSQL 16 with Neon serverless driver
+- **UI Components**: Radix UI primitives for accessibility
+- **Charts**: Recharts for data visualization
+- **Authentication**: JWT and bcrypt for security
+- **HTTP Client**: Native fetch API with custom request handling
+
+### Development Tools
+- **TypeScript**: Type safety across frontend and backend
+- **ESBuild**: Fast production bundling
+- **Vite**: Development server with HMR
+- **Tailwind CSS**: Utility-first styling
+
+### External APIs
+- **Reddit API**: Public endpoints for subreddit data
+- **Google Trends**: (Future integration planned)
+- **Neon Database**: Serverless PostgreSQL hosting
+
+## Deployment Strategy
+
+### Development Environment
+- **Runtime**: Node.js 20 with npm package management
+- **Database**: PostgreSQL 16 module in Replit
+- **Development Server**: Vite dev server on port 5000
+- **API Server**: Express server with middleware integration
+
+### Production Build
+- **Frontend**: Vite build generating optimized static assets
+- **Backend**: ESBuild bundling server code for Node.js
+- **Database**: Drizzle migrations for schema deployment
+- **Deployment**: Replit autoscale deployment target
+
+### Build Process
+1. Frontend assets built with Vite to `dist/public`
+2. Backend server bundled with ESBuild to `dist/index.js`
+3. Database schema pushed using Drizzle Kit
+4. Environment variables configured for production
+
+### Environment Configuration
+- **Development**: Local development with hot reload
+- **Production**: Optimized builds with environment-specific configs
+- **Database**: Environment-based connection strings
+- **API Keys**: Secure credential management for external services
+
+## Changelog
+- June 18, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.

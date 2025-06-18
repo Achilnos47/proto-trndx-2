@@ -1,0 +1,440 @@
+import type { Express, Request, Response } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { hashPassword, verifyPassword, generateToken, verifyToken, extractTokenFromHeader } from "./services/auth";
+import { redditService } from "./services/reddit";
+import { analyticsService } from "./services/analytics";
+import { insertUserSchema, insertTrendSchema, insertSourceSchema, insertNotificationSchema, insertActivitySchema } from "@shared/schema";
+import { z } from "zod";
+
+// Auth middleware
+function authenticateToken(req: Request, res: Response, next: Function) {
+  const token = extractTokenFromHeader(req.headers.authorization);
+  
+  if (!token) {
+    return res.status(401).json({ message: "Access token required" });
+  }
+
+  const payload = verifyToken(token);
+  if (!payload) {
+    return res.status(403).json({ message: "Invalid or expired token" });
+  }
+
+  (req as any).user = payload;
+  next();
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth routes
+  app.post("/api/auth/register", async (req: Request, res: Response) => {
+    try {
+      const userData = insertUserSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(userData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: "User already exists" });
+      }
+
+      // Hash password and create user
+      const hashedPassword = await hashPassword(userData.password);
+      const user = await storage.createUser({
+        ...userData,
+        password: hashedPassword,
+      });
+
+      // Generate token
+      const token = generateToken(user);
+      
+      // Add welcome activity
+      await storage.addActivity({
+        userId: user.id,
+        type: "user_registered",
+        description: "Welcome to TrndX! Your account has been created successfully.",
+        metadata: { source: "system" },
+      });
+
+      res.json({ 
+        user: { 
+          id: user.id, 
+          username: user.username, 
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          plan: user.plan,
+          onboarded: user.onboarded,
+        }, 
+        token 
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req: Request, res: Response) => {
+    try {
+      const { email, password } = req.body;
+      
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      const isValidPassword = await verifyPassword(password, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      const token = generateToken(user);
+      
+      res.json({ 
+        user: { 
+          id: user.id, 
+          username: user.username, 
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          plan: user.plan,
+          onboarded: user.onboarded,
+        }, 
+        token 
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/auth/me", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const user = await storage.getUser((req as any).user.userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json({ 
+        id: user.id, 
+        username: user.username, 
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        plan: user.plan,
+        onboarded: user.onboarded,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/auth/onboard", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const user = await storage.updateUser(userId, { onboarded: true });
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      await storage.addActivity({
+        userId,
+        type: "onboarding_completed",
+        description: "Completed onboarding process",
+        metadata: { source: "system" },
+      });
+
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Trends routes
+  app.get("/api/trends", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const trends = await storage.getTrends(userId);
+      res.json(trends);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/trends", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const trendData = insertTrendSchema.parse(req.body);
+      
+      const trend = await storage.createTrend({
+        ...trendData,
+        userId,
+      });
+
+      await storage.addActivity({
+        userId,
+        type: "trend_created",
+        description: `Created new trend: ${trend.name}`,
+        metadata: { trendId: trend.id, source: trend.source },
+      });
+
+      res.json(trend);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/trends/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const trend = await storage.getTrend(id);
+      
+      if (!trend) {
+        return res.status(404).json({ message: "Trend not found" });
+      }
+
+      // Check ownership
+      if (trend.userId !== (req as any).user.userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      res.json(trend);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/trends/:id/data", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const limit = parseInt(req.query.limit as string) || 100;
+      
+      const trend = await storage.getTrend(id);
+      if (!trend || trend.userId !== (req as any).user.userId) {
+        return res.status(404).json({ message: "Trend not found" });
+      }
+
+      const data = await storage.getTrendData(id, limit);
+      res.json(data);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/trends/:id/collect", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const trend = await storage.getTrend(id);
+      
+      if (!trend || trend.userId !== (req as any).user.userId) {
+        return res.status(404).json({ message: "Trend not found" });
+      }
+
+      let trendData;
+      
+      if (trend.source === 'reddit') {
+        const sourceData = trend.sourceData as any;
+        trendData = await redditService.collectTrendData(
+          id, 
+          sourceData?.subreddit || 'all', 
+          sourceData?.query || trend.name
+        );
+      } else {
+        // Manual data collection would be handled differently
+        return res.status(400).json({ message: "Manual data collection not supported via API" });
+      }
+
+      const savedData = await storage.addTrendData(trendData);
+      
+      await storage.addActivity({
+        userId: (req as any).user.userId,
+        type: "data_collected",
+        description: `Collected data for trend: ${trend.name}`,
+        metadata: { trendId: id, mentions: trendData.mentions },
+      });
+
+      res.json(savedData);
+    } catch (error) {
+      console.error('Data collection error:', error);
+      res.status(500).json({ message: "Failed to collect trend data" });
+    }
+  });
+
+  // Analytics routes
+  app.get("/api/trends/:id/analytics", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const period = (req.query.period as string) || '30d';
+      
+      const trend = await storage.getTrend(id);
+      if (!trend || trend.userId !== (req as any).user.userId) {
+        return res.status(404).json({ message: "Trend not found" });
+      }
+
+      const analytics = await storage.getAnalytics(id);
+      const currentAnalytics = analytics.find(a => a.period === period);
+      
+      if (currentAnalytics) {
+        res.json(currentAnalytics);
+      } else {
+        // Generate new analytics
+        const hours = period === '1d' ? 24 : period === '7d' ? 168 : 720; // 30d
+        const data = await storage.getTrendDataByPeriod(id, hours);
+        
+        const newAnalytics = await analyticsService.analyzetrend(id, data, period);
+        const savedAnalytics = await storage.saveAnalytics(newAnalytics);
+        
+        res.json(savedAnalytics);
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Sources routes
+  app.get("/api/sources", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const sources = await storage.getSources(userId);
+      res.json(sources);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/sources", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const sourceData = insertSourceSchema.parse(req.body);
+      
+      const source = await storage.createSource({
+        ...sourceData,
+        userId,
+      });
+
+      await storage.addActivity({
+        userId,
+        type: "source_created",
+        description: `Added new source: ${source.name}`,
+        metadata: { sourceId: source.id, type: source.type },
+      });
+
+      res.json(source);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Notifications routes
+  app.get("/api/notifications", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const notifications = await storage.getNotifications(userId);
+      res.json(notifications);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/notifications/:id/read", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.markNotificationRead(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Notification not found" });
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Activities routes
+  app.get("/api/activities", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const limit = parseInt(req.query.limit as string) || 50;
+      const activities = await storage.getActivities(userId, limit);
+      res.json(activities);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Dashboard stats
+  app.get("/api/dashboard/stats", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const trends = await storage.getTrends(userId);
+      const sources = await storage.getSources(userId);
+      
+      const activeTrends = trends.filter(t => t.isActive).length;
+      const hotTrends = Math.floor(activeTrends * 0.3); // Approximate hot trends
+      const activeSources = sources.filter(s => s.isActive).length;
+      
+      // Calculate total data points
+      let totalDataPoints = 0;
+      for (const trend of trends) {
+        const data = await storage.getTrendData(trend.id, 1000);
+        totalDataPoints += data.length;
+      }
+
+      res.json({
+        activeTrends,
+        hotTrends,
+        activeSources,
+        totalDataPoints,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Top trends
+  app.get("/api/dashboard/top-trends", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const trends = await storage.getTrends(userId);
+      
+      const trendsWithData = await Promise.all(
+        trends.slice(0, 10).map(async (trend) => {
+          const data = await storage.getTrendData(trend.id, 24); // Last 24 data points
+          const analytics = await storage.getAnalytics(trend.id);
+          
+          let momentum = 0;
+          if (analytics.length > 0) {
+            momentum = parseFloat(analytics[0].momentum || '0');
+          }
+          
+          const totalMentions = data.reduce((sum, d) => sum + (d.mentions || 0), 0);
+          
+          return {
+            ...trend,
+            momentum,
+            totalMentions,
+          };
+        })
+      );
+
+      // Sort by momentum (highest first)
+      const topTrends = trendsWithData
+        .sort((a, b) => b.momentum - a.momentum)
+        .slice(0, 5);
+
+      res.json(topTrends);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

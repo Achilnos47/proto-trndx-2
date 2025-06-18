@@ -1,0 +1,79 @@
+import { Switch, Route } from "wouter";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { queryClient } from "./lib/queryClient";
+import { useAuth } from "./hooks/use-auth";
+import NotFound from "@/pages/not-found";
+import Dashboard from "@/pages/dashboard";
+import Login from "@/pages/login";
+import Register from "@/pages/register";
+import Trends from "@/pages/trends";
+import Sources from "@/pages/sources";
+import Analytics from "@/pages/analytics";
+import Sidebar from "@/components/layout/sidebar";
+import OnboardingWizard from "@/components/onboarding/wizard";
+
+function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  
+  return (
+    <div className="flex min-h-screen">
+      <Sidebar />
+      <main className="flex-1 overflow-y-auto">
+        {children}
+      </main>
+      {user && !user.onboarded && <OnboardingWizard />}
+    </div>
+  );
+}
+
+function Router() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="glass-card rounded-2xl p-8 text-center">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-r from-vibrant-red to-bright-yellow mx-auto mb-4 loading-pulse"></div>
+          <p className="text-gray-300">Loading TrndX...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Switch>
+        <Route path="/register" component={Register} />
+        <Route path="/" component={Login} />
+        <Route component={Login} />
+      </Switch>
+    );
+  }
+
+  return (
+    <AuthenticatedLayout>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/trends" component={Trends} />
+        <Route path="/sources" component={Sources} />
+        <Route path="/analytics" component={Analytics} />
+        <Route component={NotFound} />
+      </Switch>
+    </AuthenticatedLayout>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Router />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

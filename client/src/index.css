@@ -1,0 +1,258 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(222, 84%, 12%);
+  --muted: hsl(210, 40%, 95%);
+  --muted-foreground: hsl(215, 16%, 45%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(222, 84%, 12%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(222, 84%, 12%);
+  --border: hsl(214, 32%, 91%);
+  --input: hsl(214, 32%, 91%);
+  --primary: hsl(222, 84%, 25%);
+  --primary-foreground: hsl(210, 40%, 98%);
+  --secondary: hsl(210, 40%, 95%);
+  --secondary-foreground: hsl(222, 84%, 12%);
+  --accent: hsl(210, 40%, 95%);
+  --accent-foreground: hsl(222, 84%, 12%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --ring: hsl(222, 84%, 12%);
+  --radius: 0.75rem;
+  
+  /* TrndX Brand Colors */
+  --navy: hsl(222, 84%, 12%);
+  --vibrant-red: hsl(358, 100%, 67%);
+  --bright-yellow: hsl(76, 100%, 50%);
+  --glass-white: hsla(0, 0%, 100%, 0.1);
+  --glass-dark: hsla(222, 84%, 12%, 0.8);
+  
+  /* Chart colors */
+  --chart-1: hsl(76, 100%, 50%);
+  --chart-2: hsl(358, 100%, 67%);
+  --chart-3: hsl(197, 90%, 54%);
+  --chart-4: hsl(271, 91%, 65%);
+  --chart-5: hsl(28, 100%, 60%);
+  
+  /* Sidebar colors */
+  --sidebar-background: hsla(222, 84%, 12%, 0.8);
+  --sidebar-foreground: hsl(210, 40%, 98%);
+  --sidebar-primary: hsl(76, 100%, 50%);
+  --sidebar-primary-foreground: hsl(222, 84%, 12%);
+  --sidebar-accent: hsla(0, 0%, 100%, 0.1);
+  --sidebar-accent-foreground: hsl(210, 40%, 98%);
+  --sidebar-border: hsla(0, 0%, 100%, 0.1);
+  --sidebar-ring: hsl(76, 100%, 50%);
+}
+
+.dark {
+  --background: hsl(222, 84%, 4%);
+  --foreground: hsl(210, 40%, 98%);
+  --muted: hsl(217, 32%, 12%);
+  --muted-foreground: hsl(215, 20%, 65%);
+  --popover: hsl(222, 84%, 4%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  --card: hsl(222, 84%, 4%);
+  --card-foreground: hsl(210, 40%, 98%);
+  --border: hsl(217, 32%, 12%);
+  --input: hsl(217, 32%, 12%);
+  --primary: hsl(76, 100%, 50%);
+  --primary-foreground: hsl(222, 84%, 12%);
+  --secondary: hsl(217, 32%, 12%);
+  --secondary-foreground: hsl(210, 40%, 98%);
+  --accent: hsl(217, 32%, 12%);
+  --accent-foreground: hsl(210, 40%, 98%);
+  --destructive: hsl(0, 63%, 31%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --ring: hsl(212, 72%, 59%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-gradient-to-br from-navy via-slate-800 to-navy text-foreground;
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl;
+  }
+  
+  .glass-nav {
+    @apply bg-navy/80 backdrop-blur-xl border-r border-white/10;
+  }
+  
+  .gradient-text {
+    background: linear-gradient(135deg, var(--vibrant-red), var(--bright-yellow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .hover-lift {
+    @apply transition-all duration-300 ease-out;
+  }
+  
+  .hover-lift:hover {
+    @apply -translate-y-1 shadow-2xl;
+  }
+  
+  .fab {
+    @apply fixed bottom-8 right-8 z-50 w-14 h-14 rounded-2xl text-navy hover:scale-110 transition-all duration-300 shadow-lg;
+    background: linear-gradient(135deg, var(--vibrant-red), var(--bright-yellow));
+  }
+  
+  .notification-badge {
+    background: linear-gradient(135deg, var(--vibrant-red), hsl(358, 100%, 75%));
+    @apply animate-pulse;
+  }
+  
+  .trend-arrow {
+    color: var(--bright-yellow);
+    filter: drop-shadow(0 0 8px var(--bright-yellow));
+  }
+  
+  .sidebar-item {
+    @apply transition-all duration-300 ease-out;
+  }
+  
+  .sidebar-item:hover {
+    @apply bg-white/10 translate-x-1;
+  }
+  
+  .onboarding-overlay {
+    @apply bg-black/80 backdrop-blur-sm;
+  }
+  
+  .tooltip {
+    @apply bg-navy/90 backdrop-blur-md border border-white/20;
+  }
+}
+
+@layer utilities {
+  .text-navy {
+    color: var(--navy);
+  }
+  
+  .text-vibrant-red {
+    color: var(--vibrant-red);
+  }
+  
+  .text-bright-yellow {
+    color: var(--bright-yellow);
+  }
+  
+  .bg-navy {
+    background-color: var(--navy);
+  }
+  
+  .bg-vibrant-red {
+    background-color: var(--vibrant-red);
+  }
+  
+  .bg-bright-yellow {
+    background-color: var(--bright-yellow);
+  }
+  
+  .border-navy {
+    border-color: var(--navy);
+  }
+  
+  .border-vibrant-red {
+    border-color: var(--vibrant-red);
+  }
+  
+  .border-bright-yellow {
+    border-color: var(--bright-yellow);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsla(0, 0%, 100%, 0.1);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsla(0, 0%, 100%, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsla(0, 0%, 100%, 0.5);
+}
+
+/* Animation for trends */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+/* Glass morphism buttons */
+.glass-button {
+  @apply bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 transition-all duration-300;
+}
+
+.glass-button:hover {
+  @apply shadow-lg;
+}
+
+/* Gradient borders */
+.gradient-border {
+  position: relative;
+  background: linear-gradient(135deg, var(--vibrant-red), var(--bright-yellow));
+  padding: 1px;
+  border-radius: 0.75rem;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: var(--background);
+  border-radius: calc(0.75rem - 1px);
+}
+
+/* Loading animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.loading-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
