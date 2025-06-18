@@ -43,14 +43,14 @@ export default function StatsCards() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i} className="glass-card border-white/20">
+          <Card key={i} className="bg-card border">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-xl bg-gray-500/20 loading-pulse"></div>
-                <div className="w-12 h-4 bg-gray-500/20 rounded loading-pulse"></div>
+                <div className="w-12 h-12 rounded-xl bg-muted loading-pulse"></div>
+                <div className="w-12 h-4 bg-muted rounded loading-pulse"></div>
               </div>
-              <div className="w-16 h-8 bg-gray-500/20 rounded loading-pulse mb-1"></div>
-              <div className="w-20 h-4 bg-gray-500/20 rounded loading-pulse"></div>
+              <div className="w-16 h-8 bg-muted rounded loading-pulse mb-1"></div>
+              <div className="w-20 h-4 bg-muted rounded loading-pulse"></div>
             </CardContent>
           </Card>
         ))}

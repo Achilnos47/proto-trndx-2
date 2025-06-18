@@ -48,12 +48,12 @@ export default function TrendChart() {
   const chartData = generateChartData();
 
   return (
-    <Card className="glass-card border-white/20">
+    <Card className="bg-card border">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-xl font-bold text-white mb-1">Trend Analysis</CardTitle>
-            <p className="text-gray-400 text-sm">Last 30 days overview</p>
+            <CardTitle className="text-xl font-bold text-foreground mb-1">Trend Analysis</CardTitle>
+            <p className="text-muted-foreground text-sm">Last 30 days overview</p>
           </div>
           <div className="flex space-x-2">
             {periodOptions.map((option) => (
@@ -64,8 +64,8 @@ export default function TrendChart() {
                 onClick={() => setSelectedPeriod(option.value)}
                 className={
                   selectedPeriod === option.value
-                    ? "bg-bright-yellow text-navy font-medium"
-                    : "text-gray-400 hover:text-white"
+                    ? "bg-primary text-primary-foreground font-medium"
+                    : "text-muted-foreground hover:text-foreground"
                 }
               >
                 {option.label}
@@ -79,22 +79,22 @@ export default function TrendChart() {
           {chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis 
                   dataKey="month" 
-                  stroke="#9ca3af"
+                  stroke="hsl(var(--muted-foreground))"
                   fontSize={12}
                 />
                 <YAxis 
-                  stroke="#9ca3af"
+                  stroke="hsl(var(--muted-foreground))"
                   fontSize={12}
                 />
                 <Tooltip 
                   contentStyle={{
-                    backgroundColor: 'rgba(26, 30, 63, 0.9)',
-                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                    backgroundColor: 'hsl(var(--popover))',
+                    border: '1px solid hsl(var(--border))',
                     borderRadius: '8px',
-                    color: '#ffffff',
+                    color: 'hsl(var(--popover-foreground))',
                   }}
                 />
                 <Legend />
@@ -103,10 +103,10 @@ export default function TrendChart() {
                     key={trend.id}
                     type="monotone"
                     dataKey={trend.name}
-                    stroke={index === 0 ? '#d1fe00' : '#ff5a5f'}
+                    stroke={index === 0 ? '#4ecdc4' : '#ff6b9d'}
                     strokeWidth={3}
-                    dot={{ fill: index === 0 ? '#d1fe00' : '#ff5a5f', strokeWidth: 2, r: 4 }}
-                    activeDot={{ r: 6, stroke: index === 0 ? '#d1fe00' : '#ff5a5f', strokeWidth: 2 }}
+                    dot={{ fill: index === 0 ? '#4ecdc4' : '#ff6b9d', strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6, stroke: index === 0 ? '#4ecdc4' : '#ff6b9d', strokeWidth: 2 }}
                   />
                 ))}
               </LineChart>
@@ -114,8 +114,8 @@ export default function TrendChart() {
           ) : (
             <div className="flex items-center justify-center h-full">
               <div className="text-center">
-                <p className="text-gray-400 mb-4">No trend data available</p>
-                <p className="text-gray-500 text-sm">Create your first trend to see analytics</p>
+                <p className="text-muted-foreground mb-4">No trend data available</p>
+                <p className="text-muted-foreground text-sm">Create your first trend to see analytics</p>
               </div>
             </div>
           )}
