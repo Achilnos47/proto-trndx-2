@@ -50,9 +50,9 @@ export default function Sidebar() {
   const unreadCount = notifications?.filter((n: any) => !n.isRead).length || 0;
 
   return (
-    <nav className="glass-nav w-64 p-6 flex flex-col">
+    <nav className="glass-nav w-64 h-screen flex flex-col sticky top-0">
       {/* Logo */}
-      <div className="mb-8">
+      <div className="p-6 pb-4">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
             <ChartLine className="w-6 h-6 text-navy" />
@@ -65,7 +65,7 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <div className="space-y-2 flex-1">
+      <div className="px-6 space-y-2 flex-1 overflow-y-auto">
         {navItems.map((item) => {
           const isActive = location === item.path;
           const Icon = item.icon;
@@ -121,9 +121,9 @@ export default function Sidebar() {
         })}
       </div>
 
-      {/* User Profile */}
-      <div className="border-t border-gray-600 pt-4 mt-4">
-        <div className="flex items-center space-x-3 px-4 py-3 mb-3">
+      {/* User Profile - Bottom Section */}
+      <div className="p-6 border-t border-gray-600 border-opacity-30 mt-auto">
+        <div className="flex items-center space-x-3 mb-4">
           <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
             <span className="text-white font-semibold text-sm">
               {user?.firstName?.[0] || user?.username?.[0] || 'U'}
@@ -146,13 +146,13 @@ export default function Sidebar() {
         </div>
         
         <div className="space-y-1">
-          <div className="flex items-center justify-between px-4 py-2">
+          <div className="flex items-center justify-between py-2">
             <span className="text-sm text-gray-400 dark:text-gray-400 light:text-gray-600">Theme</span>
             <ThemeToggle />
           </div>
           <Button
             variant="ghost"
-            className="w-full justify-start px-4 py-2 text-gray-400 dark:text-gray-400 light:text-gray-600 hover:text-white dark:hover:text-white light:hover:text-navy hover:bg-white/10 dark:hover:bg-white/10 light:hover:bg-navy/10"
+            className="w-full justify-start px-0 py-2 text-gray-400 dark:text-gray-400 light:text-gray-600 hover:text-white dark:hover:text-white light:hover:text-navy hover:bg-white/10 dark:hover:bg-white/10 light:hover:bg-navy/10"
             disabled
           >
             <Settings className="w-4 h-4 mr-3" />
@@ -161,7 +161,7 @@ export default function Sidebar() {
           <Button
             variant="ghost"
             onClick={logout}
-            className="w-full justify-start px-4 py-2 text-gray-400 dark:text-gray-400 light:text-gray-600 hover:text-white dark:hover:text-white light:hover:text-navy hover:bg-white/10 dark:hover:bg-white/10 light:hover:bg-navy/10"
+            className="w-full justify-start px-0 py-2 text-gray-400 dark:text-gray-400 light:text-gray-600 hover:text-white dark:hover:text-white light:hover:text-navy hover:bg-white/10 dark:hover:bg-white/10 light:hover:bg-navy/10"
           >
             <LogOut className="w-4 h-4 mr-3" />
             Sign Out
