@@ -126,6 +126,7 @@ TrndX is a full-stack trend analysis platform that enables users to track, analy
 - June 18, 2025. Updated brand colors to use pink and mint palette: #1a1e3f (navy), #ff6b9d (vibrant pink), #4ecdc4 (bright mint)
 - June 18, 2025. Enhanced UI readability by updating login/register pages and onboarding tour with off-white card backgrounds and darker text colors for better contrast and visibility
 - June 18, 2025. Implemented comprehensive light/dark theme system with toggle button in sidebar, improved text contrast across all components, and made sidebar sticky with bottom section always visible
+- June 18, 2025. Fixed light mode text contrast by darkening foreground colors from hsl(222, 84%, 12%) to hsl(222, 84%, 8%) and muted text from hsl(215, 16%, 45%) to hsl(215, 16%, 35%) for better readability
 
 ## User Preferences
 

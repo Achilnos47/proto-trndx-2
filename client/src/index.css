@@ -6,21 +6,21 @@
 
 :root {
   --background: hsl(0, 0%, 100%);
-  --foreground: hsl(222, 84%, 12%);
+  --foreground: hsl(222, 84%, 8%);
   --muted: hsl(210, 40%, 95%);
-  --muted-foreground: hsl(215, 16%, 45%);
+  --muted-foreground: hsl(215, 16%, 35%);
   --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(222, 84%, 12%);
+  --popover-foreground: hsl(222, 84%, 8%);
   --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(222, 84%, 12%);
+  --card-foreground: hsl(222, 84%, 8%);
   --border: hsl(214, 32%, 91%);
   --input: hsl(214, 32%, 91%);
   --primary: hsl(222, 84%, 25%);
   --primary-foreground: hsl(210, 40%, 98%);
   --secondary: hsl(210, 40%, 95%);
-  --secondary-foreground: hsl(222, 84%, 12%);
+  --secondary-foreground: hsl(222, 84%, 8%);
   --accent: hsl(210, 40%, 95%);
-  --accent-foreground: hsl(222, 84%, 12%);
+  --accent-foreground: hsl(222, 84%, 8%);
   --destructive: hsl(0, 84%, 60%);
   --destructive-foreground: hsl(210, 40%, 98%);
   --ring: hsl(222, 84%, 12%);
@@ -40,15 +40,15 @@
   --chart-4: #8b5cf6;
   --chart-5: #06b6d4;
   
-  /* Sidebar colors */
-  --sidebar-background: rgba(26, 30, 63, 0.8);
-  --sidebar-foreground: hsl(210, 40%, 98%);
-  --sidebar-primary: #4ecdc4;
-  --sidebar-primary-foreground: #1a1e3f;
-  --sidebar-accent: rgba(255, 255, 255, 0.1);
-  --sidebar-accent-foreground: hsl(210, 40%, 98%);
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #4ecdc4;
+  /* Sidebar colors - Light mode */
+  --sidebar-background: rgba(248, 250, 252, 0.95);
+  --sidebar-foreground: hsl(222, 84%, 8%);
+  --sidebar-primary: #1a1e3f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(26, 30, 63, 0.05);
+  --sidebar-accent-foreground: hsl(222, 84%, 8%);
+  --sidebar-border: rgba(26, 30, 63, 0.1);
+  --sidebar-ring: #1a1e3f;
 }
 
 .dark {
@@ -71,6 +71,16 @@
   --destructive: hsl(0, 63%, 31%);
   --destructive-foreground: hsl(210, 40%, 98%);
   --ring: hsl(212, 72%, 59%);
+
+  /* Sidebar colors - Dark mode */
+  --sidebar-background: rgba(26, 30, 63, 0.8);
+  --sidebar-foreground: hsl(210, 40%, 98%);
+  --sidebar-primary: #4ecdc4;
+  --sidebar-primary-foreground: #1a1e3f;
+  --sidebar-accent: rgba(255, 255, 255, 0.1);
+  --sidebar-accent-foreground: hsl(210, 40%, 98%);
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #4ecdc4;
 }
 
 @layer base {
