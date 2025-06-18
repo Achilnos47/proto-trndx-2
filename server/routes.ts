@@ -670,6 +670,149 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Google Trends integration endpoints
+  app.post("/api/google-trends/search", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const { keyword, region, timeframe, category } = req.body;
+      
+      if (!keyword) {
+        return res.status(400).json({ message: "Keyword is required" });
+      }
+
+      logger.info('Fetching Google Trends data', { keyword, region });
+      
+      const result = await googleTrendsService.getInterestOverTime({
+        keyword,
+        region: region || 'US',
+        timeframe: timeframe || 'now 7-d',
+        category: category || 0
+      });
+
+      res.json(result);
+    } catch (error) {
+      logger.error('Error fetching Google Trends data', { error });
+      res.status(500).json({ message: "Failed to fetch Google Trends data" });
+    }
+  });
+
+  app.post("/api/google-trends/create-source", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const { name, keyword, region, timeframe, category } = req.body;
+      
+      if (!name || !keyword) {
+        return res.status(400).json({ message: "Name and keyword are required" });
+      }
+
+      const source = await storage.createSource({
+        name,
+        type: 'google-trends',
+        userId,
+        isActive: true,
+        apiUrl: `https://trends.google.com/trends/explore?q=${encodeURIComponent(keyword)}`,
+        apiKey: null,
+        config: {
+          keyword,
+          region: region || 'US',
+          timeframe: timeframe || 'now 7-d',
+          category: category || 0
+        }
+      });
+
+      await storage.addActivity({
+        userId,
+        type: "source_created",
+        description: `Added Google Trends source: ${source.name}`,
+        metadata: { sourceId: source.id, keyword, region },
+      });
+
+      res.json(source);
+    } catch (error) {
+      logger.error('Error creating Google Trends source', { error });
+      res.status(500).json({ message: "Failed to create Google Trends source" });
+    }
+  });
+
+  app.post("/api/google-trends/collect/:sourceId", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const sourceId = parseInt(req.params.sourceId);
+      const userId = (req as any).user.userId;
+      
+      const source = await storage.getSource(sourceId);
+      if (!source || source.userId !== userId || source.type !== 'google-trends') {
+        return res.status(404).json({ message: "Google Trends source not found" });
+      }
+
+      const config = source.config as any;
+      logger.info('Collecting Google Trends data for source', { sourceId, config });
+
+      const result = await googleTrendsService.getInterestOverTime({
+        keyword: config.keyword,
+        region: config.region || 'US',
+        timeframe: config.timeframe || 'now 7-d',
+        category: config.category || 0
+      });
+
+      // Create or find existing trend for this keyword
+      const trends = await storage.getTrends(userId);
+      let trend = trends.find(t => t.searchTerm === config.keyword && t.source === 'google-trends');
+      
+      if (!trend) {
+        trend = await storage.createTrend({
+          name: `Google Trends: ${config.keyword}`,
+          searchTerm: config.keyword,
+          category: 'google-trends',
+          description: `Google Trends data for "${config.keyword}" in ${config.region}`,
+          source: 'google-trends',
+          sourceData: { sourceId, region: config.region },
+          dateRange: { start: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), end: new Date() },
+          isActive: true,
+          trackingFrequency: 'daily',
+          status: 'active',
+          userId
+        });
+      }
+
+      // Convert Google Trends data to trend data points
+      const trendDataPoints = await googleTrendsService.convertToTrendData(result, trend.id);
+      
+      // Save data points to database
+      const savedDataPoints = [];
+      for (const dataPoint of trendDataPoints) {
+        const saved = await storage.addTrendData(dataPoint);
+        savedDataPoints.push(saved);
+      }
+
+      logger.info('Google Trends data collected successfully', { 
+        sourceId, 
+        trendId: trend.id, 
+        dataPoints: savedDataPoints.length 
+      });
+
+      res.json({
+        message: "Google Trends data collected successfully",
+        trend,
+        dataPoints: savedDataPoints.length,
+        source: result
+      });
+    } catch (error) {
+      logger.error('Error collecting Google Trends data', { error });
+      res.status(500).json({ message: "Failed to collect Google Trends data" });
+    }
+  });
+
+  // Cache statistics endpoint
+  app.get("/api/cache/stats", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const { getCacheStats } = await import('./middleware/cache');
+      const stats = getCacheStats();
+      res.json(stats);
+    } catch (error) {
+      logger.error('Error fetching cache stats', { error });
+      res.status(500).json({ message: "Failed to fetch cache statistics" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
