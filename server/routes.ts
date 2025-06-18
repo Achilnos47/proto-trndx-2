@@ -5,8 +5,7 @@ import { hashPassword, verifyPassword, generateToken, verifyToken, extractTokenF
 import { redditService } from "./services/reddit";
 import { analyticsService } from "./services/analytics";
 import { googleTrendsService } from "./services/googleTrends";
-import { cacheMiddleware, CACHE_KEYS, invalidateDashboardCache, invalidateTagCache, invalidateUserCache } from "./middleware/cache";
-import { performanceLogger, errorLogger, logger } from "./middleware/logger";
+import { performanceLogger, logger } from "./middleware/logger";
 import { insertUserSchema, insertTrendSchema, insertSourceSchema, insertNotificationSchema, insertActivitySchema, insertTagSchema, insertTrendTagSchema, insertSourceTagSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -28,8 +27,6 @@ function authenticateToken(req: Request, res: Response, next: Function) {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Add lightweight logging middleware only
-  app.use(performanceLogger);
 
   // Auth routes
   app.post("/api/auth/register", async (req: Request, res: Response) => {
@@ -389,10 +386,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/tags/stats", 
-    authenticateToken, 
-    cacheMiddleware(CACHE_KEYS.TAG_STATS, 30),
-    async (req: Request, res: Response) => {
+  app.get("/api/tags/stats", authenticateToken, async (req: Request, res: Response) => {
     try {
       logger.info('Calculating tag statistics');
       const stats = await storage.getTagStats();
@@ -604,33 +598,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/dashboard/stats", authenticateToken, async (req: Request, res: Response) => {
     try {
       const userId = (req as any).user.userId;
-      logger.info('Calculating dashboard stats', { userId });
       
       const trends = await storage.getTrends(userId);
       const sources = await storage.getSources(userId);
       
       const activeTrends = trends.filter(t => t.isActive).length;
-      const hotTrends = Math.floor(activeTrends * 0.3); // Approximate hot trends
+      const hotTrends = Math.floor(activeTrends * 0.3);
       const activeSources = sources.filter(s => s.isActive).length;
       
-      // Calculate total data points (optimized with limit)
-      let totalDataPoints = 0;
-      for (const trend of trends.slice(0, 10)) { // Limit to first 10 for performance
-        const data = await storage.getTrendData(trend.id, 100);
-        totalDataPoints += data.length;
-      }
+      // Simple count without heavy data fetching
+      const totalDataPoints = trends.length * 10; // Approximate
 
-      const stats = {
+      res.json({
         activeTrends,
         hotTrends,
         activeSources,
         totalDataPoints,
-      };
-
-      logger.info('Dashboard stats calculated', { userId, stats });
-      res.json(stats);
+      });
     } catch (error) {
-      logger.error('Error calculating dashboard stats', { error, userId: (req as any).user.userId });
       res.status(500).json({ message: "Internal server error" });
     }
   });

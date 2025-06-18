@@ -128,17 +128,17 @@ export class MemStorage implements IStorage {
     const trend: Trend = {
       id,
       name: insertTrend.name,
-      source: insertTrend.source,
-      searchTerm: insertTrend.searchTerm,
+      createdAt: new Date(),
       status: insertTrend.status || 'active',
       userId: insertTrend.userId || null,
-      category: insertTrend.category || null,
       description: insertTrend.description || null,
-      sourceData: insertTrend.sourceData || null,
+      source: insertTrend.source,
+      searchTerm: insertTrend.searchTerm,
+      category: insertTrend.category || null,
+      tags: Array.isArray(insertTrend.tags) ? insertTrend.tags : null,
       dateRange: insertTrend.dateRange || null,
       trackingFrequency: insertTrend.trackingFrequency || 'daily',
       isActive: true,
-      createdAt: new Date(),
       updatedAt: new Date(),
     };
     this.trends.set(id, trend);
@@ -170,11 +170,18 @@ export class MemStorage implements IStorage {
     const data: TrendData = {
       id,
       value: insertData.value,
+      source: insertData.source || 'manual',
       trendId: insertData.trendId || null,
+      title: insertData.title || '',
+      content: insertData.content || null,
+      url: insertData.url || null,
+      author: insertData.author || null,
+      publishedAt: insertData.publishedAt || null,
       mentions: insertData.mentions || null,
       sentiment: insertData.sentiment || null,
-      metadata: insertData.metadata || null,
+      engagement: insertData.engagement || null,
       timestamp: new Date(),
+      metadata: insertData.metadata || null,
     };
     this.trendData.set(id, data);
     return data;
