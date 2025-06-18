@@ -121,8 +121,8 @@ export default function Header({ title, subtitle }: HeaderProps) {
           </Popover>
           
           {/* Profile Menu */}
-          <Button variant="ghost" className="glass-card p-3 bg-white/5 border-white/20 hover:bg-white/10">
-            <User className="h-5 w-5 text-white" />
+          <Button variant="ghost" className="p-3 border hover:bg-accent">
+            <User className="h-5 w-5 text-foreground" />
           </Button>
         </div>
       </div>
