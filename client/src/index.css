@@ -100,10 +100,20 @@
     @apply bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl;
   }
   
+  .light .glass-card {
+    @apply bg-white/90 backdrop-blur-xl border border-gray-200 shadow-2xl;
+  }
+  
   .glass-nav {
     background: rgba(26, 30, 63, 0.8);
     backdrop-filter: blur(12px);
     border-right: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .light .glass-nav {
+    background: rgba(248, 250, 252, 0.95);
+    backdrop-filter: blur(12px);
+    border-right: 1px solid rgba(30, 41, 59, 0.1);
   }
   
   .gradient-text {

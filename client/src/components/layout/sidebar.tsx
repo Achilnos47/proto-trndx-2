@@ -2,6 +2,7 @@ import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { useAuth } from '@/hooks/use-auth';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -58,7 +59,7 @@ export default function Sidebar() {
           </div>
           <div>
             <h1 className="text-xl font-bold gradient-text">TrndX</h1>
-            <p className="text-xs text-gray-400">Trend Analysis</p>
+            <p className="text-xs text-gray-400 dark:text-gray-400 light:text-gray-600">Trend Analysis</p>
           </div>
         </div>
       </div>
@@ -82,7 +83,7 @@ export default function Sidebar() {
               {item.disabled ? (
                 <div className="flex items-center space-x-3">
                   <Icon className={`w-5 h-5 ${isActive ? 'text-bright-yellow' : item.color}`} />
-                  <span className="font-medium text-white">{item.label}</span>
+                  <span className="font-medium text-white dark:text-white light:text-navy">{item.label}</span>
                   {item.path === '/trends' && stats?.activeTrends && (
                     <Badge variant="secondary" className="ml-auto bg-vibrant-red text-white">
                       {stats.activeTrends}
@@ -129,10 +130,10 @@ export default function Sidebar() {
             </span>
           </div>
           <div className="flex-1">
-            <p className="font-medium text-sm text-white">
+            <p className="font-medium text-sm text-white dark:text-white light:text-navy">
               {user?.firstName || user?.username || 'User'}
             </p>
-            <p className="text-xs text-gray-400">{user?.plan || 'Free'} Plan</p>
+            <p className="text-xs text-gray-400 dark:text-gray-400 light:text-gray-600">{user?.plan || 'Free'} Plan</p>
           </div>
           {unreadCount > 0 && (
             <div className="relative">
@@ -145,6 +146,10 @@ export default function Sidebar() {
         </div>
         
         <div className="space-y-1">
+          <div className="flex items-center justify-between px-4 py-2">
+            <span className="text-sm text-gray-400">Theme</span>
+            <ThemeToggle />
+          </div>
           <Button
             variant="ghost"
             className="w-full justify-start px-4 py-2 text-gray-400 hover:text-white hover:bg-white/10"
