@@ -61,8 +61,9 @@ export function useAuth() {
 
   const completeOnboardingMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest('PATCH', '/api/auth/onboard');
-      return response.json();
+      return await apiRequest('/api/auth/onboard', {
+        method: 'PATCH'
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
