@@ -99,6 +99,7 @@ export class MemStorage implements IStorage {
       lastName: insertUser.lastName || null,
       plan: "FREE",
       onboarded: false,
+      updateInterval: 60, // Default 60 minutes
       createdAt: new Date(),
     };
     this.users.set(id, user);
@@ -128,11 +129,14 @@ export class MemStorage implements IStorage {
       id,
       name: insertTrend.name,
       source: insertTrend.source,
+      searchTerm: insertTrend.searchTerm,
+      status: insertTrend.status || 'active',
       userId: insertTrend.userId || null,
       category: insertTrend.category || null,
       description: insertTrend.description || null,
       sourceData: insertTrend.sourceData || null,
-      tags: insertTrend.tags || null,
+      dateRange: insertTrend.dateRange || null,
+      trackingFrequency: insertTrend.trackingFrequency || 'daily',
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),

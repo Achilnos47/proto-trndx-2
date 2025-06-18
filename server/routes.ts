@@ -28,9 +28,8 @@ function authenticateToken(req: Request, res: Response, next: Function) {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Add performance logging middleware
+  // Add lightweight logging middleware only
   app.use(performanceLogger);
-  app.use(errorLogger);
 
   // Auth routes
   app.post("/api/auth/register", async (req: Request, res: Response) => {
@@ -116,11 +115,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/auth/me", authenticateToken, async (req: Request, res: Response) => {
     try {
-      const user = await storage.getUser((req as any).user.userId);
+      const userId = (req as any).user.userId;
+      logger.info('Fetching user profile', { userId });
+      
+      const user = await storage.getUser(userId);
       if (!user) {
+        logger.warn('User not found', { userId });
         return res.status(404).json({ message: "User not found" });
       }
 
+      logger.info('User profile fetched successfully', { userId, username: user.username });
       res.json({ 
         id: user.id, 
         username: user.username, 
@@ -131,6 +135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         onboarded: user.onboarded,
       });
     } catch (error) {
+      logger.error('Error fetching user profile', { error, userId: (req as any).user?.userId });
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -595,11 +600,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Dashboard stats (cached for performance)
-  app.get("/api/dashboard/stats", 
-    authenticateToken, 
-    cacheMiddleware((req) => `${CACHE_KEYS.DASHBOARD_STATS}:${(req as any).user.userId}`, 30),
-    async (req: Request, res: Response) => {
+  // Dashboard stats
+  app.get("/api/dashboard/stats", authenticateToken, async (req: Request, res: Response) => {
     try {
       const userId = (req as any).user.userId;
       logger.info('Calculating dashboard stats', { userId });
