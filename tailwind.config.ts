@@ -61,6 +61,10 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
+        // TrndX Brand Colors
+        navy: "var(--navy)",
+        "vibrant-red": "var(--vibrant-red)",
+        "bright-yellow": "var(--bright-yellow)",
       },
       keyframes: {
         "accordion-down": {

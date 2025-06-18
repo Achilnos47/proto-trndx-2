@@ -89,6 +89,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
 });
 
 export const insertTrendSchema = createInsertSchema(trends).pick({
+  userId: true,
   name: true,
   category: true,
   description: true,
@@ -106,6 +107,7 @@ export const insertTrendDataSchema = createInsertSchema(trendData).pick({
 });
 
 export const insertSourceSchema = createInsertSchema(sources).pick({
+  userId: true,
   name: true,
   type: true,
   config: true,

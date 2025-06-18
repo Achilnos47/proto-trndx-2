@@ -78,6 +78,8 @@ export class MemStorage implements IStorage {
       plan: "FREE",
       onboarded: false,
       createdAt: new Date(),
+      firstName: insertUser.firstName || null,
+      lastName: insertUser.lastName || null,
     };
     this.users.set(id, user);
     return user;
@@ -105,6 +107,11 @@ export class MemStorage implements IStorage {
     const trend: Trend = {
       ...insertTrend,
       id,
+      userId: insertTrend.userId || null,
+      category: insertTrend.category || null,
+      description: insertTrend.description || null,
+      sourceData: insertTrend.sourceData || null,
+      tags: insertTrend.tags || null,
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -138,6 +145,10 @@ export class MemStorage implements IStorage {
     const data: TrendData = {
       ...insertData,
       id,
+      trendId: insertData.trendId || null,
+      mentions: insertData.mentions || null,
+      sentiment: insertData.sentiment || null,
+      metadata: insertData.metadata || null,
       timestamp: new Date(),
     };
     this.trendData.set(id, data);
@@ -165,6 +176,8 @@ export class MemStorage implements IStorage {
     const source: Source = {
       ...insertSource,
       id,
+      userId: insertSource.userId || null,
+      config: insertSource.config || null,
       isActive: true,
       createdAt: new Date(),
     };
@@ -212,6 +225,8 @@ export class MemStorage implements IStorage {
     const notification: Notification = {
       ...insertNotification,
       id,
+      userId: insertNotification.userId || null,
+      metadata: insertNotification.metadata || null,
       isRead: false,
       createdAt: new Date(),
     };
@@ -239,6 +254,8 @@ export class MemStorage implements IStorage {
     const activity: Activity = {
       ...insertActivity,
       id,
+      userId: insertActivity.userId || null,
+      metadata: insertActivity.metadata || null,
       createdAt: new Date(),
     };
     this.activities.set(id, activity);
