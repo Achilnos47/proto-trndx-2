@@ -35,15 +35,15 @@ export default function Register() {
       <div className="w-full max-w-md space-y-8">
         {/* Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r from-vibrant-red to-bright-yellow mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-bright-mint mb-6">
             <ChartLine className="w-8 h-8 text-navy" />
           </div>
-          <h1 className="text-3xl font-bold gradient-text mb-2">Join TrndX</h1>
+          <h1 className="text-3xl font-bold text-vibrant-pink mb-2">Join TrndX</h1>
           <p className="text-gray-400">Create your trend analysis account</p>
         </div>
 
         {/* Register Form */}
-        <Card className="glass-card border-white/20">
+        <Card className="bg-white/5 backdrop-blur-xl border border-white/30 shadow-2xl">
           <CardHeader>
             <CardTitle className="text-center text-white">Create Account</CardTitle>
           </CardHeader>
@@ -67,7 +67,7 @@ export default function Register() {
                     placeholder="John"
                     value={formData.firstName}
                     onChange={handleChange}
-                    className="glass-card bg-white/5 border-white/20 text-white placeholder:text-gray-400"
+                    className="bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                   />
                 </div>
                 <div className="space-y-2">

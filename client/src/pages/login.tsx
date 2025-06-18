@@ -24,15 +24,15 @@ export default function Login() {
       <div className="w-full max-w-md space-y-8">
         {/* Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r from-vibrant-pink to-bright-mint mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-bright-mint mb-6">
             <ChartLine className="w-8 h-8 text-navy" />
           </div>
-          <h1 className="text-3xl font-bold gradient-text mb-2">Welcome to TrndX</h1>
+          <h1 className="text-3xl font-bold text-vibrant-pink mb-2">Welcome to TrndX</h1>
           <p className="text-gray-400">Sign in to your trend analysis platform</p>
         </div>
 
         {/* Login Form */}
-        <Card className="glass-card border-white/20">
+        <Card className="bg-white/5 backdrop-blur-xl border border-white/30 shadow-2xl">
           <CardHeader>
             <CardTitle className="text-center text-white">Sign In</CardTitle>
           </CardHeader>
@@ -57,7 +57,7 @@ export default function Login() {
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 glass-card bg-white/5 border-white/20 text-white placeholder:text-gray-400"
+                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                     required
                   />
                 </div>
@@ -73,7 +73,7 @@ export default function Login() {
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 glass-card bg-white/5 border-white/20 text-white placeholder:text-gray-400"
+                    className="pl-10 bg-bright-mint/20 border-bright-mint/40 text-white placeholder:text-gray-300 focus:border-bright-mint focus:bg-bright-mint/30 transition-all"
                     required
                   />
                 </div>
