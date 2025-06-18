@@ -50,7 +50,7 @@ export default function Sidebar() {
   const unreadCount = notifications?.filter((n: any) => !n.isRead).length || 0;
 
   return (
-    <nav className="glass-nav w-64 h-screen flex flex-col sticky top-0">
+    <nav className="w-64 h-screen flex flex-col sticky top-0 bg-sidebar-background border-r border-sidebar-border">
       {/* Logo */}
       <div className="p-6 pb-4">
         <div className="flex items-center space-x-3">
@@ -59,7 +59,7 @@ export default function Sidebar() {
           </div>
           <div>
             <h1 className="text-xl font-bold gradient-text">TrndX</h1>
-            <p className="text-xs text-gray-400 dark:text-gray-400 light:text-gray-600">Trend Analysis</p>
+            <p className="text-xs text-muted-foreground">Trend Analysis</p>
           </div>
         </div>
       </div>
@@ -82,8 +82,8 @@ export default function Sidebar() {
             >
               {item.disabled ? (
                 <div className="flex items-center space-x-3">
-                  <Icon className={`w-5 h-5 ${isActive ? 'text-bright-yellow' : item.color}`} />
-                  <span className="font-medium text-white dark:text-white light:text-navy">{item.label}</span>
+                  <Icon className={`w-5 h-5 ${isActive ? 'text-bright-yellow' : 'text-sidebar-foreground'}`} />
+                  <span className="font-medium text-sidebar-foreground">{item.label}</span>
                   {item.path === '/trends' && stats?.activeTrends && (
                     <Badge variant="secondary" className="ml-auto bg-vibrant-red text-white">
                       {stats.activeTrends}
@@ -92,8 +92,8 @@ export default function Sidebar() {
                 </div>
               ) : (
                 <Link href={item.path} className="flex items-center space-x-3 w-full">
-                  <Icon className={`w-5 h-5 ${isActive ? 'text-bright-yellow' : item.color}`} />
-                  <span className="font-medium text-white dark:text-white light:text-navy">{item.label}</span>
+                  <Icon className={`w-5 h-5 ${isActive ? 'text-bright-yellow' : 'text-sidebar-foreground'}`} />
+                  <span className="font-medium text-sidebar-foreground">{item.label}</span>
                   {item.path === '/trends' && stats?.activeTrends && (
                     <Badge variant="secondary" className="ml-auto bg-vibrant-red text-white">
                       {stats.activeTrends}
@@ -122,7 +122,7 @@ export default function Sidebar() {
       </div>
 
       {/* User Profile - Bottom Section */}
-      <div className="p-6 border-t border-gray-600 border-opacity-30 mt-auto">
+      <div className="p-6 border-t border-sidebar-border mt-auto">
         <div className="flex items-center space-x-3 mb-4">
           <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
             <span className="text-white font-semibold text-sm">
@@ -130,10 +130,10 @@ export default function Sidebar() {
             </span>
           </div>
           <div className="flex-1">
-            <p className="font-medium text-sm text-white dark:text-white light:text-navy">
+            <p className="font-medium text-sm text-sidebar-foreground">
               {user?.firstName || user?.username || 'User'}
             </p>
-            <p className="text-xs text-gray-400 dark:text-gray-400 light:text-gray-600">{user?.plan || 'Free'} Plan</p>
+            <p className="text-xs text-muted-foreground">{user?.plan || 'Free'} Plan</p>
           </div>
           {unreadCount > 0 && (
             <div className="relative">
@@ -147,7 +147,7 @@ export default function Sidebar() {
         
         <div className="space-y-1">
           <div className="flex items-center justify-between py-2">
-            <span className="text-sm text-gray-400 dark:text-gray-400 light:text-gray-600">Theme</span>
+            <span className="text-sm text-muted-foreground">Theme</span>
             <ThemeToggle />
           </div>
           <Button
