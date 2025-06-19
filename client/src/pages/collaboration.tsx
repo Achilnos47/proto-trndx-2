@@ -38,7 +38,7 @@ interface CreateBoardForm {
 export default function CollaborationPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
-  const [visibilityFilter, setVisibilityFilter] = useState("");
+  const [visibilityFilter, setVisibilityFilter] = useState("all");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [createForm, setCreateForm] = useState<CreateBoardForm>({
     title: "",
@@ -56,7 +56,7 @@ export default function CollaborationPage() {
       const params = new URLSearchParams();
       if (searchQuery) params.append("search", searchQuery);
       if (sortBy) params.append("sortBy", sortBy);
-      if (visibilityFilter) params.append("visibility", visibilityFilter);
+      if (visibilityFilter && visibilityFilter !== "all") params.append("visibility", visibilityFilter);
       return apiGet<any[]>(`/api/boards?${params.toString()}`);
     },
   });
@@ -221,7 +221,7 @@ export default function CollaborationPage() {
             <SelectValue placeholder="All Boards" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Boards</SelectItem>
+            <SelectItem value="all">All Boards</SelectItem>
             <SelectItem value="public">Public</SelectItem>
             <SelectItem value="private">Private</SelectItem>
           </SelectContent>

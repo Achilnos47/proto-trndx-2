@@ -43,7 +43,7 @@ const timeRangeOptions = [
 const chartColors = ['#d1fe00', '#ff5a5f', '#3b82f6', '#8b5cf6', '#10b981'];
 
 export default function Analytics() {
-  const [selectedTrend, setSelectedTrend] = useState('');
+  const [selectedTrend, setSelectedTrend] = useState('all');
   const [timeRange, setTimeRange] = useState('30d');
 
   const { data: trends = [] } = useQuery({
@@ -54,7 +54,7 @@ export default function Analytics() {
     queryKey: ['/api/dashboard/top-trends'],
   });
 
-  const selectedTrendData = trends.find((t: any) => t.id.toString() === selectedTrend);
+  const selectedTrendData = selectedTrend === 'all' ? null : trends.find((t: any) => t.id.toString() === selectedTrend);
 
   // Generate analytics data
   const generateAnalyticsData = () => {
@@ -124,7 +124,7 @@ export default function Analytics() {
               <SelectValue placeholder="All trends" />
             </SelectTrigger>
             <SelectContent className="glass-card bg-navy/90 border-white/20">
-              <SelectItem value="">All Trends</SelectItem>
+              <SelectItem value="all">All Trends</SelectItem>
               {trends.map((trend: any) => (
                 <SelectItem key={trend.id} value={trend.id.toString()}>
                   {trend.name}
