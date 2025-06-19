@@ -15,7 +15,7 @@ import Analytics from "@/pages/analytics";
 import Tags from "@/pages/tags";
 import Collaboration from "@/pages/collaboration";
 import BoardDetail from "@/pages/board-detail";
-import Sidebar from "@/components/layout/sidebar";
+import MobileSidebar from "@/components/layout/mobile-sidebar";
 import OnboardingWizard from "@/components/onboarding/wizard";
 
 function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
@@ -23,8 +23,8 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   
   return (
     <div className="flex min-h-screen">
-      <Sidebar />
-      <main className="flex-1 overflow-y-auto">
+      <MobileSidebar />
+      <main className="flex-1 overflow-y-auto md:ml-0">
         {children}
       </main>
       {user && !user.onboarded && <OnboardingWizard />}
