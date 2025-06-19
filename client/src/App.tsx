@@ -15,7 +15,7 @@ import Analytics from "@/pages/analytics";
 import Tags from "@/pages/tags";
 import Collaboration from "@/pages/collaboration";
 import BoardDetail from "@/pages/board-detail";
-import ResponsiveSidebar from "@/components/layout/responsive-sidebar";
+import MobileSidebar from "@/components/layout/mobile-sidebar";
 import OnboardingWizard from "@/components/onboarding/wizard";
 
 function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
@@ -23,8 +23,8 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   
   return (
     <div className="flex min-h-screen">
-      <ResponsiveSidebar />
-      <main className="flex-1 overflow-y-auto">
+      <MobileSidebar />
+      <main className="flex-1 overflow-y-auto md:ml-0">
         {children}
       </main>
       {user && !user.onboarded && <OnboardingWizard />}
@@ -33,7 +33,18 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
 }
 
 function Router() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="glass-card rounded-2xl p-8 text-center">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-r from-vibrant-red to-bright-yellow mx-auto mb-4 loading-pulse"></div>
+          <p className="text-gray-300">Loading TrndX...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return (

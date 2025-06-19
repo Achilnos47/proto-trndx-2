@@ -76,7 +76,7 @@ export default function MobileSidebar() {
   const unreadCount = Array.isArray(notifications) ? notifications.filter((n: any) => !n.isRead).length : 0;
 
   return (
-    <>
+    <div>
       {/* Mobile Header with Hamburger Menu */}
       {isMobile && (
         <header className="flex items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 md:hidden">
@@ -232,6 +232,6 @@ export default function MobileSidebar() {
           </div>
         </div>
       </nav>
-    </>
+    </div>
   );
 }

@@ -85,15 +85,13 @@ export function useAuth() {
   // Handle auth errors
   useEffect(() => {
     if (error && (error as any).message?.includes('401')) {
-      setToken(null);
-      localStorage.removeItem('trndx_token');
-      queryClient.clear();
+      logout();
     }
-  }, [error, queryClient]);
+  }, [error]);
 
   return {
     user: user as User | undefined,
-    loading: false, // Don't show loading for auth checks
+    loading: token ? loading : false,
     token,
     login: loginMutation.mutate,
     register: registerMutation.mutate,
