@@ -713,5 +713,7 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Using MemStorage temporarily to fix authentication issues
-export const storage = new MemStorage();
+import { DatabaseStorage } from './db-storage';
+
+// Using DatabaseStorage for persistent data storage
+export const storage = new DatabaseStorage();
