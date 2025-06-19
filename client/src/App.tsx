@@ -22,10 +22,12 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-background">
       <MobileSidebar />
-      <main className="flex-1 overflow-y-auto md:ml-0">
-        {children}
+      <main className="flex-1 overflow-y-auto w-full md:ml-0">
+        <div className="w-full h-full">
+          {children}
+        </div>
       </main>
       {user && !user.onboarded && <OnboardingWizard />}
     </div>

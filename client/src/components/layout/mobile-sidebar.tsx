@@ -42,11 +42,13 @@ export default function MobileSidebar() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
-  // Check if screen is mobile size
+  // Check if screen is mobile size and manage sidebar state
   useEffect(() => {
     const checkScreenSize = () => {
-      setIsMobile(window.innerWidth < 768);
-      if (window.innerWidth >= 768) {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      // Always close sidebar on mobile by default
+      if (mobile) {
         setIsSidebarOpen(false);
       }
     };
@@ -58,10 +60,32 @@ export default function MobileSidebar() {
 
   // Close sidebar when navigating on mobile
   useEffect(() => {
-    if (isMobile) {
+    if (isMobile && location) {
       setIsSidebarOpen(false);
     }
   }, [location, isMobile]);
+
+  // Handle escape key to close sidebar and prevent body scroll when open
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isSidebarOpen) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    // Prevent body scroll when sidebar is open on mobile
+    if (isMobile && isSidebarOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+      document.body.style.overflow = 'unset';
+    };
+  }, [isSidebarOpen, isMobile]);
 
   const { data: stats } = useQuery({
     queryKey: ['/api/dashboard/stats'],
@@ -84,10 +108,11 @@ export default function MobileSidebar() {
             variant="ghost"
             size="icon"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="h-9 w-9"
-            aria-label="Toggle Sidebar"
+            className="h-10 w-10 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow"
+            aria-label={isSidebarOpen ? "Close Sidebar" : "Open Sidebar"}
+            aria-expanded={isSidebarOpen}
           >
-            <Menu className="h-5 w-5" />
+            {isSidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
           
           <div className="flex items-center space-x-2">
@@ -114,17 +139,20 @@ export default function MobileSidebar() {
         ${isMobile ? 'fixed' : 'sticky'} 
         ${isMobile ? (isSidebarOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'}
         ${isMobile ? 'z-50' : 'z-auto'}
-        w-64 h-screen flex flex-col top-0 bg-sidebar border-r border-sidebar-border
-        transition-transform duration-300 ease-in-out md:translate-x-0
-      `}>
+        w-64 h-full flex flex-col top-0 bg-sidebar border-r border-sidebar-border
+        transition-transform duration-300 ease-in-out md:translate-x-0 md:h-screen
+      `} 
+      style={{ height: isMobile ? '100vh' : 'auto' }}
+      >
         {/* Close button for mobile */}
         {isMobile && (
-          <div className="flex justify-end p-4">
+          <div className="flex justify-end p-4 border-b border-sidebar-border">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsSidebarOpen(false)}
-              className="h-8 w-8"
+              className="h-8 w-8 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow"
+              aria-label="Close Sidebar"
             >
               <X className="h-4 w-4" />
             </Button>
