@@ -54,10 +54,16 @@ export const sources = pgTable("sources", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id),
   name: text("name").notNull(),
-  type: text("type").notNull(), // 'news_api', 'reddit', 'twitter', 'google_trends', 'custom'
-  apiUrl: text("api_url"),
-  apiKey: text("api_key"),
-  config: jsonb("config"), // Additional configuration like endpoints, parameters
+  type: text("type").notNull(), // 'Google Keywords', 'Social Media', 'Reddit', 'Websites', 'News', 'Reports', 'Statistics', 'Google Trends', 'Newsletters', 'Podcasts', 'Other'
+  description: text("description"),
+  notes: text("notes"),
+  dateRangeStart: timestamp("date_range_start"),
+  dateRangeEnd: timestamp("date_range_end"),
+  dateEntered: timestamp("date_entered").defaultNow(),
+  details: jsonb("details"), // Type-specific fields stored as JSONB
+  apiUrl: text("api_url"), // Legacy field for existing API sources
+  apiKey: text("api_key"), // Legacy field for existing API sources
+  config: jsonb("config"), // Legacy field for existing API sources
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -209,6 +215,11 @@ export const insertSourceSchema = createInsertSchema(sources).pick({
   userId: true,
   name: true,
   type: true,
+  description: true,
+  notes: true,
+  dateRangeStart: true,
+  dateRangeEnd: true,
+  details: true,
   apiUrl: true,
   apiKey: true,
   config: true,

@@ -1,471 +1,856 @@
-import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
-import { Switch } from '@/components/ui/switch';
-import { useToast } from '@/hooks/use-toast';
-import { apiPost } from '@/lib/api';
-import Header from '@/components/layout/header';
-import FloatingActionButton from '@/components/ui/floating-action-button';
-import { 
-  Plus, 
-  Search, 
-  Settings,
-  CheckCircle,
-  XCircle,
-  MessageSquareShare,
-  FileText,
-  Globe,
-  Database,
-  MoreVertical,
-  Edit,
-  Trash2
-} from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Plus, Search, Filter, Upload, Edit, Trash2, MoreHorizontal, Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useToast } from "@/hooks/use-toast";
+import { apiGet, apiPost, apiPatch, apiDelete } from "@/lib/api";
+import { format } from "date-fns";
+import Header from "@/components/layout/header";
+
+// Source type definitions
+const SOURCE_TYPES = [
+  "Google Keywords",
+  "Social Media", 
+  "Reddit",
+  "Websites",
+  "News",
+  "Reports",
+  "Statistics",
+  "Google Trends",
+  "Newsletters",
+  "Podcasts",
+  "Other"
+];
 
 interface Source {
   id: number;
+  userId: number;
   name: string;
   type: string;
-  config?: any;
+  description?: string;
+  notes?: string;
+  dateRangeStart?: string;
+  dateRangeEnd?: string;
+  dateEntered: string;
+  details?: Record<string, any>;
+  tags?: Array<{ id: number; name: string; color: string }>;
   isActive: boolean;
   createdAt: string;
 }
 
-const sourceTypes = [
-  { 
-    value: 'reddit', 
-    label: 'MessageSquareShare', 
-    icon: MessageSquareShare, 
-    color: 'text-orange-500',
-    description: 'Track trends from MessageSquareShare posts and comments'
-  },
-  { 
-    value: 'manual', 
-    label: 'Manual Entry', 
-    icon: FileText, 
-    color: 'text-blue-500',
-    description: 'Manually input trend data from offline sources'
-  },
-  { 
-    value: 'api', 
-    label: 'Custom API', 
-    icon: Globe, 
-    color: 'text-green-500',
-    description: 'Connect to external APIs for automated data collection'
-  },
-];
+interface SourceFormData {
+  name: string;
+  type: string;
+  description: string;
+  notes: string;
+  dateRangeStart: string;
+  dateRangeEnd: string;
+  details: Record<string, any>;
+  tagIds: number[];
+}
 
-export default function Sources() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    type: '',
-    description: '',
-    config: {},
-    // MessageSquareShare specific
-    subreddit: '',
-    accessToken: '',
-    // Custom API specific
-    apiUrl: '',
-    apiKey: '',
-    headers: '',
-  });
+interface Tag {
+  id: number;
+  name: string;
+  color: string;
+}
+
+// Type-specific field configurations
+const getTypeSpecificFields = (type: string) => {
+  switch (type) {
+    case "Google Keywords":
+      return [
+        { key: "searchVolume", label: "Search Volume", type: "number", default: 0 },
+        { key: "relatedKeywords", label: "Related Keywords", type: "text", default: "" }
+      ];
+    case "Social Media":
+      return [
+        { key: "platform", label: "Platform", type: "text", default: "" },
+        { key: "likes", label: "Likes", type: "number", default: 0 },
+        { key: "shares", label: "Shares", type: "number", default: 0 }
+      ];
+    case "Reddit":
+      return [
+        { key: "commentCount", label: "Comment Count", type: "number", default: 0 },
+        { key: "upvotes", label: "Upvotes", type: "number", default: 0 }
+      ];
+    case "Websites":
+      return [
+        { key: "pageViews", label: "Page Views", type: "number", default: 0 },
+        { key: "domainAuthority", label: "Domain Authority", type: "number", default: 0 }
+      ];
+    case "News":
+      return [
+        { key: "publisher", label: "Publisher", type: "text", default: "" },
+        { key: "publicationDate", label: "Publication Date", type: "date", default: "" }
+      ];
+    case "Reports":
+      return [
+        { key: "author", label: "Author", type: "text", default: "" },
+        { key: "pageCount", label: "Page Count", type: "number", default: 0 }
+      ];
+    case "Statistics":
+      return [
+        { key: "sampleSize", label: "Sample Size", type: "number", default: 0 },
+        { key: "confidenceLevel", label: "Confidence Level", type: "text", default: "" }
+      ];
+    case "Google Trends":
+      return [
+        { key: "interestScore", label: "Interest Score", type: "number", default: 0 },
+        { key: "region", label: "Region", type: "text", default: "" }
+      ];
+    case "Newsletters":
+      return [
+        { key: "subscriberCount", label: "Subscriber Count", type: "number", default: 0 },
+        { key: "issueDate", label: "Issue Date", type: "date", default: "" }
+      ];
+    case "Podcasts":
+      return [
+        { key: "episodeTitle", label: "Episode Title", type: "text", default: "" },
+        { key: "listenerCount", label: "Listener Count", type: "number", default: 0 }
+      ];
+    case "Other":
+      return [
+        { key: "customMetricName", label: "Custom Metric Name", type: "text", default: "" },
+        { key: "customMetricValue", label: "Custom Metric Value", type: "text", default: "" }
+      ];
+    default:
+      return [];
+  }
+};
+
+export default function SourcesPage() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("dateEntered");
+  const [sortOrder, setSortOrder] = useState("desc");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [tagFilter, setTagFilter] = useState("all");
+  const [selectedSources, setSelectedSources] = useState<number[]>([]);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingSource, setEditingSource] = useState<Source | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: sources = [], isLoading } = useQuery({
-    queryKey: ['/api/sources'],
-    refetchInterval: 30000,
+  // Form state
+  const [formData, setFormData] = useState<SourceFormData>({
+    name: "",
+    type: "",
+    description: "",
+    notes: "",
+    dateRangeStart: "",
+    dateRangeEnd: "",
+    details: {},
+    tagIds: []
   });
 
-  const createSourceMutation = useMutation({
-    mutationFn: async (sourceData: any) => {
-      const config: any = {};
-      
-      if (sourceData.type === 'reddit') {
-        config.subreddit = sourceData.subreddit;
-        if (sourceData.accessToken) {
-          config.accessToken = sourceData.accessToken;
-        }
-      } else if (sourceData.type === 'api') {
-        config.apiUrl = sourceData.apiUrl;
-        config.apiKey = sourceData.apiKey;
-        if (sourceData.headers) {
-          try {
-            config.headers = JSON.parse(sourceData.headers);
-          } catch (e) {
-            config.headers = {};
-          }
-        }
-      }
-
-      return apiPost('/api/sources', {
-        name: sourceData.name,
-        type: sourceData.type,
-        config,
-      });
+  // Fetch sources with filtering and pagination
+  const { data: sourcesData, isLoading } = useQuery({
+    queryKey: ["/api/sources", { 
+      search: searchQuery, 
+      sortBy, 
+      sortOrder, 
+      type: typeFilter, 
+      tag: tagFilter, 
+      page: currentPage, 
+      limit: pageSize 
+    }],
+    queryFn: () => {
+      const params = new URLSearchParams();
+      if (searchQuery) params.append("search", searchQuery);
+      params.append("sortBy", sortBy);
+      params.append("sortOrder", sortOrder);
+      if (typeFilter !== "all") params.append("type", typeFilter);
+      if (tagFilter !== "all") params.append("tag", tagFilter);
+      params.append("page", currentPage.toString());
+      params.append("limit", pageSize.toString());
+      return apiGet<{ sources: Source[]; total: number }>(`/api/sources?${params.toString()}`);
     },
+  });
+
+  // Fetch available tags
+  const { data: tags = [] } = useQuery({
+    queryKey: ["/api/tags"],
+    queryFn: () => apiGet<Tag[]>("/api/tags")
+  });
+
+  // Create source mutation
+  const createSourceMutation = useMutation({
+    mutationFn: (sourceData: SourceFormData) => apiPost("/api/sources", sourceData),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/sources'] });
-      setShowCreateDialog(false);
-      setFormData({
-        name: '',
-        type: '',
-        description: '',
-        config: {},
-        subreddit: '',
-        accessToken: '',
-        apiUrl: '',
-        apiKey: '',
-        headers: '',
-      });
+      queryClient.invalidateQueries({ queryKey: ["/api/sources"] });
+      setIsFormOpen(false);
+      resetForm();
       toast({
-        title: 'Success',
-        description: 'Source created successfully',
+        title: "Success",
+        description: "Source created successfully",
       });
     },
     onError: (error: any) => {
       toast({
-        title: 'Error',
-        description: error.message || 'Failed to create source',
-        variant: 'destructive',
+        title: "Error",
+        description: error.message || "Failed to create source",
+        variant: "destructive",
       });
     },
   });
 
-  const handleCreateSource = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name || !formData.type) {
+  // Update source mutation
+  const updateSourceMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: SourceFormData }) => 
+      apiPatch(`/api/sources/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sources"] });
+      setIsFormOpen(false);
+      setEditingSource(null);
+      resetForm();
       toast({
-        title: 'Error',
-        description: 'Name and type are required',
-        variant: 'destructive',
+        title: "Success",
+        description: "Source updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update source",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete source mutation
+  const deleteSourceMutation = useMutation({
+    mutationFn: (id: number) => apiDelete(`/api/sources/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sources"] });
+      toast({
+        title: "Success",
+        description: "Source deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete source",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Bulk delete mutation
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: number[]) => apiPost("/api/sources/bulk-delete", { ids }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sources"] });
+      setSelectedSources([]);
+      toast({
+        title: "Success",
+        description: `${selectedSources.length} sources deleted successfully`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete sources",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const resetForm = () => {
+    setFormData({
+      name: "",
+      type: "",
+      description: "",
+      notes: "",
+      dateRangeStart: "",
+      dateRangeEnd: "",
+      details: {},
+      tagIds: []
+    });
+  };
+
+  const openCreateModal = () => {
+    resetForm();
+    setEditingSource(null);
+    setIsFormOpen(true);
+  };
+
+  const openEditModal = (source: Source) => {
+    setFormData({
+      name: source.name,
+      type: source.type,
+      description: source.description || "",
+      notes: source.notes || "",
+      dateRangeStart: source.dateRangeStart ? format(new Date(source.dateRangeStart), "yyyy-MM-dd") : "",
+      dateRangeEnd: source.dateRangeEnd ? format(new Date(source.dateRangeEnd), "yyyy-MM-dd") : "",
+      details: source.details || {},
+      tagIds: source.tags?.map(tag => tag.id) || []
+    });
+    setEditingSource(source);
+    setIsFormOpen(true);
+  };
+
+  const handleSubmit = () => {
+    if (!formData.name.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "Name is required",
+        variant: "destructive",
       });
       return;
     }
-    createSourceMutation.mutate(formData);
+
+    const submitData = {
+      ...formData,
+      dateRangeStart: formData.dateRangeStart || null,
+      dateRangeEnd: formData.dateRangeEnd || null,
+    };
+
+    if (editingSource) {
+      updateSourceMutation.mutate({ id: editingSource.id, data: submitData });
+    } else {
+      createSourceMutation.mutate(submitData);
+    }
   };
 
-  const filteredSources = sources.filter((source: Source) =>
-    source.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    source.type.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const getSourceConfig = (type: string) => {
-    return sourceTypes.find(sourceType => sourceType.value === type) || sourceTypes[0];
+  const handleBulkDelete = () => {
+    if (selectedSources.length === 0) return;
+    bulkDeleteMutation.mutate(selectedSources);
   };
 
-  if (isLoading) {
-    return (
-      <div className="p-6">
-        <Header title="Sources" subtitle="Manage your data sources" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i} className="glass-card border-white/20">
-              <CardContent className="p-6">
-                <div className="w-full h-32 bg-gray-500/20 rounded loading-pulse"></div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
+  const toggleSourceSelection = (sourceId: number) => {
+    setSelectedSources(prev =>
+      prev.includes(sourceId)
+        ? prev.filter(id => id !== sourceId)
+        : [...prev, sourceId]
     );
-  }
+  };
+
+  const toggleSelectAll = () => {
+    if (!sourcesData?.sources) return;
+    
+    if (selectedSources.length === sourcesData.sources.length) {
+      setSelectedSources([]);
+    } else {
+      setSelectedSources(sourcesData.sources.map(source => source.id));
+    }
+  };
+
+  const getTypeSpecificSummary = (source: Source) => {
+    if (!source.details) return "";
+    
+    switch (source.type) {
+      case "Reddit":
+        return `${source.details.upvotes || 0} upvotes, ${source.details.commentCount || 0} comments`;
+      case "Google Keywords":
+        return `${source.details.searchVolume || 0} search volume`;
+      case "Social Media":
+        return `${source.details.likes || 0} likes, ${source.details.shares || 0} shares`;
+      default:
+        return "";
+    }
+  };
+
+  const sources = sourcesData?.sources || [];
+  const totalSources = sourcesData?.total || 0;
+  const totalPages = Math.ceil(totalSources / pageSize);
 
   return (
-    <div className="p-6">
-      <Header title="Sources" subtitle="Manage your data sources for trend tracking" />
-
-      {/* Controls */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="relative">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-          <Input
-            placeholder="Search sources..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 w-64 glass-card bg-white/5 border-white/20 text-white placeholder:text-gray-400"
-          />
-        </div>
-
-        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogTrigger asChild>
-            <Button className="bg-gradient-to-r from-vibrant-red to-bright-yellow text-navy font-semibold">
-              <Plus className="w-4 h-4 mr-2" />
+    <div className="min-h-screen">
+      <Header />
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground mb-2">Sources</h1>
+            <p className="text-muted-foreground">
+              Manage your trend data sources and track information across multiple platforms
+            </p>
+          </div>
+          
+          <div className="flex gap-3">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="outline" disabled className="text-muted-foreground">
+                    <Upload className="h-4 w-4 mr-2" />
+                    Import Sources
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Coming Soon - CSV/PDF Import</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            
+            <Button onClick={openCreateModal} className="bg-[#ff6b9d] hover:bg-[#ff6b9d]/90 text-white">
+              <Plus className="h-4 w-4 mr-2" />
               Add Source
             </Button>
-          </DialogTrigger>
-          <DialogContent className="glass-card bg-navy/90 border-white/20 text-white max-w-md">
-            <DialogHeader>
-              <DialogTitle className="text-white">Add New Source</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleCreateSource} className="space-y-4">
-              <div>
-                <Label htmlFor="name" className="text-white">Source Name *</Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  className="glass-card bg-white/5 border-white/20 text-white"
-                  placeholder="e.g., MessageSquareShare Technology"
-                  required
-                />
-              </div>
+          </div>
+        </div>
 
-              <div>
-                <Label htmlFor="type" className="text-white">Source Type *</Label>
-                <Select 
-                  value={formData.type} 
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, type: value }))}
-                >
-                  <SelectTrigger className="glass-card bg-white/5 border-white/20 text-white">
-                    <SelectValue placeholder="Select source type" />
-                  </SelectTrigger>
-                  <SelectContent className="glass-card bg-navy/90 border-white/20">
-                    {sourceTypes.map((type) => {
-                      const Icon = type.icon;
-                      return (
-                        <SelectItem key={type.value} value={type.value}>
-                          <div className="flex items-center">
-                            <Icon className={`w-4 h-4 mr-2 ${type.color}`} />
-                            <div>
-                              <div className="font-medium">{type.label}</div>
-                              <div className="text-xs text-gray-400">{type.description}</div>
-                            </div>
+        {/* Analytics Summary Card */}
+        <Card className="glass-card border-white/20 mb-6">
+          <CardContent className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-foreground">{totalSources}</div>
+                <div className="text-sm text-muted-foreground">Total Sources</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-foreground">
+                  {sources.filter(s => s.type === "Reddit").length}
+                </div>
+                <div className="text-sm text-muted-foreground">Reddit Sources</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-foreground">
+                  {sources.filter(s => s.type === "Google Keywords").length}
+                </div>
+                <div className="text-sm text-muted-foreground">Keyword Sources</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-foreground">
+                  {sources.filter(s => s.isActive).length}
+                </div>
+                <div className="text-sm text-muted-foreground">Active Sources</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Filters and Controls */}
+        <div className="flex flex-col lg:flex-row gap-4 mb-6">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search sources..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          
+          <div className="flex gap-2">
+            <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Types</SelectItem>
+                {SOURCE_TYPES.map(type => (
+                  <SelectItem key={type} value={type}>{type}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={tagFilter} onValueChange={setTagFilter}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by tag" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Tags</SelectItem>
+                {tags.map(tag => (
+                  <SelectItem key={tag.id} value={tag.id.toString()}>{tag.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={`${sortBy}-${sortOrder}`} onValueChange={(value) => {
+              const [field, order] = value.split('-');
+              setSortBy(field);
+              setSortOrder(order);
+            }}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="dateEntered-desc">Newest First</SelectItem>
+                <SelectItem value="dateEntered-asc">Oldest First</SelectItem>
+                <SelectItem value="name-asc">Name A-Z</SelectItem>
+                <SelectItem value="name-desc">Name Z-A</SelectItem>
+                <SelectItem value="type-asc">Type A-Z</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {/* Bulk Actions */}
+        {selectedSources.length > 0 && (
+          <div className="flex items-center gap-4 mb-4 p-4 bg-muted/50 rounded-lg">
+            <span className="text-sm text-muted-foreground">
+              {selectedSources.length} sources selected
+            </span>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleBulkDelete}
+              disabled={bulkDeleteMutation.isPending}
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              Delete Selected
+            </Button>
+          </div>
+        )}
+
+        {/* Sources Table */}
+        <Card className="glass-card border-white/20">
+          <CardContent className="p-0">
+            {isLoading ? (
+              <div className="p-8 text-center text-muted-foreground">
+                Loading sources...
+              </div>
+            ) : sources.length === 0 ? (
+              <div className="p-8 text-center">
+                <h3 className="text-lg font-semibold text-foreground mb-2">No sources found</h3>
+                <p className="text-muted-foreground mb-4">
+                  {searchQuery || typeFilter !== "all" || tagFilter !== "all"
+                    ? "Try adjusting your filters"
+                    : "Get started by adding your first source"
+                  }
+                </p>
+                {!searchQuery && typeFilter === "all" && tagFilter === "all" && (
+                  <Button onClick={openCreateModal} className="bg-[#ff6b9d] hover:bg-[#ff6b9d]/90">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add First Source
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-12">
+                        <Checkbox
+                          checked={selectedSources.length === sources.length}
+                          onCheckedChange={toggleSelectAll}
+                        />
+                      </TableHead>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Tags</TableHead>
+                      <TableHead>Summary</TableHead>
+                      <TableHead>Date Added</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="w-12"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {sources.map((source) => (
+                      <TableRow key={source.id}>
+                        <TableCell>
+                          <Checkbox
+                            checked={selectedSources.includes(source.id)}
+                            onCheckedChange={() => toggleSourceSelection(source.id)}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <div className="font-medium text-foreground">{source.name}</div>
+                            {source.description && (
+                              <div className="text-sm text-muted-foreground">{source.description}</div>
+                            )}
                           </div>
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{source.type}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-1 flex-wrap">
+                            {source.tags?.slice(0, 3).map(tag => (
+                              <Badge key={tag.id} style={{ backgroundColor: tag.color + '20', color: tag.color }}>
+                                {tag.name}
+                              </Badge>
+                            ))}
+                            {source.tags && source.tags.length > 3 && (
+                              <Badge variant="outline">+{source.tags.length - 3}</Badge>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm text-muted-foreground">
+                            {getTypeSpecificSummary(source)}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm text-muted-foreground">
+                            {format(new Date(source.dateEntered), "MMM d, yyyy")}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          {source.isActive ? (
+                            <div className="flex items-center text-green-600">
+                              <Eye className="h-4 w-4 mr-1" />
+                              Active
+                            </div>
+                          ) : (
+                            <div className="flex items-center text-muted-foreground">
+                              <EyeOff className="h-4 w-4 mr-1" />
+                              Inactive
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                              <DropdownMenuItem onClick={() => openEditModal(source)}>
+                                <Edit className="h-4 w-4 mr-2" />
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => deleteSourceMutation.mutate(source.id)}
+                                className="text-destructive"
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-between p-4 border-t">
+                    <div className="text-sm text-muted-foreground">
+                      Showing {((currentPage - 1) * pageSize) + 1} to {Math.min(currentPage * pageSize, totalSources)} of {totalSources} sources
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Select value={pageSize.toString()} onValueChange={(value) => setPageSize(Number(value))}>
+                        <SelectTrigger className="w-20">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="10">10</SelectItem>
+                          <SelectItem value="20">20</SelectItem>
+                          <SelectItem value="50">50</SelectItem>
+                          <SelectItem value="100">100</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <div className="flex gap-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                          disabled={currentPage === 1}
+                        >
+                          Previous
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                          disabled={currentPage === totalPages}
+                        >
+                          Next
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Create/Edit Modal */}
+        <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+          <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {editingSource ? "Edit Source" : "Create New Source"}
+              </DialogTitle>
+              <DialogDescription>
+                {editingSource ? "Update source information" : "Add a new trend data source"}
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="space-y-6">
+              {/* Basic Information */}
+              <div className="space-y-4">
+                <h3 className="font-medium">Basic Information</h3>
+                
+                <div>
+                  <Label htmlFor="name">Name *</Label>
+                  <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                    placeholder="Enter source name"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="type">Source Type *</Label>
+                  <Select value={formData.type} onValueChange={(value) => {
+                    setFormData(prev => ({ 
+                      ...prev, 
+                      type: value,
+                      details: {} // Reset details when type changes
+                    }));
+                  }}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select source type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SOURCE_TYPES.map(type => (
+                        <SelectItem key={type} value={type}>{type}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                    placeholder="Brief description of the source"
+                    rows={2}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="notes">Notes</Label>
+                  <Textarea
+                    id="notes"
+                    value={formData.notes}
+                    onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+                    placeholder="Additional observations or notes"
+                    rows={3}
+                  />
+                </div>
               </div>
 
-              {formData.type === 'reddit' && (
-                <div className="space-y-4 p-4 bg-orange-500/10 rounded-lg border border-orange-500/20">
-                  <h4 className="font-medium text-orange-300">MessageSquareShare Configuration</h4>
+              {/* Date Range */}
+              <div className="space-y-4">
+                <h3 className="font-medium">Date Range</h3>
+                
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="subreddit" className="text-white">Default Subreddit</Label>
+                    <Label htmlFor="dateRangeStart">Start Date</Label>
                     <Input
-                      id="subreddit"
-                      value={formData.subreddit}
-                      onChange={(e) => setFormData(prev => ({ ...prev, subreddit: e.target.value }))}
-                      className="glass-card bg-white/5 border-white/20 text-white"
-                      placeholder="e.g., technology"
+                      id="dateRangeStart"
+                      type="date"
+                      value={formData.dateRangeStart}
+                      onChange={(e) => setFormData(prev => ({ ...prev, dateRangeStart: e.target.value }))}
                     />
-                    <p className="text-xs text-gray-400 mt-1">Leave empty to use 'all' by default</p>
                   </div>
                   <div>
-                    <Label htmlFor="accessToken" className="text-white">Access Token (Optional)</Label>
+                    <Label htmlFor="dateRangeEnd">End Date</Label>
                     <Input
-                      id="accessToken"
-                      type="password"
-                      value={formData.accessToken}
-                      onChange={(e) => setFormData(prev => ({ ...prev, accessToken: e.target.value }))}
-                      className="glass-card bg-white/5 border-white/20 text-white"
-                      placeholder="MessageSquareShare access token for higher rate limits"
+                      id="dateRangeEnd"
+                      type="date"
+                      value={formData.dateRangeEnd}
+                      onChange={(e) => setFormData(prev => ({ ...prev, dateRangeEnd: e.target.value }))}
                     />
                   </div>
                 </div>
-              )}
+              </div>
 
-              {formData.type === 'api' && (
-                <div className="space-y-4 p-4 bg-green-500/10 rounded-lg border border-green-500/20">
-                  <h4 className="font-medium text-green-300">API Configuration</h4>
-                  <div>
-                    <Label htmlFor="apiUrl" className="text-white">API URL *</Label>
-                    <Input
-                      id="apiUrl"
-                      value={formData.apiUrl}
-                      onChange={(e) => setFormData(prev => ({ ...prev, apiUrl: e.target.value }))}
-                      className="glass-card bg-white/5 border-white/20 text-white"
-                      placeholder="https://api.example.com/data"
-                      required={formData.type === 'api'}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="apiKey" className="text-white">API Key</Label>
-                    <Input
-                      id="apiKey"
-                      type="password"
-                      value={formData.apiKey}
-                      onChange={(e) => setFormData(prev => ({ ...prev, apiKey: e.target.value }))}
-                      className="glass-card bg-white/5 border-white/20 text-white"
-                      placeholder="Your API key"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="headers" className="text-white">Custom Headers (JSON)</Label>
-                    <Textarea
-                      id="headers"
-                      value={formData.headers}
-                      onChange={(e) => setFormData(prev => ({ ...prev, headers: e.target.value }))}
-                      className="glass-card bg-white/5 border-white/20 text-white resize-none"
-                      placeholder='{"Authorization": "Bearer token", "Content-Type": "application/json"}'
-                      rows={3}
-                    />
-                  </div>
+              {/* Type-Specific Fields */}
+              {formData.type && (
+                <div className="space-y-4">
+                  <h3 className="font-medium">{formData.type} Specific Data</h3>
+                  
+                  {getTypeSpecificFields(formData.type).map(field => (
+                    <div key={field.key}>
+                      <Label htmlFor={field.key}>{field.label}</Label>
+                      <Input
+                        id={field.key}
+                        type={field.type}
+                        value={formData.details[field.key] || field.default}
+                        onChange={(e) => {
+                          const value = field.type === "number" ? Number(e.target.value) : e.target.value;
+                          setFormData(prev => ({
+                            ...prev,
+                            details: { ...prev.details, [field.key]: value }
+                          }));
+                        }}
+                        placeholder={`Enter ${field.label.toLowerCase()}`}
+                      />
+                    </div>
+                  ))}
                 </div>
               )}
 
-              <div className="flex space-x-3 pt-4">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setShowCreateDialog(false)}
-                  className="flex-1 border border-gray-400 text-gray-300 hover:bg-gray-700"
-                >
+              {/* Tags */}
+              <div className="space-y-4">
+                <h3 className="font-medium">Tags</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {tags.map(tag => (
+                    <div key={tag.id} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`tag-${tag.id}`}
+                        checked={formData.tagIds.includes(tag.id)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setFormData(prev => ({ 
+                              ...prev, 
+                              tagIds: [...prev.tagIds, tag.id] 
+                            }));
+                          } else {
+                            setFormData(prev => ({ 
+                              ...prev, 
+                              tagIds: prev.tagIds.filter(id => id !== tag.id) 
+                            }));
+                          }
+                        }}
+                      />
+                      <Label 
+                        htmlFor={`tag-${tag.id}`}
+                        className="text-sm font-normal cursor-pointer"
+                        style={{ color: tag.color }}
+                      >
+                        {tag.name}
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setIsFormOpen(false)}>
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={createSourceMutation.isPending}
-                  className="flex-1 bg-gradient-to-r from-vibrant-red to-bright-yellow text-navy font-semibold"
+                <Button 
+                  onClick={handleSubmit}
+                  disabled={createSourceMutation.isPending || updateSourceMutation.isPending}
+                  className="bg-[#ff6b9d] hover:bg-[#ff6b9d]/90"
                 >
-                  {createSourceMutation.isPending ? 'Adding...' : 'Add Source'}
+                  {editingSource ? "Update Source" : "Create Source"}
                 </Button>
               </div>
-            </form>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
-
-      {/* Sources Grid */}
-      {filteredSources.length === 0 ? (
-        <Card className="glass-card border-white/20">
-          <CardContent className="p-12 text-center">
-            <Database className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-white mb-2">No sources found</h3>
-            <p className="text-gray-400 mb-6">
-              {searchQuery ? 
-                'Try adjusting your search criteria' : 
-                'Add your first data source to start collecting trend data'
-              }
-            </p>
-            <Button 
-              onClick={() => setShowCreateDialog(true)}
-              className="bg-gradient-to-r from-vibrant-red to-bright-yellow text-navy font-semibold"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Your First Source
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredSources.map((source: Source) => {
-            const sourceConfig = getSourceConfig(source.type);
-            const SourceIcon = sourceConfig.icon;
-            
-            return (
-              <Card key={source.id} className="glass-card border-white/20 hover-lift">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start space-x-3">
-                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-r ${
-                        source.type === 'reddit' ? 'from-orange-500 to-red-500' :
-                        source.type === 'api' ? 'from-green-500 to-emerald-500' :
-                        'from-blue-500 to-cyan-500'
-                      } flex items-center justify-center`}>
-                        <SourceIcon className="w-5 h-5 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <CardTitle className="text-lg font-bold text-white mb-1">
-                          {source.name}
-                        </CardTitle>
-                        <div className="flex items-center space-x-2">
-                          <Badge variant="outline" className="text-xs border-gray-600 text-gray-400">
-                            {sourceConfig.label}
-                          </Badge>
-                          <div className="flex items-center space-x-1">
-                            {source.isActive ? (
-                              <CheckCircle className="w-3 h-3 text-green-400" />
-                            ) : (
-                              <XCircle className="w-3 h-3 text-red-400" />
-                            )}
-                            <span className={`text-xs ${source.isActive ? 'text-green-400' : 'text-red-400'}`}>
-                              {source.isActive ? 'Active' : 'Inactive'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-1 h-auto">
-                      <MoreVertical className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <p className="text-gray-400 text-sm mb-4">
-                    {sourceConfig.description}
-                  </p>
-
-                  {/* Configuration Details */}
-                  {source.config && Object.keys(source.config).length > 0 && (
-                    <div className="space-y-2 mb-4">
-                      {source.type === 'reddit' && source.config.subreddit && (
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-500">Subreddit:</span>
-                          <span className="text-gray-300">r/{source.config.subreddit}</span>
-                        </div>
-                      )}
-                      {source.type === 'api' && source.config.apiUrl && (
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-500">Endpoint:</span>
-                          <span className="text-gray-300 truncate ml-2">{source.config.apiUrl}</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
-                    <span>Added {formatDistanceToNow(new Date(source.createdAt), { addSuffix: true })}</span>
-                    <div className="flex items-center space-x-1">
-                      <Switch 
-                        checked={source.isActive} 
-                        size="sm"
-                        disabled
-                        className="data-[state=checked]:bg-green-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex space-x-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="flex-1 glass-button text-white hover:bg-white/20"
-                      disabled
-                    >
-                      <Settings className="w-4 h-4 mr-2" />
-                      Configure
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="flex-1 glass-button text-white hover:bg-white/20"
-                      disabled
-                    >
-                      <Edit className="w-4 h-4 mr-2" />
-                      Edit
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
-
-      <FloatingActionButton onClick={() => setShowCreateDialog(true)} />
     </div>
   );
 }

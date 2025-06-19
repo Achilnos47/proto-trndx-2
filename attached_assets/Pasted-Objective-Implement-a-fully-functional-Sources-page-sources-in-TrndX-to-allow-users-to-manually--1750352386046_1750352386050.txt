@@ -1,0 +1,143 @@
+Objective: Implement a fully functional Sources page (/sources) in TrndX to allow users to manually enter, edit, delete, sort, and filter source information (e.g., Reddit, Google Keywords) for trend tracking. This feature supports users without API connections, enhances API-pulled data with details, and prepares for future upload capabilities. Include default sample entries for user guidance, integrate with the global tagging system (visible in Tag Page and Dashboard graphs), add source-specific visualizations on the Analytics page, and align with TrndX’s existing UX/UI (React, TypeScript, Shadcn/UI, light/dark theme, glass morphism) while maintaining performance (1-5ms API responses).
+
+Context and Feature Requirements:
+
+Purpose: The Sources page enables manual input of trend data sources, centralizing information for users to track trends across various mediums without relying solely on APIs.
+Current State: TrndX is 95% production-ready (as of June 18, 2025) with robust features (auth, trends, tags, collaboration boards). The Sources page extends the existing sources table and source_tags junction table for data storage.
+Tech Stack:
+Frontend: React 18 + TypeScript, Vite, Shadcn/UI, Tailwind CSS, TanStack Query, Wouter, Recharts.
+Backend: Node.js + Express.js, TypeScript, PostgreSQL with Drizzle ORM, JWT auth, node-cache.
+Page Location: /sources (add to client-side routing with Wouter).
+Detailed Feature Specifications:
+
+Source Types and Fields:
+
+Types: Google Keywords, Social Media, Reddit, Websites, News, Reports, Statistics, Google Trends, Newsletters, Podcasts, Other.
+Common Fields (all types):
+Name (string, required): User-defined title.
+Description (string, optional): Brief context.
+Notes (string, optional): Additional observations.
+Tags (array): Linked to global tagging system (many-to-many via source_tags table).
+Date Range Start (date, optional): Start of when trend/data was observed.
+Date Range End (date, optional): End of when trend/data was observed.
+Date Entered (date, auto-set): Read-only, set to current date on creation.
+Type-Specific Fields (all optional, stored in JSONB details column):
+Google Keywords: Search Volume (number, default 0), Related Keywords (string, default empty).
+Social Media: Platform (string, default empty), Likes (number, default 0), Shares (number, default 0).
+Reddit: Comment Count (number, default 0), Upvotes (number, default 0).
+Websites: Page Views (number, default 0), Domain Authority (number, default 0).
+News: Publisher (string, default empty), Publication Date (date, default empty).
+Reports: Author (string, default empty), Page Count (number, default 0).
+Statistics: Sample Size (number, default 0), Confidence Level (string, default empty).
+Google Trends: Interest Score (number, default 0), Region (string, default empty).
+Newsletters: Subscriber Count (number, default 0), Issue Date (date, default empty).
+Podcasts: Episode Title (string, default empty), Listener Count (number, default 0).
+Other: Custom Metric Name (string, default empty), Custom Metric Value (string, default empty).
+Validation: Enforce required field (Name only), numeric constraints (e.g., Upvotes >= 0), show error toasts (Shadcn/UI) for invalid input.
+UI Components for Sources Page (/src/pages/Sources.tsx):
+
+Table/Card View: Display all sources in a responsive table (or card grid for mobile) with columns for Name, Source Type, Date Entered, Tags, and a summary of key type-specific data (e.g., Upvotes for Reddit). Use Shadcn/UI Table or custom grid.
+Sort and Filter Controls:
+Sort: Clickable column headers for ascending/descending sort (Name, Date Entered, Source Type).
+Filter: Dropdowns or search inputs for Source Type, Tags, Date Range, and keyword search (Name/Description).
+Form for Add/Edit: Modal or inline form with dynamic fields (show/hide based on Source Type selection, e.g., Reddit shows Upvotes input). Use Shadcn/UI Form, Select, Input, and tag autocomplete (leverage existing 30 curated tags like AI, Tech).
+Bulk Actions: Checkbox selection for multiple sources, with a button for bulk delete (no bulk edit at this stage). Use Shadcn/UI Button, Checkbox.
+Analytics Summary Card: Small card showing stats (e.g., “Total Sources: 25 | Most Used: Reddit (10)”) for quick insights.
+Future Placeholder: Add a disabled “Import Sources” button with a “Coming Soon” tooltip to signal future CSV/PDF upload functionality.
+UX Consistency: Apply light/dark theme, glass morphism effects, and responsive design (mobile-first) as per TrndX standards.
+Backend API Endpoints (/api/sources/*):
+
+GET /api/sources: Fetch paginated list of sources with sorting/filtering params (e.g., ?type=Reddit&sort=dateEntered&order=desc&tag=AI&page=1&limit=20). Cache with node-cache (30s TTL).
+POST /api/sources: Create new source entry (validate input, auto-set Date Entered).
+PUT /api/sources/:id: Update existing source (validate input).
+DELETE /api/sources/:id: Delete single source.
+POST /api/sources/bulk-delete: Delete multiple sources by IDs.
+Auth: Restrict endpoints to logged-in users (JWT middleware), log actions with Winston.
+Response Time: Maintain 1-5ms under load using existing optimizations.
+Database Schema Updates (PostgreSQL with Drizzle ORM):
+
+sources Table (existing or extend):
+Add columns if needed: type (enum or string for Source Types), dateRangeStart (date, nullable), dateRangeEnd (date, nullable), dateEntered (date, default now()).
+Use a details JSONB column for type-specific data (e.g., { "upvotes": 100, "commentCount": 50 } for Reddit).
+source_tags Junction Table (existing): Ensure many-to-many relationship with tags table for global integration.
+Indexes: Add index on type, dateEntered for fast sorting/filtering.
+Default Sample Entries (Seed Data):
+
+Seed the database with the following sample sources for new users to understand usage (link to existing tags like AI, Tech):
+Reddit: Name: “AI Tools Discussion”, Tags: [AI, Tech], Upvotes: 250, Comment Count: 75, Date Entered: current date.
+Google Keywords: Name: “AI Chatbots 2025”, Tags: [AI, Software], Search Volume: 15000, Related Keywords: “ChatGPT, Bard”, Date Entered: current date.
+Social Media: Name: “Tech Trend Tweet”, Tags: [Tech, Social], Platform: “Twitter”, Likes: 120, Shares: 30, Date Entered: current date.
+Ensure these are visible on first login for all users (insert during migration or app initialization if no sources exist for a user).
+Integration with TrndX Ecosystem:
+
+Tags: Sync source tags with global system, update Tag Page stats, and reflect in Dashboard graphs (Recharts) via existing analytics endpoints.
+Analytics Page Extension: Add visualizations (distinct from Dashboard) in /src/pages/Analytics.tsx or relevant component:
+Top 5 Reddit Posts: Card or table showing top 5 Reddit sources by Upvotes (fetch via new endpoint or filter GET /api/sources?type=Reddit&sort=upvotes&limit=5).
+Multi-Bar Graph for Keywords: Bar chart (Recharts) showing Search Volume for top 5 Google Keywords by volume.
+Performance: Use TanStack Query for frontend data fetching with caching, pagination for large source lists (10, 20, 50 items per page).
+Future Enhancements (Noted but Not Implemented Now):
+
+Uploads (CSV/PDF): Defer CSV import and PDF report uploads to post-launch with pricing plans (file storage limits by tier). Placeholder UI button added for future activation.
+Permissions: No limits on source entries now (unlimited for all users); tier-based restrictions (FREE vs. PREMIUM) to be added later.
+Bulk Edit: Defer bulk tag updates or other edits beyond deletion to avoid UI complexity in initial release.
+Document these in code comments or README for future reference.
+Testing and Edge Cases:
+
+Test CRUD for all Source Types, ensuring conditional fields save correctly (e.g., Reddit Upvotes in details JSONB).
+Test sorting/filtering with edge cases (e.g., empty tag filter, invalid date range).
+Test bulk delete (select all, delete 0 items, delete all).
+Verify default sample entries appear for new users and are linked to global tags.
+Test Analytics page visuals (Reddit top 5, Keywords graph) for data accuracy and UI responsiveness.
+Simulate concurrent user edits to ensure API stability (1-5ms responses).
+Verify responsive UI on mobile (card view) and desktop (table view).
+Implementation Steps in Replit:
+
+Frontend Setup:
+
+Create /src/pages/Sources.tsx (or update existing) with table, form, and filter UI using Shadcn/UI components.
+Add route in Wouter (e.g., <Route path="/sources" component={Sources} /> in /src/App.tsx).
+Implement dynamic form logic (use useState or Form from Shadcn/UI) to show type-specific fields based on Source Type selection.
+Use TanStack Query hooks (e.g., useQuery for fetching sources, useMutation for CRUD) with error handling and loading states.
+Update Analytics page (/src/pages/Analytics.tsx) with Reddit top 5 card/table and Keywords multi-bar graph (Recharts).
+Backend Development:
+
+Update or create /api/sources routes in Express.js (e.g., /server/routes/sources.js) with CRUD logic, validation, and caching.
+Extend Drizzle ORM schema in /server/db/schema.js for sources table (add details JSONB for type-specific data, indexes for performance).
+Ensure JWT auth middleware protects all endpoints.
+Database Migration and Seeding:
+
+Run migration in Replit to update sources table schema (use Drizzle migration tools or manual SQL if needed).
+Seed default sample entries (Reddit, Google Keywords, Social Media) with tags linked to global system for user guidance on first login.
+Integration and Testing:
+
+Update Tag Page and Dashboard queries to include source-related tag stats (e.g., count sources per tag).
+Test UI in Replit preview pane for responsiveness, form validation, bulk delete, and default entries visibility.
+Verify Analytics page visuals render correctly with sample data.
+Monitor API performance in Replit console (aim for 1-5ms responses).
+Resources and Environment in Replit:
+
+Codebase: Build on existing /src/pages, /server/routes, /server/db structures for consistency.
+UI Components: Use Shadcn/UI imports from /src/components/ui (e.g., Table, Select, Form, Button).
+Testing: Use Replit preview for frontend testing, console for backend API logs, and manual interaction for UX validation.
+Documentation: Update README with Sources page features, Analytics visuals, and future enhancements (uploads, permissions) for final review.
+Expected Outcome:
+
+A fully functional Sources page at /sources where users can manually enter, edit, delete (individual and bulk), sort, and filter sources.
+Default sample entries (Reddit, Google Keywords, Social Media) visible on first login to guide users.
+Seamless integration with global tags, visible in Tag Page and Dashboard graphs (e.g., Recharts visualizations).
+Analytics page updated with Top 5 Reddit Posts (by Upvotes) and Multi-Bar Graph for Google Keywords (by Search Volume).
+Consistent UX/UI with TrndX’s light/dark theme, glass morphism, and responsive design.
+Backend performance maintaining 1-5ms response times with caching and optimized queries.
+Future enhancements (uploads, permissions) documented with UI placeholders for post-launch integration.
+Additional Guidance for Implementation:
+
+Start with the UI table and form (frontend) to visualize data entry, then build backend endpoints to persist data.
+Use a JSONB column (details) for type-specific fields to keep the schema flexible for future source types or field additions.
+Focus on core CRUD and Analytics integration first; defer uploads and tier limits to post-launch to avoid stability risks.
+I can provide specific code snippets (e.g., dynamic form logic, API route structure, Recharts graph setup) if needed during implementation—just request based on the component or issue.
+Next Steps After Implementation:
+
+Conduct user testing on Sources page to validate UX (e.g., form usability, filter effectiveness, sample entries clarity).
+Test Analytics visuals for data accuracy and responsiveness.
+Include Sources page and Analytics updates in the final production review and testing process (as per earlier roadmap).
+Document feature in README or user guide for launch.

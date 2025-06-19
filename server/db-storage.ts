@@ -278,4 +278,354 @@ export class DatabaseStorage implements IStorage {
       ));
     return result.rowCount > 0;
   }
+
+  // Enhanced Sources methods for the new Sources page
+  async getSourcesWithFilters(
+    userId: number, 
+    filters: {
+      search?: string;
+      type?: string;
+      tagId?: number;
+      sortBy?: string;
+      sortOrder?: 'asc' | 'desc';
+      page?: number;
+      limit?: number;
+    }
+  ): Promise<{ sources: any[]; total: number }> {
+    try {
+      const { search, type, tagId, sortBy = 'dateEntered', sortOrder = 'desc', page = 1, limit = 20 } = filters;
+      const offset = (page - 1) * limit;
+
+      // Build the query with joins for tags
+      let query = db
+        .select({
+          id: sources.id,
+          userId: sources.userId,
+          name: sources.name,
+          type: sources.type,
+          description: sources.description,
+          notes: sources.notes,
+          dateRangeStart: sources.dateRangeStart,
+          dateRangeEnd: sources.dateRangeEnd,
+          dateEntered: sources.dateEntered,
+          details: sources.details,
+          isActive: sources.isActive,
+          createdAt: sources.createdAt,
+          tags: sql<any[]>`
+            COALESCE(
+              json_agg(
+                json_build_object(
+                  'id', ${tags.id},
+                  'name', ${tags.name},
+                  'color', ${tags.color}
+                )
+              ) FILTER (WHERE ${tags.id} IS NOT NULL),
+              '[]'::json
+            )
+          `
+        })
+        .from(sources)
+        .leftJoin(sourceTags, eq(sources.id, sourceTags.sourceId))
+        .leftJoin(tags, eq(sourceTags.tagId, tags.id))
+        .where(eq(sources.userId, userId))
+        .groupBy(sources.id);
+
+      // Apply filters
+      let conditions = [eq(sources.userId, userId)];
+
+      if (search) {
+        conditions.push(
+          or(
+            ilike(sources.name, `%${search}%`),
+            ilike(sources.description, `%${search}%`)
+          )!
+        );
+      }
+
+      if (type) {
+        conditions.push(eq(sources.type, type));
+      }
+
+      if (tagId) {
+        query = query.having(
+          sql`json_agg(${tags.id}) @> ${JSON.stringify([tagId])}`
+        );
+      }
+
+      if (conditions.length > 1) {
+        query = query.where(and(...conditions));
+      }
+
+      // Apply sorting
+      if (sortBy === 'name') {
+        query = query.orderBy(sortOrder === 'asc' ? asc(sources.name) : desc(sources.name));
+      } else if (sortBy === 'type') {
+        query = query.orderBy(sortOrder === 'asc' ? asc(sources.type) : desc(sources.type));
+      } else {
+        query = query.orderBy(sortOrder === 'asc' ? asc(sources.dateEntered) : desc(sources.dateEntered));
+      }
+
+      // Get total count for pagination
+      const totalQuery = db
+        .select({ count: sql<number>`count(*)` })
+        .from(sources)
+        .where(and(...conditions));
+
+      const [sourcesResult, totalResult] = await Promise.all([
+        query.limit(limit).offset(offset),
+        totalQuery
+      ]);
+
+      return {
+        sources: sourcesResult,
+        total: totalResult[0]?.count || 0
+      };
+    } catch (error) {
+      console.error('Error fetching sources with filters:', error);
+      return { sources: [], total: 0 };
+    }
+  }
+
+  async createSourceWithTags(sourceData: {
+    userId: number;
+    name: string;
+    type: string;
+    description?: string;
+    notes?: string;
+    dateRangeStart?: Date;
+    dateRangeEnd?: Date;
+    details?: any;
+    tagIds?: number[];
+  }): Promise<any> {
+    try {
+      const { tagIds, ...sourceFields } = sourceData;
+      
+      // Create the source
+      const [source] = await db
+        .insert(sources)
+        .values(sourceFields)
+        .returning();
+
+      // Add tags if provided
+      if (tagIds && tagIds.length > 0) {
+        const tagInserts = tagIds.map(tagId => ({
+          sourceId: source.id,
+          tagId
+        }));
+        await db.insert(sourceTags).values(tagInserts);
+      }
+
+      // Return source with tags
+      return await this.getSourceWithTags(source.id);
+    } catch (error) {
+      console.error('Error creating source with tags:', error);
+      throw error;
+    }
+  }
+
+  async updateSourceWithTags(sourceId: number, sourceData: {
+    name?: string;
+    type?: string;
+    description?: string;
+    notes?: string;
+    dateRangeStart?: Date;
+    dateRangeEnd?: Date;
+    details?: any;
+    tagIds?: number[];
+  }): Promise<any> {
+    try {
+      const { tagIds, ...sourceFields } = sourceData;
+      
+      // Update the source
+      const [source] = await db
+        .update(sources)
+        .set(sourceFields)
+        .where(eq(sources.id, sourceId))
+        .returning();
+
+      // Update tags if provided
+      if (tagIds !== undefined) {
+        // Remove existing tags
+        await db.delete(sourceTags).where(eq(sourceTags.sourceId, sourceId));
+        
+        // Add new tags
+        if (tagIds.length > 0) {
+          const tagInserts = tagIds.map(tagId => ({
+            sourceId: sourceId,
+            tagId
+          }));
+          await db.insert(sourceTags).values(tagInserts);
+        }
+      }
+
+      // Return updated source with tags
+      return await this.getSourceWithTags(sourceId);
+    } catch (error) {
+      console.error('Error updating source with tags:', error);
+      throw error;
+    }
+  }
+
+  async getSourceWithTags(sourceId: number): Promise<any> {
+    try {
+      const [source] = await db
+        .select({
+          id: sources.id,
+          userId: sources.userId,
+          name: sources.name,
+          type: sources.type,
+          description: sources.description,
+          notes: sources.notes,
+          dateRangeStart: sources.dateRangeStart,
+          dateRangeEnd: sources.dateRangeEnd,
+          dateEntered: sources.dateEntered,
+          details: sources.details,
+          isActive: sources.isActive,
+          createdAt: sources.createdAt,
+          tags: sql<any[]>`
+            COALESCE(
+              json_agg(
+                json_build_object(
+                  'id', ${tags.id},
+                  'name', ${tags.name},
+                  'color', ${tags.color}
+                )
+              ) FILTER (WHERE ${tags.id} IS NOT NULL),
+              '[]'::json
+            )
+          `
+        })
+        .from(sources)
+        .leftJoin(sourceTags, eq(sources.id, sourceTags.sourceId))
+        .leftJoin(tags, eq(sourceTags.tagId, tags.id))
+        .where(eq(sources.id, sourceId))
+        .groupBy(sources.id);
+
+      return source;
+    } catch (error) {
+      console.error('Error fetching source with tags:', error);
+      return null;
+    }
+  }
+
+  async bulkDeleteSources(sourceIds: number[]): Promise<boolean> {
+    try {
+      // Delete source tags first
+      await db.delete(sourceTags).where(inArray(sourceTags.sourceId, sourceIds));
+      
+      // Delete sources
+      await db.delete(sources).where(inArray(sources.id, sourceIds));
+      
+      return true;
+    } catch (error) {
+      console.error('Error bulk deleting sources:', error);
+      return false;
+    }
+  }
+
+  async getTopRedditSources(userId: number, limit: number = 5): Promise<any[]> {
+    try {
+      const redditSources = await db
+        .select({
+          id: sources.id,
+          name: sources.name,
+          details: sources.details,
+          dateEntered: sources.dateEntered
+        })
+        .from(sources)
+        .where(and(
+          eq(sources.userId, userId),
+          eq(sources.type, 'Reddit')
+        ))
+        .orderBy(desc(sql`(${sources.details}->>'upvotes')::int`))
+        .limit(limit);
+
+      return redditSources;
+    } catch (error) {
+      console.error('Error fetching top Reddit sources:', error);
+      return [];
+    }
+  }
+
+  async getTopKeywordSources(userId: number, limit: number = 5): Promise<any[]> {
+    try {
+      const keywordSources = await db
+        .select({
+          id: sources.id,
+          name: sources.name,
+          details: sources.details,
+          dateEntered: sources.dateEntered
+        })
+        .from(sources)
+        .where(and(
+          eq(sources.userId, userId),
+          eq(sources.type, 'Google Keywords')
+        ))
+        .orderBy(desc(sql`(${sources.details}->>'searchVolume')::int`))
+        .limit(limit);
+
+      return keywordSources;
+    } catch (error) {
+      console.error('Error fetching top keyword sources:', error);
+      return [];
+    }
+  }
+
+  async seedDefaultSources(userId: number): Promise<void> {
+    try {
+      // Check if user already has sources
+      const existingSources = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(sources)
+        .where(eq(sources.userId, userId));
+
+      if (existingSources[0]?.count > 0) {
+        return; // User already has sources
+      }
+
+      // Get some default tags
+      const defaultTags = await db
+        .select()
+        .from(tags)
+        .where(inArray(tags.name, ['AI', 'Tech', 'Social']));
+
+      const aiTag = defaultTags.find(t => t.name === 'AI');
+      const techTag = defaultTags.find(t => t.name === 'Tech');
+      const socialTag = defaultTags.find(t => t.name === 'Social');
+
+      // Create default sources
+      const defaultSources = [
+        {
+          userId,
+          name: "AI Tools Discussion",
+          type: "Reddit",
+          description: "Community discussion about AI tools and technologies",
+          details: { upvotes: 250, commentCount: 75 },
+          tagIds: aiTag && techTag ? [aiTag.id, techTag.id] : []
+        },
+        {
+          userId,
+          name: "AI Chatbots 2025",
+          type: "Google Keywords",
+          description: "Search trends for AI chatbot technologies",
+          details: { searchVolume: 15000, relatedKeywords: "ChatGPT, Bard, Claude" },
+          tagIds: aiTag ? [aiTag.id] : []
+        },
+        {
+          userId,
+          name: "Tech Trend Tweet",
+          type: "Social Media",
+          description: "Viral tech trend discussion on social media",
+          details: { platform: "Twitter", likes: 120, shares: 30 },
+          tagIds: techTag && socialTag ? [techTag.id, socialTag.id] : []
+        }
+      ];
+
+      for (const sourceData of defaultSources) {
+        await this.createSourceWithTags(sourceData);
+      }
+    } catch (error) {
+      console.error('Error seeding default sources:', error);
+    }
+  }
 }
