@@ -15,26 +15,20 @@ import Analytics from "@/pages/analytics";
 import Tags from "@/pages/tags";
 import Collaboration from "@/pages/collaboration";
 import BoardDetail from "@/pages/board-detail";
-import AppSidebar from "@/components/layout/app-sidebar";
-import MobileHeader from "@/components/layout/mobile-header";
+import Sidebar from "@/components/layout/sidebar";
 import OnboardingWizard from "@/components/onboarding/wizard";
 
 function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   
   return (
-    <SidebarProvider>
-      <div className="flex min-h-screen w-full">
-        <AppSidebar />
-        <SidebarInset className="flex-1">
-          <MobileHeader />
-          <main className="flex-1 overflow-y-auto p-4 md:p-6">
-            {children}
-          </main>
-        </SidebarInset>
-        {user && !user.onboarded && <OnboardingWizard />}
-      </div>
-    </SidebarProvider>
+    <div className="flex min-h-screen">
+      <Sidebar />
+      <main className="flex-1 overflow-y-auto">
+        {children}
+      </main>
+      {user && !user.onboarded && <OnboardingWizard />}
+    </div>
   );
 }
 

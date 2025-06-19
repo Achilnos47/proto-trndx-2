@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,8 @@ import {
   LogOut,
   Bell,
   Tag,
+  Menu,
+  X,
 } from 'lucide-react';
 
 const navItems = [
@@ -37,6 +40,33 @@ const navItems = [
 export default function Sidebar() {
   const [location] = useLocation();
   const { user, logout } = useAuth();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Check if screen is mobile size
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth < 768);
+      if (window.innerWidth >= 768) {
+        setIsSidebarOpen(false); // Close mobile sidebar on desktop
+      }
+    };
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+
+  // Close sidebar when navigating on mobile
+  useEffect(() => {
+    if (isMobile) {
+      setIsSidebarOpen(false);
+    }
+  }, [location, isMobile]);
+
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
 
   const { data: stats } = useQuery({
     queryKey: ['/api/dashboard/stats'],
@@ -48,11 +78,65 @@ export default function Sidebar() {
     refetchInterval: 10000, // Refresh every 10 seconds
   });
 
-  const unreadCount = notifications?.filter((n: any) => !n.isRead).length || 0;
+  const unreadCount = Array.isArray(notifications) ? notifications.filter((n: any) => !n.isRead).length : 0;
 
   return (
-    <nav className="w-64 h-screen flex flex-col sticky top-0 bg-sidebar border-r border-sidebar-border">
-      {/* Logo */}
+    <div>
+      {/* Mobile Header with Hamburger Menu */}
+      {isMobile && (
+        <header className="flex items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 md:hidden">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleSidebar}
+            className="h-9 w-9"
+            aria-label="Toggle Sidebar"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+          
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
+              <span className="text-xs font-bold text-navy">TX</span>
+            </div>
+            <span className="text-lg font-bold gradient-text">TrndX</span>
+          </div>
+          
+          <div className="w-9" />
+        </header>
+      )}
+
+      {/* Mobile Overlay */}
+      {isMobile && isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <nav className={`
+        ${isMobile ? 'fixed' : 'sticky'} 
+        ${isMobile ? (isSidebarOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'}
+        ${isMobile ? 'z-50' : 'z-auto'}
+        w-64 h-screen flex flex-col top-0 bg-sidebar border-r border-sidebar-border
+        transition-transform duration-300 ease-in-out md:translate-x-0
+      `}>
+        {/* Close button for mobile */}
+        {isMobile && (
+          <div className="flex justify-end p-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsSidebarOpen(false)}
+              className="h-8 w-8"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+
+        {/* Logo */}
       <div className="p-6 pb-4">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
@@ -170,5 +254,6 @@ export default function Sidebar() {
         </div>
       </div>
     </nav>
+    </>
   );
 }
