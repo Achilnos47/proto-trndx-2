@@ -109,29 +109,127 @@ export default function ResponsiveSidebar() {
         />
       )}
 
-      {/* Sidebar - Only rendered on desktop OR mobile when open */}
-      {(!isMobile || (isMobile && isSidebarOpen)) && (
-        <nav className={`
-          ${isMobile ? 'fixed' : 'sticky'} 
-          ${isMobile ? 'translate-x-0' : 'translate-x-0'}
-          ${isMobile ? 'z-50' : 'z-auto'}
-          w-64 h-screen flex flex-col top-0 bg-sidebar border-r border-sidebar-border
-          transition-transform duration-300 ease-in-out
-        `}>
+      {/* Mobile Sidebar */}
+      {isMobile && isSidebarOpen && (
+        <nav className="fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-sidebar-border transform translate-x-0 transition-transform duration-300 ease-in-out">
           {/* Close button for mobile */}
-          {isMobile && (
-            <div className="flex justify-end p-4">
+          <div className="flex justify-end p-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsSidebarOpen(false)}
+              className="h-8 w-8"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {/* Logo */}
+          <div className="p-6 pb-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
+                <ChartLine className="w-6 h-6 text-navy" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold gradient-text">TrndX</h1>
+                <p className="text-xs text-muted-foreground">Trend Analysis</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <div className="px-6 space-y-2 flex-1 overflow-y-auto">
+            {navItems.map((item) => {
+              const isActive = location === item.path;
+              const Icon = item.icon;
+              
+              return (
+                <Button
+                  key={item.path}
+                  variant="ghost"
+                  asChild={!item.disabled}
+                  className={`w-full justify-start px-4 py-3 h-auto ${
+                    isActive ? 'bg-sidebar-accent' : 'hover:bg-sidebar-accent'
+                  } ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  disabled={item.disabled}
+                >
+                  {item.disabled ? (
+                    <div className="flex items-center space-x-3 w-full">
+                      <Icon className={`w-5 h-5 ${isActive ? 'text-bright-yellow' : 'text-sidebar-foreground'}`} />
+                      <span className="font-medium text-sidebar-foreground">{item.label}</span>
+                    </div>
+                  ) : (
+                    <Link href={item.path} className="flex items-center space-x-3 w-full">
+                      <Icon className={`w-5 h-5 ${isActive ? 'text-bright-yellow' : item.color}`} />
+                      <span className="font-medium">{item.label}</span>
+                      {item.path === '/trends' && (stats as any)?.activeTrends && (
+                        <Badge variant="secondary" className="ml-auto bg-vibrant-red text-white">
+                          {(stats as any).activeTrends}
+                        </Badge>
+                      )}
+                      {item.path === '/sources' && (stats as any)?.activeSources && (
+                        <Badge variant="secondary" className="ml-auto bg-blue-500 text-white">
+                          {(stats as any).activeSources}
+                        </Badge>
+                      )}
+                    </Link>
+                  )}
+                </Button>
+              );
+            })}
+          </div>
+
+          {/* Footer */}
+          <div className="p-6 space-y-4 border-t border-sidebar-border">
+            {/* Notifications */}
+            {unreadCount > 0 && (
+              <Button variant="ghost" className="w-full justify-start px-0 py-2">
+                <Bell className="w-4 h-4 mr-3" />
+                Notifications
+                <Badge variant="destructive" className="ml-auto">
+                  {unreadCount}
+                </Badge>
+              </Button>
+            )}
+
+            {/* Theme Toggle */}
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Theme</span>
+              <ThemeToggle />
+            </div>
+
+            {/* User Info & Actions */}
+            <div className="space-y-2">
+              <div className="text-sm">
+                <p className="font-medium">{user?.firstName || user?.username || 'User'}</p>
+                <p className="text-muted-foreground capitalize">{user?.plan?.toLowerCase() || 'free'} plan</p>
+              </div>
+              
               <Button
                 variant="ghost"
-                size="icon"
-                onClick={() => setIsSidebarOpen(false)}
-                className="h-8 w-8"
+                disabled
+                className="w-full justify-start px-0 py-2 text-gray-400"
               >
-                <X className="h-4 w-4" />
+                <Settings className="w-4 h-4 mr-3" />
+                Settings
+              </Button>
+              
+              <Button
+                variant="ghost"
+                onClick={logout}
+                className="w-full justify-start px-0 py-2 text-gray-400 hover:text-white"
+              >
+                <LogOut className="w-4 h-4 mr-3" />
+                Sign Out
               </Button>
             </div>
-          )}
+          </div>
+        </nav>
+      )}
 
+      {/* Desktop Sidebar */}
+      {!isMobile && (
+        <nav className="sticky top-0 w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border">
           {/* Logo */}
           <div className="p-6 pb-4">
             <div className="flex items-center space-x-3">

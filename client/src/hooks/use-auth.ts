@@ -18,16 +18,9 @@ interface AuthResponse {
 }
 
 export function useAuth() {
-  const [token, setToken] = useState<string | null>(() => {
-    // Clear any invalid tokens on initialization
-    const storedToken = localStorage.getItem('trndx_token');
-    if (storedToken) {
-      // Clear it for now to fix the auth loop
-      localStorage.removeItem('trndx_token');
-      return null;
-    }
-    return null;
-  });
+  const [token, setToken] = useState<string | null>(
+    localStorage.getItem('trndx_token')
+  );
   const queryClient = useQueryClient();
 
   const { data: user, isLoading: loading, error } = useQuery({
@@ -89,10 +82,9 @@ export function useAuth() {
     }
   }, [token]);
 
-  // Handle auth errors - clear invalid tokens
+  // Handle auth errors
   useEffect(() => {
-    if (error && (error as any).message?.includes('404')) {
-      // Clear invalid token to prevent infinite retry loops
+    if (error && (error as any).message?.includes('401')) {
       setToken(null);
       localStorage.removeItem('trndx_token');
       queryClient.clear();
