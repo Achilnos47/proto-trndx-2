@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { apiGet, apiPost } from "@/lib/api";
 import { format } from "date-fns";
 
 interface TrendBoard {
@@ -62,10 +63,7 @@ export default function CollaborationPage() {
 
   // Create board mutation
   const createBoardMutation = useMutation({
-    mutationFn: (boardData: CreateBoardForm) => apiRequest("/api/boards", {
-      method: "POST",
-      body: JSON.stringify(boardData),
-    }),
+    mutationFn: (boardData: CreateBoardForm) => apiPost("/api/boards", boardData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/boards"] });
       setIsCreateModalOpen(false);
@@ -86,9 +84,7 @@ export default function CollaborationPage() {
 
   // Like board mutation
   const likeBoardMutation = useMutation({
-    mutationFn: (boardId: number) => apiRequest(`/api/boards/${boardId}/like`, {
-      method: "POST",
-    }),
+    mutationFn: (boardId: number) => apiPost(`/api/boards/${boardId}/like`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/boards"] });
     },

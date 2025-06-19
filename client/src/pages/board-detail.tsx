@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { apiGet, apiPost, apiPatch, apiDelete } from "@/lib/api";
 import { format } from "date-fns";
 
 interface TrendBoard {
@@ -79,40 +80,40 @@ export default function BoardDetailPage() {
   // Fetch board details
   const { data: board, isLoading: boardLoading, error: boardError } = useQuery({
     queryKey: ["/api/boards", boardId],
-    queryFn: () => apiRequest(`/api/boards/${boardId}`),
+    queryFn: () => apiGet<TrendBoard>(`/api/boards/${boardId}`),
     enabled: !!boardId,
   });
 
   // Fetch board trends
   const { data: boardTrends = [], isLoading: trendsLoading } = useQuery({
     queryKey: ["/api/boards", boardId, "trends"],
-    queryFn: () => apiRequest(`/api/boards/${boardId}/trends`),
+    queryFn: () => apiGet<any[]>(`/api/boards/${boardId}/trends`),
     enabled: !!boardId,
   });
 
   // Fetch user's trends for adding
   const { data: userTrends = [] } = useQuery({
     queryKey: ["/api/trends"],
-    queryFn: () => apiRequest("/api/trends"),
+    queryFn: () => apiGet<any[]>("/api/trends"),
   });
 
   // Fetch board comments
   const { data: comments = [] } = useQuery({
     queryKey: ["/api/boards", boardId, "comments"],
-    queryFn: () => apiRequest(`/api/boards/${boardId}/comments`),
+    queryFn: () => apiGet<any[]>(`/api/boards/${boardId}/comments`),
     enabled: !!boardId,
   });
 
   // Fetch collaborators
   const { data: collaborators = [] } = useQuery({
     queryKey: ["/api/boards", boardId, "collaborators"],
-    queryFn: () => apiRequest(`/api/boards/${boardId}/collaborators`),
+    queryFn: () => apiGet<any[]>(`/api/boards/${boardId}/collaborators`),
     enabled: !!boardId,
   });
 
   // Like board mutation
   const likeBoardMutation = useMutation({
-    mutationFn: () => apiRequest(`/api/boards/${boardId}/like`, { method: "POST" }),
+    mutationFn: () => apiPost(`/api/boards/${boardId}/like`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/boards", boardId] });
     },
@@ -121,10 +122,7 @@ export default function BoardDetailPage() {
   // Add trend to board mutation
   const addTrendMutation = useMutation({
     mutationFn: ({ trendId, notes }: { trendId: number; notes?: string }) =>
-      apiRequest(`/api/boards/${boardId}/trends`, {
-        method: "POST",
-        body: JSON.stringify({ trendId, notes }),
-      }),
+      apiPost(`/api/boards/${boardId}/trends`, { trendId, notes }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/boards", boardId, "trends"] });
       setIsAddTrendModalOpen(false);
@@ -147,7 +145,7 @@ export default function BoardDetailPage() {
   // Remove trend from board mutation
   const removeTrendMutation = useMutation({
     mutationFn: (trendId: number) =>
-      apiRequest(`/api/boards/${boardId}/trends/${trendId}`, { method: "DELETE" }),
+      apiDelete(`/api/boards/${boardId}/trends/${trendId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/boards", boardId, "trends"] });
       toast({
@@ -160,10 +158,7 @@ export default function BoardDetailPage() {
   // Add comment mutation
   const addCommentMutation = useMutation({
     mutationFn: (content: string) =>
-      apiRequest(`/api/boards/${boardId}/comments`, {
-        method: "POST",
-        body: JSON.stringify({ content }),
-      }),
+      apiPost(`/api/boards/${boardId}/comments`, { content }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/boards", boardId, "comments"] });
       setNewComment("");
