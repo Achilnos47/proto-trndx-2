@@ -100,6 +100,36 @@
     color: hsl(var(--foreground));
   }
 
+  /* Custom Select Item Indicator Color */
+  [data-radix-select-item-indicator] {
+    color: #d1f4e0 !important;
+  }
+  
+  /* Select item check icon */
+  [data-radix-select-item] [data-radix-select-item-indicator] svg {
+    color: #d1f4e0 !important;
+  }
+  
+  /* Alternative selector for Select check icon */
+  .lucide-check {
+    color: #d1f4e0 !important;
+  }
+  
+  /* More specific selector for check icons in select items */
+  [data-radix-select-content] [data-radix-select-item] svg.lucide-check {
+    color: #d1f4e0 !important;
+  }
+  
+  /* For dropdown menu indicators */
+  [data-radix-dropdown-menu-item-indicator] {
+    color: #d1f4e0 !important;
+  }
+  
+  /* Dropdown menu check icons */
+  [data-radix-dropdown-menu-item] [data-radix-dropdown-menu-item-indicator] svg {
+    color: #d1f4e0 !important;
+  }
+
   html {
     scroll-behavior: smooth;
   }
