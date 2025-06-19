@@ -91,7 +91,7 @@ export function useAuth() {
 
   return {
     user: user as User | undefined,
-    loading: loading && !!token,
+    loading: token ? loading : false,
     token,
     login: loginMutation.mutate,
     register: registerMutation.mutate,
