@@ -1,4 +1,4 @@
-import { eq, desc, and, gte } from 'drizzle-orm';
+import { eq, desc, and, gte, sql, inArray, or, ilike, asc } from 'drizzle-orm';
 import { db } from './db';
 import { 
   users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags, sourceTags,

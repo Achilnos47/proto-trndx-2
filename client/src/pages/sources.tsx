@@ -54,8 +54,8 @@ interface SourceFormData {
   type: string;
   description: string;
   notes: string;
-  dateRangeStart: string;
-  dateRangeEnd: string;
+  dateRangeStart: string | null;
+  dateRangeEnd: string | null;
   details: Record<string, any>;
   tagIds: number[];
 }
@@ -371,7 +371,7 @@ export default function SourcesPage() {
 
   return (
     <div className="min-h-screen">
-      <Header />
+      <Header title="Sources" />
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -757,8 +757,8 @@ export default function SourcesPage() {
                     <Input
                       id="dateRangeStart"
                       type="date"
-                      value={formData.dateRangeStart}
-                      onChange={(e) => setFormData(prev => ({ ...prev, dateRangeStart: e.target.value }))}
+                      value={formData.dateRangeStart || ""}
+                      onChange={(e) => setFormData(prev => ({ ...prev, dateRangeStart: e.target.value || null }))}
                     />
                   </div>
                   <div>
@@ -766,8 +766,8 @@ export default function SourcesPage() {
                     <Input
                       id="dateRangeEnd"
                       type="date"
-                      value={formData.dateRangeEnd}
-                      onChange={(e) => setFormData(prev => ({ ...prev, dateRangeEnd: e.target.value }))}
+                      value={formData.dateRangeEnd || ""}
+                      onChange={(e) => setFormData(prev => ({ ...prev, dateRangeEnd: e.target.value || null }))}
                     />
                   </div>
                 </div>

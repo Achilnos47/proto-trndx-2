@@ -1095,6 +1095,161 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Sources API endpoints
+  app.get("/api/sources", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const { 
+        search, 
+        type, 
+        tag, 
+        sortBy, 
+        sortOrder, 
+        page = "1", 
+        limit = "20" 
+      } = req.query;
+
+      const filters = {
+        search: search as string,
+        type: type as string,
+        tagId: tag && tag !== "all" ? parseInt(tag as string) : undefined,
+        sortBy: sortBy as string,
+        sortOrder: sortOrder as 'asc' | 'desc',
+        page: parseInt(page as string),
+        limit: parseInt(limit as string)
+      };
+
+      const result = await storage.getSourcesWithFilters(userId, filters);
+      
+      // Seed default sources for new users
+      if (result.total === 0) {
+        await storage.seedDefaultSources(userId);
+        const newResult = await storage.getSourcesWithFilters(userId, filters);
+        res.json(newResult);
+      } else {
+        res.json(result);
+      }
+    } catch (error) {
+      logger.error('Error fetching sources:', error);
+      res.status(500).json({ message: "Failed to fetch sources" });
+    }
+  });
+
+  app.post("/api/sources", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const sourceData = {
+        ...req.body,
+        userId,
+        dateRangeStart: req.body.dateRangeStart ? new Date(req.body.dateRangeStart) : undefined,
+        dateRangeEnd: req.body.dateRangeEnd ? new Date(req.body.dateRangeEnd) : undefined
+      };
+
+      const source = await storage.createSourceWithTags(sourceData);
+      res.status(201).json(source);
+    } catch (error) {
+      logger.error('Error creating source:', error);
+      res.status(500).json({ message: "Failed to create source" });
+    }
+  });
+
+  app.get("/api/sources/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const sourceId = parseInt(req.params.id);
+      const source = await storage.getSourceWithTags(sourceId);
+      
+      if (!source) {
+        return res.status(404).json({ message: "Source not found" });
+      }
+
+      res.json(source);
+    } catch (error) {
+      logger.error('Error fetching source:', error);
+      res.status(500).json({ message: "Failed to fetch source" });
+    }
+  });
+
+  app.patch("/api/sources/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const sourceId = parseInt(req.params.id);
+      const updateData = {
+        ...req.body,
+        dateRangeStart: req.body.dateRangeStart ? new Date(req.body.dateRangeStart) : undefined,
+        dateRangeEnd: req.body.dateRangeEnd ? new Date(req.body.dateRangeEnd) : undefined
+      };
+
+      const source = await storage.updateSourceWithTags(sourceId, updateData);
+      res.json(source);
+    } catch (error) {
+      logger.error('Error updating source:', error);
+      res.status(500).json({ message: "Failed to update source" });
+    }
+  });
+
+  app.delete("/api/sources/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const sourceId = parseInt(req.params.id);
+      const success = await storage.deleteSource(sourceId);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Source not found" });
+      }
+
+      res.json({ message: "Source deleted successfully" });
+    } catch (error) {
+      logger.error('Error deleting source:', error);
+      res.status(500).json({ message: "Failed to delete source" });
+    }
+  });
+
+  app.post("/api/sources/bulk-delete", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const { ids } = req.body;
+      
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ message: "Invalid source IDs" });
+      }
+
+      const success = await storage.bulkDeleteSources(ids);
+      
+      if (!success) {
+        return res.status(500).json({ message: "Failed to delete sources" });
+      }
+
+      res.json({ message: `${ids.length} sources deleted successfully` });
+    } catch (error) {
+      logger.error('Error bulk deleting sources:', error);
+      res.status(500).json({ message: "Failed to delete sources" });
+    }
+  });
+
+  // Analytics endpoints for Sources
+  app.get("/api/sources/analytics/top-reddit", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const { limit = "5" } = req.query;
+      
+      const sources = await storage.getTopRedditSources(userId, parseInt(limit as string));
+      res.json(sources);
+    } catch (error) {
+      logger.error('Error fetching top Reddit sources:', error);
+      res.status(500).json({ message: "Failed to fetch top Reddit sources" });
+    }
+  });
+
+  app.get("/api/sources/analytics/top-keywords", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const { limit = "5" } = req.query;
+      
+      const sources = await storage.getTopKeywordSources(userId, parseInt(limit as string));
+      res.json(sources);
+    } catch (error) {
+      logger.error('Error fetching top keyword sources:', error);
+      res.status(500).json({ message: "Failed to fetch top keyword sources" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
