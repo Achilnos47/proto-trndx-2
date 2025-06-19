@@ -56,7 +56,7 @@ export default function CollaborationPage() {
       if (searchQuery) params.append("search", searchQuery);
       if (sortBy) params.append("sortBy", sortBy);
       if (visibilityFilter) params.append("visibility", visibilityFilter);
-      return apiRequest(`/api/boards?${params.toString()}`);
+      return apiGet<any[]>(`/api/boards?${params.toString()}`);
     },
   });
 
