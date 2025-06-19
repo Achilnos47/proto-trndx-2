@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'wouter';
+import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'wouter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,7 +16,15 @@ export default function Register() {
     firstName: '',
     lastName: '',
   });
-  const { register, isRegistering, registerError } = useAuth();
+  const { register, isRegistering, registerError, user } = useAuth();
+  const [, setLocation] = useLocation();
+
+  // Redirect to Dashboard if user is authenticated
+  useEffect(() => {
+    if (user) {
+      setLocation('/');
+    }
+  }, [user, setLocation]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
