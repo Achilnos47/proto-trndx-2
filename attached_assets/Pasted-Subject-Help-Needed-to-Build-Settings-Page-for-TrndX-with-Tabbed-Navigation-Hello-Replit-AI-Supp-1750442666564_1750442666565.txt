@@ -1,0 +1,38 @@
+Subject: Help Needed to Build Settings Page for TrndX with Tabbed Navigation
+
+Hello Replit AI/Support Team,
+
+I’m working on a trend analysis platform called TrndX in Replit, and I need assistance building a comprehensive Settings page with tabbed navigation. The link/button for Settings is already in the sidebar, but I need help creating the page content with multiple sections. I’m using React with Tailwind CSS and shadcn/ui components, and I’d like the design to be responsive and consistent with a modern, clean aesthetic (e.g., gradients, card-like sections).
+
+**Requirements for the Settings Page:**
+I want a single page with tabs for easy navigation to various areas. Below are the tabs and their features:
+1. **Account**: Allow users to update email, password, and username; display current subscription plan (e.g., Free, Pro) with options to upgrade, downgrade, or cancel.
+2. **APIs**: Show all connected API keys with options to edit, remove, or add new keys; ensure changes reflect across the app (bi-directional updates).
+3. **Collaboration**: Settings for collaboration visibility (e.g., private/public) and a list of team members with options to invite or remove them.
+4. **Legal**: Display a legal disclaimer (I can provide the text later) with an acknowledgment button.
+5. **Notifications**: Options to enable/disable email and in-app notifications for trends or account updates.
+6. **Security**: Toggle for two-factor authentication (2FA), view active sessions, and logout from all devices.
+7. **Data Export**: Allow users to export trend data and account data (e.g., in CSV/JSON format).
+8. **Help & Support**: Links to documentation, contact support, and community forums.
+
+**Specific Assistance Needed:**
+- Provide a complete React component (`SettingsPage.tsx`) with tabbed navigation and mock data for each section. Use Tailwind CSS for styling and shadcn/ui components (e.g., Button, Input) with Lucide icons if available.
+- Ensure the layout is responsive for mobile and desktop (e.g., tabs scroll on mobile, content stacks appropriately).
+- Include placeholder comments (e.g., TODO) for backend integration where real API calls would replace mock data (e.g., updating user info, exporting data).
+- Help with routing if needed: Ensure the sidebar link to `/settings` renders this page (I’m using React Router if that’s relevant).
+- Address potential sidebar overlap on mobile: I’ve had an issue where the sidebar doesn’t collapse properly, leaving extra space on the left. Suggest a fix if possible (e.g., CSS adjustments like `md:ml-0`).
+
+**Additional Context:**
+- My project is hosted in Replit, so I’d like code that works within this environment and can be tested in the preview pane.
+- I’m looking for a clean, modern design consistent with a header that includes elements like `<span className="text-lg font-bold gradient-text">TrndX</span>`.
+- If there are Replit-specific limitations (e.g., preview rendering for mobile), please note them or suggest workarounds.
+
+**Expected Output:**
+- A copy-pastable React component file (`SettingsPage.tsx`) that I can place in `client/src/pages/` (or similar folder).
+- Guidance on ensuring the page integrates with my existing sidebar link.
+- Any necessary installation commands for dependencies (e.g., `npm install lucide-react`) if components are missing.
+
+Thank you for your help! If you need more details about my project structure or specific styling preferences (e.g., exact colors for gradients), I’m happy to provide them. Please let me know if there are steps I should take before or after implementing the code (e.g., testing in Replit preview). I’m eager to get this Settings page up and running!
+
+Best regards,
+[Your Name or Username]

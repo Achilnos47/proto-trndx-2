@@ -209,7 +209,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
           variant="ghost"
           size="icon"
           onClick={onToggle}
-          className="h-10 w-10 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow"
+          className="h-10 w-10 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow text-[#ff5a5f] bg-[#ffffff1a]"
           aria-label={isOpen ? "Close Sidebar" : "Open Sidebar"}
           aria-expanded={isOpen}
         >
@@ -218,7 +218,6 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
         
         <div className="flex items-center space-x-2">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
-            <span className="text-xs font-bold text-navy">TX</span>
           </div>
           <span className="text-lg font-bold gradient-text">TrndX</span>
         </div>
