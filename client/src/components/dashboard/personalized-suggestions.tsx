@@ -64,7 +64,7 @@ export default function PersonalizedSuggestions() {
             >
               <div className="flex items-start justify-between mb-2">
                 <h4 className="font-medium text-sm text-foreground">{suggestion.title}</h4>
-                <Badge className={`${suggestion.statusColor} text-xs`}>
+                <Badge className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent hover:bg-primary/80 bg-blue-500/20 text-xs text-[#000000]">
                   {suggestion.status}
                 </Badge>
               </div>

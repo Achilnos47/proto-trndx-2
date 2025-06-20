@@ -41,7 +41,7 @@ export default function TrendComparison() {
     <Card className="glass-card border-white/20">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-bold text-[#ff5a5f]">Trend Comparison</CardTitle>
+          <CardTitle className="text-xl font-bold text-[#000000]">Trend Comparison</CardTitle>
           <Button
             variant="ghost"
             className="text-bright-yellow hover:text-yellow-300 text-sm font-medium"
