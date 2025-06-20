@@ -9,7 +9,7 @@ export function ThemeToggle() {
     <Button 
       variant="ghost" 
       size="sm" 
-      className="w-9 px-0 text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+      className="w-9 px-0 hover:text-white hover:bg-white/10 transition-colors text-[#d1f4e0]"
       onClick={toggleTheme}
     >
       {theme === 'dark' ? (
