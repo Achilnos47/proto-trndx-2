@@ -169,22 +169,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(trends.createdAt));
   }
 
-  // Tags
-  async getTags(userId: number): Promise<Tag[]> {
-    return await db.select().from(tags)
-      .where(eq(tags.userId, userId))
-      .orderBy(desc(tags.createdAt));
-  }
 
-  async createTag(tag: InsertTag): Promise<Tag> {
-    const result = await db.insert(tags).values(tag).returning();
-    return result[0];
-  }
-
-  async deleteTag(id: number): Promise<boolean> {
-    const result = await db.delete(tags).where(eq(tags.id, id));
-    return result.rowCount > 0;
-  }
 
   async getTrendTags(trendId: number): Promise<Tag[]> {
     const result = await db.select({
