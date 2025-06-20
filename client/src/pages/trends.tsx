@@ -254,34 +254,34 @@ export default function Trends() {
               </div>
 
               <div>
-                <Label className="text-white dark:text-white light:text-navy">Description</Label>
+                <Label className="text-foreground">Description</Label>
                 <Textarea
                   value={formData.description}
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
                   placeholder="Track AI technology developments and news"
-                  className="bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+                  className="bg-background border-border text-foreground placeholder:text-muted-foreground"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-white dark:text-white light:text-navy">Category</Label>
+                  <Label className="text-foreground">Category</Label>
                   <Input
                     value={formData.category}
                     onChange={(e) => setFormData({...formData, category: e.target.value})}
                     placeholder="Technology"
-                    className="bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+                    className="bg-background border-border text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
                 <div>
-                  <Label className="text-white dark:text-white light:text-navy">Data Source</Label>
+                  <Label className="text-foreground">Data Source</Label>
                   <Select value={formData.source} onValueChange={(value) => setFormData({...formData, source: value})}>
-                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                    <SelectTrigger className="bg-background border-border text-foreground">
                       <SelectValue placeholder="Select source" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-background border-border">
                       {activeSources.map((source: Source) => (
-                        <SelectItem key={source.id} value={source.id.toString()}>
+                        <SelectItem key={source.id} value={source.id.toString()} className="text-foreground">
                           {source.name} ({source.type})
                         </SelectItem>
                       ))}
@@ -292,28 +292,28 @@ export default function Trends() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-white dark:text-white light:text-navy">Tracking Frequency</Label>
+                  <Label className="text-foreground">Tracking Frequency</Label>
                   <Select value={formData.trackingFrequency} onValueChange={(value) => setFormData({...formData, trackingFrequency: value})}>
-                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                    <SelectTrigger className="bg-background border-border text-foreground">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="hourly">Hourly</SelectItem>
-                      <SelectItem value="daily">Daily</SelectItem>
-                      <SelectItem value="weekly">Weekly</SelectItem>
+                    <SelectContent className="bg-background border-border">
+                      <SelectItem value="hourly" className="text-foreground">Hourly</SelectItem>
+                      <SelectItem value="daily" className="text-foreground">Daily</SelectItem>
+                      <SelectItem value="weekly" className="text-foreground">Weekly</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-white dark:text-white light:text-navy">Date Range</Label>
+                  <Label className="text-foreground">Date Range</Label>
                   <Popover>
                     <PopoverTrigger asChild>
-                      <Button variant="outline" className="w-full justify-start bg-white/10 border-white/20 text-white">
+                      <Button variant="outline" className="w-full justify-start bg-background border-border text-foreground">
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {format(formData.dateRange.start, 'MMM dd')} - {format(formData.dateRange.end, 'MMM dd')}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
+                    <PopoverContent className="w-auto p-0 bg-background border-border">
                       <Calendar
                         mode="range"
                         selected={{
