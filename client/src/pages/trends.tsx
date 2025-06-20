@@ -335,7 +335,7 @@ export default function Trends() {
               </div>
 
               <div>
-                <Label className="text-white dark:text-white light:text-navy">Tags</Label>
+                <Label className="text-foreground">Tags</Label>
                 <div className="flex flex-wrap gap-2 mt-2">
                   {tags.map((tag: Tag) => (
                     <Badge
@@ -343,8 +343,8 @@ export default function Trends() {
                       variant={formData.selectedTags.includes(tag.id) ? "default" : "outline"}
                       className={`cursor-pointer ${
                         formData.selectedTags.includes(tag.id) 
-                          ? "bg-bright-mint text-navy" 
-                          : "border-gray-600 text-gray-300 hover:bg-white/10"
+                          ? "bg-[#ff5a5f] text-white" 
+                          : "border-border text-foreground hover:bg-muted"
                       }`}
                       onClick={() => {
                         const newSelectedTags = formData.selectedTags.includes(tag.id)
@@ -364,14 +364,14 @@ export default function Trends() {
                 <Button 
                   onClick={handleCreateTrend}
                   disabled={createTrendMutation.isPending}
-                  className="flex-1 bg-bright-mint text-navy hover:bg-bright-mint/90"
+                  className="flex-1 bg-[#ff5a5f] text-white hover:bg-[#ff5a5f]/90"
                 >
                   {createTrendMutation.isPending ? 'Creating...' : 'Create Trend'}
                 </Button>
                 <Button 
                   variant="outline" 
                   onClick={() => setIsCreateDialogOpen(false)}
-                  className="border-gray-600 text-gray-300 hover:bg-white/10"
+                  className="border-border text-foreground hover:bg-muted"
                 >
                   Cancel
                 </Button>
