@@ -36,21 +36,20 @@ const navItems = [
   { path: '/export', label: 'Export', icon: Download, color: 'text-gray-400', disabled: true },
 ];
 
-export default function MobileSidebar() {
+interface ResponsiveSidebarProps {
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSidebarProps) {
   const [location] = useLocation();
   const { user, logout } = useAuth();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
-  // Check if screen is mobile size and manage sidebar state
+  // Check if screen is mobile size
   useEffect(() => {
     const checkScreenSize = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-      // Always close sidebar on mobile by default
-      if (mobile) {
-        setIsSidebarOpen(false);
-      }
+      setIsMobile(window.innerWidth < 768);
     };
 
     checkScreenSize();
@@ -58,23 +57,16 @@ export default function MobileSidebar() {
     return () => window.removeEventListener('resize', checkScreenSize);
   }, []);
 
-  // Close sidebar when navigating on mobile
-  useEffect(() => {
-    if (isMobile && location) {
-      setIsSidebarOpen(false);
-    }
-  }, [location, isMobile]);
-
   // Handle escape key to close sidebar and prevent body scroll when open
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isSidebarOpen) {
-        setIsSidebarOpen(false);
+      if (e.key === 'Escape' && isOpen && isMobile) {
+        onToggle();
       }
     };
 
     // Prevent body scroll when sidebar is open on mobile
-    if (isMobile && isSidebarOpen) {
+    if (isMobile && isOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
@@ -85,7 +77,7 @@ export default function MobileSidebar() {
       document.removeEventListener('keydown', handleEscape);
       document.body.style.overflow = 'unset';
     };
-  }, [isSidebarOpen, isMobile]);
+  }, [isOpen, isMobile, onToggle]);
 
   const { data: stats } = useQuery({
     queryKey: ['/api/dashboard/stats'],
@@ -100,19 +92,19 @@ export default function MobileSidebar() {
   const unreadCount = Array.isArray(notifications) ? notifications.filter((n: any) => !n.isRead).length : 0;
 
   return (
-    <div>
+    <>
       {/* Mobile Header with Hamburger Menu */}
       {isMobile && (
         <header className="flex items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 md:hidden">
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            onClick={onToggle}
             className="h-10 w-10 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow"
-            aria-label={isSidebarOpen ? "Close Sidebar" : "Open Sidebar"}
-            aria-expanded={isSidebarOpen}
+            aria-label={isOpen ? "Close Sidebar" : "Open Sidebar"}
+            aria-expanded={isOpen}
           >
-            {isSidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
           
           <div className="flex items-center space-x-2">
@@ -122,35 +114,33 @@ export default function MobileSidebar() {
             <span className="text-lg font-bold gradient-text">TrndX</span>
           </div>
           
-          <div className="w-9" />
+          <div className="w-10" />
         </header>
       )}
 
       {/* Mobile Overlay */}
-      {isMobile && isSidebarOpen && (
+      {isMobile && isOpen && (
         <div 
           className="fixed inset-0 bg-black/50 z-40 md:hidden"
-          onClick={() => setIsSidebarOpen(false)}
+          onClick={onToggle}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar - Fixed on mobile, sticky on desktop */}
       <nav className={`
         ${isMobile ? 'fixed' : 'sticky'} 
-        ${isMobile ? (isSidebarOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'}
+        ${isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'}
         ${isMobile ? 'z-50' : 'z-auto'}
-        w-64 h-full flex flex-col top-0 bg-sidebar border-r border-sidebar-border
-        transition-transform duration-300 ease-in-out md:translate-x-0 md:h-screen
-      `} 
-      style={{ height: isMobile ? '100vh' : 'auto' }}
-      >
+        top-0 left-0 w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border
+        transition-transform duration-300 ease-in-out
+      `}>
         {/* Close button for mobile */}
         {isMobile && (
           <div className="flex justify-end p-4 border-b border-sidebar-border">
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setIsSidebarOpen(false)}
+              onClick={onToggle}
               className="h-8 w-8 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow"
               aria-label="Close Sidebar"
             >
@@ -187,6 +177,7 @@ export default function MobileSidebar() {
                   isActive ? 'bg-sidebar-accent' : 'hover:bg-sidebar-accent'
                 } ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                 disabled={item.disabled}
+                onClick={() => isMobile && onToggle()}
               >
                 {item.disabled ? (
                   <div className="flex items-center space-x-3 w-full">
@@ -260,6 +251,6 @@ export default function MobileSidebar() {
           </div>
         </div>
       </nav>
-    </div>
+    </>
   );
 }

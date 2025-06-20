@@ -15,16 +15,51 @@ import Analytics from "@/pages/analytics";
 import Tags from "@/pages/tags";
 import Collaboration from "@/pages/collaboration";
 import BoardDetail from "@/pages/board-detail";
-import MobileSidebar from "@/components/layout/mobile-sidebar";
+import ResponsiveSidebar from "@/components/layout/responsive-sidebar";
 import OnboardingWizard from "@/components/onboarding/wizard";
+import { useState, useEffect } from "react";
 
 function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Check if screen is mobile size
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      // Close sidebar on mobile by default
+      if (mobile) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+
+  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   
   return (
     <div className="flex min-h-screen bg-background">
-      <MobileSidebar />
-      <main className="flex-1 overflow-y-auto w-full md:ml-0">
+      {/* Only render sidebar in layout on desktop */}
+      {!isMobile && (
+        <ResponsiveSidebar isOpen={true} onToggle={() => {}} />
+      )}
+      
+      {/* Mobile sidebar rendered outside flex layout */}
+      {isMobile && (
+        <ResponsiveSidebar isOpen={isSidebarOpen} onToggle={toggleSidebar} />
+      )}
+      
+      {/* Main content - full width on mobile, with left margin on desktop */}
+      <main className={`
+        flex-1 overflow-y-auto
+        ${isMobile ? 'w-full' : 'ml-0'} 
+        md:ml-0
+      `}>
         <div className="w-full h-full">
           {children}
         </div>
