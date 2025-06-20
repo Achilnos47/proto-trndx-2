@@ -57,6 +57,13 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
     return () => window.removeEventListener('resize', checkScreenSize);
   }, []);
 
+  // Close sidebar when navigating on mobile
+  useEffect(() => {
+    if (isMobile && isOpen) {
+      onToggle();
+    }
+  }, [location]);
+
   // Handle escape key to close sidebar and prevent body scroll when open
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -126,13 +133,13 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
         />
       )}
 
-      {/* Sidebar - Fixed on mobile, sticky on desktop */}
+      {/* Sidebar - Responsive positioning and visibility */}
       <nav className={`
-        ${isMobile ? 'fixed' : 'sticky'} 
+        ${isMobile ? 'fixed' : 'fixed md:sticky'} 
         ${isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'}
-        ${isMobile ? 'z-50' : 'z-auto'}
         top-0 left-0 w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border
-        transition-transform duration-300 ease-in-out
+        transition-transform duration-300 ease-in-out z-50 md:z-auto
+        ${!isMobile ? 'md:translate-x-0' : ''}
       `}>
         {/* Close button for mobile */}
         {isMobile && (
@@ -177,7 +184,6 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
                   isActive ? 'bg-sidebar-accent' : 'hover:bg-sidebar-accent'
                 } ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                 disabled={item.disabled}
-                onClick={() => isMobile && onToggle()}
               >
                 {item.disabled ? (
                   <div className="flex items-center space-x-3 w-full">
