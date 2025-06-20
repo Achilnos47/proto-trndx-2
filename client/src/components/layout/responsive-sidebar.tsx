@@ -138,7 +138,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
                 ) : (
                   <Link href={item.path} className="flex items-center space-x-3 w-full">
                     <IconComponent className="h-5 w-5" />
-                    <span className="text-sm font-medium bg-[transparent] text-[#000000]">{item.name}</span>
+                    <span className="text-sm font-medium">{item.name}</span>
                   </Link>
                 )}
               </Button>
@@ -148,7 +148,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
       </div>
 
       {/* Bottom section */}
-      <div className="border-t border-sidebar-border p-4 space-y-2 bg-[#d1f4e0]">
+      <div className="border-t border-sidebar-border p-4 space-y-2">
         <div className="flex items-center space-x-3 text-sm text-muted-foreground">
           <div className="w-8 h-8 rounded-full bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
             <span className="text-xs font-bold text-navy">
@@ -156,7 +156,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
             </span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate text-[#000000]">{user?.username}</p>
+            <p className="text-sm font-medium truncate">{user?.username}</p>
             <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
           </div>
         </div>
@@ -167,7 +167,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
             variant="ghost"
             size="sm"
             onClick={() => logout()}
-            className="text-muted-foreground hover:text-foreground text-[#ff5a5f] bg-[#474a5200]"
+            className="text-muted-foreground hover:text-foreground"
           >
             <LogOut className="h-4 w-4 mr-2" />
             Logout
@@ -175,11 +175,11 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
         </div>
 
         <div className="text-xs text-muted-foreground pt-2 border-t border-sidebar-border">
-          <div className="flex justify-between text-[#000000]">
+          <div className="flex justify-between">
             <span>Active Trends:</span>
             <span>{stats ? (stats as any).activeTrends || 0 : 0}</span>
           </div>
-          <div className="flex justify-between text-[#000000]">
+          <div className="flex justify-between">
             <span>Sources:</span>
             <span>{stats ? (stats as any).activeSources || 0 : 0}</span>
           </div>
@@ -191,7 +191,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
   return (
     <>
       {/* Mobile Header - Always visible on mobile */}
-      <header className="flex md:hidden items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 text-[#ff5a5f]">
+      <header className="flex md:hidden items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
         <Button
           variant="ghost"
           size="icon"
