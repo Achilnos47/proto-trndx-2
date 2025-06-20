@@ -179,7 +179,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
             <span>Active Trends:</span>
             <span>{stats ? (stats as any).activeTrends || 0 : 0}</span>
           </div>
-          <div className="flex justify-between">
+          <div className="flex justify-between text-[#000000]">
             <span>Sources:</span>
             <span>{stats ? (stats as any).activeSources || 0 : 0}</span>
           </div>
