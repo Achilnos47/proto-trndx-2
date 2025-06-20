@@ -114,7 +114,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
       </div>
 
       {/* Main navigation */}
-      <div className="flex-1 overflow-y-auto bg-[#d1f4e0]">
+      <div className="flex-1 overflow-y-auto bg-[#1a1e3f] text-[#ff5a5f]">
         <div className="p-4 space-y-2">
           {navigationItems.map((item) => {
             const isActive = location === item.path;
