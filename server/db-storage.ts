@@ -2,12 +2,16 @@ import { eq, desc, and, gte, sql, inArray, or, ilike, asc } from 'drizzle-orm';
 import { db } from './db';
 import { 
   users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags, sourceTags,
+  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments,
   type User, type InsertUser, type Trend, type InsertTrend, 
   type TrendData, type InsertTrendData, type Source, type InsertSource,
   type Tag, type InsertTag, type TrendTag, type InsertTrendTag,
   type SourceTag, type InsertSourceTag,
   type Analytics, type Notification, type InsertNotification,
-  type Activity, type InsertActivity
+  type Activity, type InsertActivity,
+  type TrendBoard, type InsertTrendBoard, type BoardTrend, type InsertBoardTrend,
+  type BoardInvitation, type InsertBoardInvitation, type BoardLike, type InsertBoardLike,
+  type BoardComment, type InsertBoardComment
 } from '../shared/schema';
 import type { IStorage } from './storage';
 
@@ -626,6 +630,347 @@ export class DatabaseStorage implements IStorage {
       }
     } catch (error) {
       console.error('Error seeding default sources:', error);
+    }
+  }
+
+  // Collaboration Area - Trend Boards Implementation
+  async getTrendBoards(userId?: number, visibility?: string, sortBy?: string, search?: string, limit: number = 20, offset: number = 0): Promise<TrendBoard[]> {
+    try {
+      let query = db.select().from(trendBoards);
+
+      // Apply filters
+      const conditions = [];
+      
+      if (visibility) {
+        conditions.push(eq(trendBoards.visibility, visibility));
+      }
+      
+      if (search) {
+        conditions.push(
+          or(
+            ilike(trendBoards.title, `%${search}%`),
+            ilike(trendBoards.description, `%${search}%`)
+          )
+        );
+      }
+
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions));
+      }
+
+      // Apply sorting
+      if (sortBy === 'newest') {
+        query = query.orderBy(desc(trendBoards.createdAt));
+      } else if (sortBy === 'oldest') {
+        query = query.orderBy(asc(trendBoards.createdAt));
+      } else if (sortBy === 'most_liked') {
+        query = query.orderBy(desc(trendBoards.likesCount));
+      } else {
+        query = query.orderBy(desc(trendBoards.createdAt));
+      }
+
+      // Apply pagination
+      const boards = await query.limit(limit).offset(offset);
+      
+      return boards;
+    } catch (error) {
+      console.error('Error fetching trend boards:', error);
+      return [];
+    }
+  }
+
+  async getTrendBoard(id: number): Promise<TrendBoard | undefined> {
+    try {
+      const result = await db.select().from(trendBoards).where(eq(trendBoards.id, id)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error fetching trend board:', error);
+      return undefined;
+    }
+  }
+
+  async createTrendBoard(board: InsertTrendBoard): Promise<TrendBoard> {
+    try {
+      const result = await db.insert(trendBoards).values(board).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating trend board:', error);
+      throw error;
+    }
+  }
+
+  async updateTrendBoard(id: number, updates: Partial<TrendBoard>): Promise<TrendBoard | undefined> {
+    try {
+      const result = await db.update(trendBoards).set({ ...updates, updatedAt: new Date() }).where(eq(trendBoards.id, id)).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating trend board:', error);
+      return undefined;
+    }
+  }
+
+  async deleteTrendBoard(id: number): Promise<boolean> {
+    try {
+      await db.delete(trendBoards).where(eq(trendBoards.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting trend board:', error);
+      return false;
+    }
+  }
+
+  async getBoardTrends(boardId: number): Promise<any[]> {
+    try {
+      const result = await db
+        .select({
+          id: boardTrends.id,
+          boardId: boardTrends.boardId,
+          trendId: boardTrends.trendId,
+          notes: boardTrends.notes,
+          addedAt: boardTrends.addedAt,
+          trend: {
+            id: trends.id,
+            name: trends.name,
+            description: trends.description,
+            category: trends.category,
+            isActive: trends.isActive,
+            createdAt: trends.createdAt
+          }
+        })
+        .from(boardTrends)
+        .leftJoin(trends, eq(boardTrends.trendId, trends.id))
+        .where(eq(boardTrends.boardId, boardId))
+        .orderBy(desc(boardTrends.addedAt));
+
+      return result;
+    } catch (error) {
+      console.error('Error fetching board trends:', error);
+      return [];
+    }
+  }
+
+  async addTrendToBoard(boardTrend: InsertBoardTrend): Promise<BoardTrend> {
+    try {
+      const result = await db.insert(boardTrends).values(boardTrend).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error adding trend to board:', error);
+      throw error;
+    }
+  }
+
+  async removeTrendFromBoard(boardId: number, trendId: number): Promise<boolean> {
+    try {
+      await db.delete(boardTrends).where(and(eq(boardTrends.boardId, boardId), eq(boardTrends.trendId, trendId)));
+      return true;
+    } catch (error) {
+      console.error('Error removing trend from board:', error);
+      return false;
+    }
+  }
+
+  async canAccessBoard(boardId: number, userId: number): Promise<boolean> {
+    try {
+      const board = await this.getTrendBoard(boardId);
+      if (!board) return false;
+
+      // Public boards are accessible to all
+      if (board.visibility === 'public') return true;
+
+      // Creator can always access
+      if (board.creatorId === userId) return true;
+
+      // Check if user has been invited
+      const invitation = await db
+        .select()
+        .from(boardInvitations)
+        .where(and(
+          eq(boardInvitations.boardId, boardId),
+          eq(boardInvitations.userId, userId),
+          eq(boardInvitations.status, 'accepted')
+        ))
+        .limit(1);
+
+      return invitation.length > 0;
+    } catch (error) {
+      console.error('Error checking board access:', error);
+      return false;
+    }
+  }
+
+  async canEditBoard(boardId: number, userId: number): Promise<boolean> {
+    try {
+      const board = await this.getTrendBoard(boardId);
+      if (!board) return false;
+
+      // Creator can always edit
+      if (board.creatorId === userId) return true;
+
+      // Check if user has editor role
+      const invitation = await db
+        .select()
+        .from(boardInvitations)
+        .where(and(
+          eq(boardInvitations.boardId, boardId),
+          eq(boardInvitations.userId, userId),
+          eq(boardInvitations.status, 'accepted'),
+          eq(boardInvitations.role, 'editor')
+        ))
+        .limit(1);
+
+      return invitation.length > 0;
+    } catch (error) {
+      console.error('Error checking board edit access:', error);
+      return false;
+    }
+  }
+
+  async createBoardInvitation(invitation: InsertBoardInvitation): Promise<BoardInvitation> {
+    try {
+      const result = await db.insert(boardInvitations).values(invitation).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating board invitation:', error);
+      throw error;
+    }
+  }
+
+  async updateBoardInvitation(id: number, updates: Partial<BoardInvitation>): Promise<BoardInvitation | undefined> {
+    try {
+      const result = await db.update(boardInvitations).set(updates).where(eq(boardInvitations.id, id)).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating board invitation:', error);
+      return undefined;
+    }
+  }
+
+  async getBoardCollaborators(boardId: number): Promise<any[]> {
+    try {
+      const result = await db
+        .select({
+          id: boardInvitations.id,
+          userId: boardInvitations.userId,
+          role: boardInvitations.role,
+          status: boardInvitations.status,
+          invitedAt: boardInvitations.invitedAt,
+          user: {
+            id: users.id,
+            username: users.username,
+            email: users.email
+          }
+        })
+        .from(boardInvitations)
+        .leftJoin(users, eq(boardInvitations.userId, users.id))
+        .where(eq(boardInvitations.boardId, boardId));
+
+      return result;
+    } catch (error) {
+      console.error('Error fetching board collaborators:', error);
+      return [];
+    }
+  }
+
+  async getUserInvitations(userId: number): Promise<any[]> {
+    try {
+      const result = await db
+        .select({
+          id: boardInvitations.id,
+          boardId: boardInvitations.boardId,
+          role: boardInvitations.role,
+          status: boardInvitations.status,
+          invitedAt: boardInvitations.invitedAt,
+          board: {
+            id: trendBoards.id,
+            title: trendBoards.title,
+            description: trendBoards.description,
+            visibility: trendBoards.visibility
+          },
+          inviter: {
+            id: users.id,
+            username: users.username
+          }
+        })
+        .from(boardInvitations)
+        .leftJoin(trendBoards, eq(boardInvitations.boardId, trendBoards.id))
+        .leftJoin(users, eq(boardInvitations.invitedBy, users.id))
+        .where(eq(boardInvitations.userId, userId))
+        .orderBy(desc(boardInvitations.invitedAt));
+
+      return result;
+    } catch (error) {
+      console.error('Error fetching user invitations:', error);
+      return [];
+    }
+  }
+
+  async toggleBoardLike(boardId: number, userId: number): Promise<{ liked: boolean }> {
+    try {
+      // Check if like exists
+      const existingLike = await db
+        .select()
+        .from(boardLikes)
+        .where(and(eq(boardLikes.boardId, boardId), eq(boardLikes.userId, userId)))
+        .limit(1);
+
+      if (existingLike.length > 0) {
+        // Unlike
+        await db.delete(boardLikes).where(and(eq(boardLikes.boardId, boardId), eq(boardLikes.userId, userId)));
+        
+        // Decrement likes count
+        await db.update(trendBoards)
+          .set({ likesCount: sql`${trendBoards.likesCount} - 1` })
+          .where(eq(trendBoards.id, boardId));
+        
+        return { liked: false };
+      } else {
+        // Like
+        await db.insert(boardLikes).values({ boardId, userId });
+        
+        // Increment likes count
+        await db.update(trendBoards)
+          .set({ likesCount: sql`${trendBoards.likesCount} + 1` })
+          .where(eq(trendBoards.id, boardId));
+        
+        return { liked: true };
+      }
+    } catch (error) {
+      console.error('Error toggling board like:', error);
+      throw error;
+    }
+  }
+
+  async getBoardComments(boardId: number): Promise<any[]> {
+    try {
+      const result = await db
+        .select({
+          id: boardComments.id,
+          content: boardComments.content,
+          createdAt: boardComments.createdAt,
+          user: {
+            id: users.id,
+            username: users.username
+          }
+        })
+        .from(boardComments)
+        .leftJoin(users, eq(boardComments.userId, users.id))
+        .where(eq(boardComments.boardId, boardId))
+        .orderBy(desc(boardComments.createdAt));
+
+      return result;
+    } catch (error) {
+      console.error('Error fetching board comments:', error);
+      return [];
+    }
+  }
+
+  async createBoardComment(comment: InsertBoardComment): Promise<BoardComment> {
+    try {
+      const result = await db.insert(boardComments).values(comment).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating board comment:', error);
+      throw error;
     }
   }
 }
