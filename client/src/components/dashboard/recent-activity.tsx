@@ -43,7 +43,7 @@ export default function RecentActivity() {
       <Card className="glass-card border-white/20">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-xl font-bold text-white">Recent Activity</CardTitle>
+            <CardTitle className="text-xl font-bold text-[#ff5a5f]">Recent Activity</CardTitle>
             <div className="w-16 h-6 bg-gray-500/20 rounded loading-pulse"></div>
           </div>
         </CardHeader>
@@ -68,10 +68,10 @@ export default function RecentActivity() {
     <Card className="glass-card border-white/20">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-bold text-white">Recent Activity</CardTitle>
+          <CardTitle className="text-xl font-bold text-[#ff5a5f]">Recent Activity</CardTitle>
           <Button 
             variant="ghost" 
-            className="text-bright-yellow hover:text-yellow-300 text-sm font-medium p-0"
+            className="text-[#ff5a5f] hover:text-[#ff5a5f]/80 text-sm font-medium p-0"
             disabled={activities.length === 0}
           >
             View All <ArrowRight className="w-4 h-4 ml-1" />
@@ -82,8 +82,8 @@ export default function RecentActivity() {
         <div className="space-y-4">
           {activities.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-gray-400 mb-4">No recent activity</p>
-              <p className="text-gray-500 text-sm">Your activity will appear here as you use TrndX</p>
+              <p className="text-foreground/80 mb-4 font-medium">No recent activity</p>
+              <p className="text-muted-foreground text-sm">Your activity will appear here as you use TrndX</p>
             </div>
           ) : (
             activities.slice(0, 5).map((activity: any) => {
@@ -99,8 +99,8 @@ export default function RecentActivity() {
                     <Icon className="w-4 h-4 text-white" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm text-white">{activity.description}</p>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-sm text-foreground">{activity.description}</p>
+                    <p className="text-xs text-muted-foreground mt-1">
                       {formatDistanceToNow(new Date(activity.createdAt), { addSuffix: true })}
                     </p>
                   </div>
