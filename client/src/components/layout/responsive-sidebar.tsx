@@ -139,16 +139,6 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
                   <Link href={item.path} className="flex items-center space-x-3 w-full">
                     <IconComponent className="h-5 w-5" />
                     <span className="text-sm font-medium">{item.name}</span>
-                    {item.path === '/trends' && stats && (stats as any).activeTrends > 0 && (
-                      <span className="ml-auto text-xs bg-muted px-2 py-1 rounded-full">
-                        {String((stats as any).activeTrends)}
-                      </span>
-                    )}
-                    {item.path === '/sources' && stats && (stats as any).activeSources > 0 && (
-                      <span className="ml-auto text-xs bg-muted px-2 py-1 rounded-full">
-                        {String((stats as any).activeSources)}
-                      </span>
-                    )}
                   </Link>
                 )}
               </Button>
@@ -184,18 +174,16 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
           </Button>
         </div>
 
-        {stats && (
-          <div className="text-xs text-muted-foreground pt-2 border-t border-sidebar-border">
-            <div className="flex justify-between">
-              <span>Active Trends:</span>
-              <span>{(stats as any).activeTrends || 0}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Sources:</span>
-              <span>{(stats as any).activeSources || 0}</span>
-            </div>
+        <div className="text-xs text-muted-foreground pt-2 border-t border-sidebar-border">
+          <div className="flex justify-between">
+            <span>Active Trends:</span>
+            <span>{stats ? (stats as any).activeTrends || 0 : 0}</span>
           </div>
-        )}
+          <div className="flex justify-between">
+            <span>Sources:</span>
+            <span>{stats ? (stats as any).activeSources || 0 : 0}</span>
+          </div>
+        </div>
       </div>
     </>
   );
