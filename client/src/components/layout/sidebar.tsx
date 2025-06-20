@@ -3,7 +3,7 @@ import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ThemeToggle } from '@/components/ui/theme-toggle';
+
 import { useAuth } from '@/hooks/use-auth';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -231,13 +231,9 @@ export default function Sidebar() {
         </div>
         
         <div className="space-y-1">
-          <div className="flex items-center justify-between py-2">
-            <span className="text-sm text-muted-foreground">Theme</span>
-            <ThemeToggle />
-          </div>
           <Button
             variant="ghost"
-            className="w-full justify-start px-0 py-2 text-gray-400 dark:text-gray-400 light:text-gray-600 hover:text-white dark:hover:text-white light:hover:text-navy hover:bg-white/10 dark:hover:bg-white/10 light:hover:bg-navy/10"
+            className="w-full justify-start px-0 py-2 text-muted-foreground hover:text-primary hover:bg-accent"
             disabled
           >
             <Settings className="w-4 h-4 mr-3" />
@@ -246,7 +242,7 @@ export default function Sidebar() {
           <Button
             variant="ghost"
             onClick={logout}
-            className="w-full justify-start px-0 py-2 text-gray-400 dark:text-gray-400 light:text-gray-600 hover:text-white dark:hover:text-white light:hover:text-navy hover:bg-white/10 dark:hover:bg-white/10 light:hover:bg-navy/10"
+            className="w-full justify-start px-0 py-2 text-muted-foreground hover:text-primary hover:bg-accent"
           >
             <LogOut className="w-4 h-4 mr-3" />
             Sign Out
