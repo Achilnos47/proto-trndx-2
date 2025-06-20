@@ -167,7 +167,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
             variant="ghost"
             size="sm"
             onClick={() => logout()}
-            className="text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-[#ff5a5f] bg-[#474a5200]"
           >
             <LogOut className="h-4 w-4 mr-2" />
             Logout
@@ -191,7 +191,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
   return (
     <>
       {/* Mobile Header - Always visible on mobile */}
-      <header className="flex md:hidden items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+      <header className="flex md:hidden items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 text-[#ff5a5f]">
         <Button
           variant="ghost"
           size="icon"
@@ -212,7 +212,6 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
         
         <div className="w-10" />
       </header>
-
       {/* Mobile Overlay */}
       {isMobile && isOpen && (
         <div 
@@ -220,7 +219,6 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
           onClick={onToggle}
         />
       )}
-
       {/* Sidebar - Mobile overlay or Desktop fixed */}
       <nav className={`
         ${isMobile ? 'fixed' : 'fixed'} 
