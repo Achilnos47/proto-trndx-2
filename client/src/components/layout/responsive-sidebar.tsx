@@ -138,7 +138,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
                 ) : (
                   <Link href={item.path} className="flex items-center space-x-3 w-full">
                     <IconComponent className="h-5 w-5" />
-                    <span className="text-sm font-medium">{item.name}</span>
+                    <span className="text-sm font-medium text-[#ff5a5f]">{item.name}</span>
                   </Link>
                 )}
               </Button>
