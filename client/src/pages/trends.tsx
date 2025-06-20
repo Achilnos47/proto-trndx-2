@@ -206,8 +206,8 @@ export default function Trends() {
     return (
       <div className="p-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 rounded w-1/4"></div>
-          <div className="h-64 bg-gray-200 rounded"></div>
+          <div className="h-8 bg-muted rounded w-1/4"></div>
+          <div className="h-64 bg-muted rounded"></div>
         </div>
       </div>
     );
@@ -217,38 +217,38 @@ export default function Trends() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white dark:text-white light:text-navy">Trends</h1>
-          <p className="text-gray-400 dark:text-gray-400 light:text-gray-600">Track and analyze trends across multiple platforms</p>
+          <h1 className="text-2xl font-bold text-foreground">Trends</h1>
+          <p className="text-muted-foreground">Track and analyze trends across multiple platforms</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-bright-mint text-navy hover:bg-bright-mint/90">
+            <Button className="bg-[#ff5a5f] text-white hover:bg-[#ff5a5f]/90">
               <Plus className="w-4 h-4 mr-2" />
               Create Trend
             </Button>
           </DialogTrigger>
           <DialogContent className="glass-card max-w-2xl">
             <DialogHeader>
-              <DialogTitle className="text-white dark:text-white light:text-navy">Create New Trend</DialogTitle>
+              <DialogTitle className="text-foreground">Create New Trend</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-white dark:text-white light:text-navy">Trend Name</Label>
+                  <Label className="text-foreground">Trend Name</Label>
                   <Input
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
                     placeholder="AI Technology Trends"
-                    className="bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+                    className="bg-background border-border text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
                 <div>
-                  <Label className="text-white dark:text-white light:text-navy">Search Term</Label>
+                  <Label className="text-foreground">Search Term</Label>
                   <Input
                     value={formData.searchTerm}
                     onChange={(e) => setFormData({...formData, searchTerm: e.target.value})}
                     placeholder="artificial intelligence"
-                    className="bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+                    className="bg-background border-border text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
               </div>

@@ -103,10 +103,10 @@ export default function TrendChart() {
                     key={trend.id}
                     type="monotone"
                     dataKey={trend.name}
-                    stroke={index === 0 ? '#4ecdc4' : '#ff6b9d'}
+                    stroke={index === 0 ? '#ff5a5f' : '#d1f4e0'}
                     strokeWidth={3}
-                    dot={{ fill: index === 0 ? '#4ecdc4' : '#ff6b9d', strokeWidth: 2, r: 4 }}
-                    activeDot={{ r: 6, stroke: index === 0 ? '#4ecdc4' : '#ff6b9d', strokeWidth: 2 }}
+                    dot={{ fill: index === 0 ? '#ff5a5f' : '#d1f4e0', strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6, stroke: index === 0 ? '#ff5a5f' : '#d1f4e0', strokeWidth: 2 }}
                   />
                 ))}
               </LineChart>
