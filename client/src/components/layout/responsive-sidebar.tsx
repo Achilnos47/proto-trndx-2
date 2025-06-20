@@ -10,6 +10,7 @@ import {
   Database, 
   Tags, 
   Users,
+  Settings,
   LogOut, 
   Menu,
   X 
@@ -44,6 +45,12 @@ const navigationItems = [
     name: "Collaboration",
     path: "/collaboration",
     icon: Users,
+    disabled: false,
+  },
+  {
+    name: "Settings",
+    path: "/settings",
+    icon: Settings,
     disabled: false,
   },
 ];
