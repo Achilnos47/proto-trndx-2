@@ -70,7 +70,7 @@ export default function StatsCards() {
           <Card key={card.key} className="bg-card border hover-lift">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-r ${card.color} flex items-center justify-center`}>
+                <div className="w-12 h-12 rounded-xl from-bright-yellow to-orange-500 flex items-center justify-center bg-[#3db271]">
                   <Icon className="w-6 h-6 text-white" />
                 </div>
                 <span className={`text-sm font-medium ${
