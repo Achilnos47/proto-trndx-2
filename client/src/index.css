@@ -6,13 +6,13 @@
 
 :root {
   /* Light mode color scheme - standardized */
-  --background: #ffffff;
+  --background: #f6fffb;
   --foreground: #1a1e3f;
   --muted: #f8fafc;
   --muted-foreground: #64748b;
   --popover: #ffffff;
   --popover-foreground: #1a1e3f;
-  --card: #ffffff;
+  --card: #f6fffb;
   --card-foreground: #1a1e3f;
   --border: #e2e8f0;
   --input: #f1f5f9;
