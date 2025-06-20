@@ -47,8 +47,8 @@ export default function PersonalizedSuggestions() {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-xl font-bold text-white">Personalized Suggestions</CardTitle>
-            <p className="text-gray-400 text-sm">Based on your interests</p>
+            <CardTitle className="text-xl font-bold text-[#ff5a5f]">Personalized Suggestions</CardTitle>
+            <p className="text-muted-foreground text-sm">Based on your interests</p>
           </div>
           <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-white" />
@@ -63,21 +63,21 @@ export default function PersonalizedSuggestions() {
               className={`p-4 rounded-lg bg-gradient-to-r ${suggestion.color} border ${suggestion.borderColor}`}
             >
               <div className="flex items-start justify-between mb-2">
-                <h4 className="font-medium text-sm text-white">{suggestion.title}</h4>
+                <h4 className="font-medium text-sm text-foreground">{suggestion.title}</h4>
                 <Badge className={`${suggestion.statusColor} text-xs`}>
                   {suggestion.status}
                 </Badge>
               </div>
-              <p className="text-gray-400 text-xs mb-3">{suggestion.description}</p>
+              <p className="text-muted-foreground text-xs mb-3">{suggestion.description}</p>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-muted-foreground">
                   Relevance: {suggestion.relevance}%
                 </span>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => handleTrackSuggestion(suggestion)}
-                  className="text-bright-yellow hover:text-yellow-300 text-xs p-0 h-auto"
+                  className="text-[#ff5a5f] hover:text-[#ff5a5f]/80 text-xs p-0 h-auto font-medium"
                 >
                   <Plus className="w-3 h-3 mr-1" />
                   Track
