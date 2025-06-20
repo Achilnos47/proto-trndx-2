@@ -188,57 +188,50 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
     </>
   );
 
-  // Render mobile version with overlay
-  if (isMobile) {
-    return (
-      <>
-        {/* Mobile Header with Hamburger Menu */}
-        <header className="flex items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggle}
-            className="h-10 w-10 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow"
-            aria-label={isOpen ? "Close Sidebar" : "Open Sidebar"}
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </Button>
-          
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
-              <span className="text-xs font-bold text-navy">TX</span>
-            </div>
-            <span className="text-lg font-bold gradient-text">TrndX</span>
-          </div>
-          
-          <div className="w-10" />
-        </header>
-
-        {/* Mobile Overlay */}
-        {isOpen && (
-          <div 
-            className="fixed inset-0 bg-black/50 z-40"
-            onClick={onToggle}
-          />
-        )}
-
-        {/* Mobile Sidebar - Fixed overlay */}
-        <nav className={`
-          fixed top-0 left-0 w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border
-          transition-transform duration-300 ease-in-out z-50
-          ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-        `}>
-          {renderSidebarContent()}
-        </nav>
-      </>
-    );
-  }
-
-  // Render desktop version - participates in flex layout
   return (
-    <nav className="sticky top-0 w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border z-auto">
-      {renderSidebarContent()}
-    </nav>
+    <>
+      {/* Mobile Header - Always visible on mobile */}
+      <header className="flex md:hidden items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onToggle}
+          className="h-10 w-10 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow"
+          aria-label={isOpen ? "Close Sidebar" : "Open Sidebar"}
+          aria-expanded={isOpen}
+        >
+          {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </Button>
+        
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
+            <span className="text-xs font-bold text-navy">TX</span>
+          </div>
+          <span className="text-lg font-bold gradient-text">TrndX</span>
+        </div>
+        
+        <div className="w-10" />
+      </header>
+
+      {/* Mobile Overlay */}
+      {isMobile && isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40"
+          onClick={onToggle}
+        />
+      )}
+
+      {/* Sidebar - Mobile overlay or Desktop fixed */}
+      <nav className={`
+        ${isMobile ? 'fixed' : 'fixed'} 
+        top-0 left-0 w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border
+        transition-transform duration-300 ease-in-out
+        ${isMobile ? 'z-50' : 'z-auto'}
+        ${isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'}
+        ${isMobile ? '' : 'hidden md:flex'}
+      `}>
+        {renderSidebarContent()}
+      </nav>
+    </>
   );
 }
