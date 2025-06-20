@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
+
 import { 
   Home, 
   TrendingUp, 
@@ -181,8 +181,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
           </div>
         </div>
         
-        <div className="flex items-center justify-between pt-2">
-          <ThemeToggle />
+        <div className="flex items-center justify-end pt-2">
           <Button
             variant="ghost"
             size="sm"
