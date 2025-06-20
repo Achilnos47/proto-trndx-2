@@ -106,10 +106,24 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
   const renderSidebarContent = () => (
     <>
       {/* Branding section */}
-      <div className="flex items-center space-x-2 p-4 border-b border-sidebar-border text-[#ff5a5f] bg-[#1a1e3f]">
-        <div className="w-8 h-8 rounded-lg from-vibrant-red to-bright-yellow flex items-center justify-center bg-[#1a1e3f]">
+      <div className="flex items-center justify-between p-4 border-b border-sidebar-border text-[#ff5a5f] bg-[#1a1e3f]">
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 rounded-lg from-vibrant-red to-bright-yellow flex items-center justify-center bg-[#1a1e3f]">
+          </div>
+          <span className="text-lg font-bold gradient-text text-[#ff5a5f] bg-[#1a1e3f]">TrndX</span>
         </div>
-        <span className="text-lg font-bold gradient-text text-[#ff5a5f] bg-[#1a1e3f]">TrndX</span>
+        {/* Close button - only visible on mobile */}
+        {isMobile && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggle}
+            className="h-8 w-8 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow md:hidden"
+            aria-label="Close Sidebar"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        )}
       </div>
 
       {/* Main navigation */}
