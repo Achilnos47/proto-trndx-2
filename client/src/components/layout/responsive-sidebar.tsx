@@ -110,7 +110,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
         <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
           <span className="text-xs font-bold text-navy">TX</span>
         </div>
-        <span className="text-lg font-bold gradient-text text-[#ff5a5f]">TrndX</span>
+        <span className="text-lg font-bold gradient-text text-[#ff5a5f] bg-[#1a1e3f]">TrndX</span>
       </div>
 
       {/* Main navigation */}
