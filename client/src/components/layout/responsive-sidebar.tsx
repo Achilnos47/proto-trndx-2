@@ -106,7 +106,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
   const renderSidebarContent = () => (
     <>
       {/* Branding section */}
-      <div className="flex items-center space-x-2 p-4 border-b border-sidebar-border">
+      <div className="flex items-center space-x-2 p-4 border-b border-sidebar-border text-[#ff5a5f] bg-[#1a1e3f]">
         <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
           <span className="text-xs font-bold text-navy">TX</span>
         </div>
