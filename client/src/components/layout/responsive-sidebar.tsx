@@ -156,7 +156,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
             </span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">{user?.username}</p>
+            <p className="text-sm font-medium truncate text-[#000000]">{user?.username}</p>
             <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
           </div>
         </div>
