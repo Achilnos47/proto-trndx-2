@@ -201,7 +201,7 @@ export default function CollaborationPage() {
             placeholder="Search boards..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
+            className="pl-10 bg-[#d1f4e0]"
           />
         </div>
         

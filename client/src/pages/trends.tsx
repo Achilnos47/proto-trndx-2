@@ -389,7 +389,7 @@ export default function Trends() {
             placeholder="Search trends, terms, or descriptions..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+            className="pl-10 bg-[#d1f4e0] border-white/20 text-white placeholder:text-gray-400"
           />
         </div>
         <Select value={selectedCategory} onValueChange={setSelectedCategory}>
