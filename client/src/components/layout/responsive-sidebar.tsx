@@ -156,9 +156,9 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
                     <span className="text-sm font-medium">{item.name}</span>
                   </div>
                 ) : (
-                  <Link href={item.path} className="flex items-center space-x-3 w-full">
-                    <IconComponent className="h-5 w-5" />
-                    <span className="text-sm font-medium text-[#ff5a5f]">{item.name}</span>
+                  <Link href={item.path} className="flex items-center space-x-3 w-full text-[#cff2de] hover:text-[#ff5a5f] transition-colors">
+                    <IconComponent className="h-5 w-5 hover:text-[#ff5a5f] transition-colors" />
+                    <span className="text-sm font-medium hover:text-[#ff5a5f] transition-colors">{item.name}</span>
                   </Link>
                 )}
               </Button>
