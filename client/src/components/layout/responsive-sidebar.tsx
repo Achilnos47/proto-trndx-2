@@ -148,7 +148,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
       </div>
 
       {/* Bottom section */}
-      <div className="border-t border-sidebar-border p-4 space-y-2">
+      <div className="border-t border-sidebar-border p-4 space-y-2 bg-[#1a1e3f] text-[#ff5a5f]">
         <div className="flex items-center space-x-3 text-sm text-muted-foreground">
           <div className="w-8 h-8 rounded-full bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
             <span className="text-xs font-bold text-navy">
