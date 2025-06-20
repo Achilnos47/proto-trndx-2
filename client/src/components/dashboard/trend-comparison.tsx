@@ -41,7 +41,7 @@ export default function TrendComparison() {
     <Card className="glass-card border-white/20">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-bold text-white">Trend Comparison</CardTitle>
+          <CardTitle className="text-xl font-bold text-[#ff5a5f]">Trend Comparison</CardTitle>
           <Button
             variant="ghost"
             className="text-bright-yellow hover:text-yellow-300 text-sm font-medium"
@@ -55,8 +55,8 @@ export default function TrendComparison() {
       <CardContent>
         {selectedTrends.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-gray-400 mb-4">No trends to compare</p>
-            <p className="text-gray-500 text-sm">Create at least one trend to enable comparison</p>
+            <p className="text-foreground/80 mb-4 font-medium">No trends to compare</p>
+            <p className="text-muted-foreground text-sm">Create at least one trend to enable comparison</p>
           </div>
         ) : (
           <div className="space-y-6">

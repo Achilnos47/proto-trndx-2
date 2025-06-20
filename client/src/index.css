@@ -28,8 +28,10 @@
   
   /* TrndX Brand Colors */
   --navy: #1a1e3f;
-  --vibrant-pink: #ff6b9d;
-  --bright-mint: #4ecdc4;
+  --vibrant-pink: #ff5a5f;
+  --bright-mint: #d1f4e0;
+  --light-background: #f9f9f6;
+  --neutral-gray: #626c76;
   --glass-white: hsla(0, 0%, 100%, 0.1);
   --glass-dark: hsla(222, 84%, 12%, 0.8);
   
