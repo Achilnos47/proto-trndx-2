@@ -26,12 +26,12 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-screen bg-background">
       {/* Responsive sidebar component handles mobile/desktop logic */}
       <ResponsiveSidebar isOpen={isSidebarOpen} onToggle={toggleSidebar} />
       
-      {/* Main content area - responsive to sidebar state */}
-      <main className="md:ml-64 min-h-screen">
+      {/* Main content area - takes remaining space */}
+      <main className="flex-1 min-h-screen overflow-y-auto">
         <div className="w-full h-full">
           {children}
         </div>

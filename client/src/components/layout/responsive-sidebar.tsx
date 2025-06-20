@@ -133,13 +133,14 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
         />
       )}
 
-      {/* Sidebar - Responsive positioning and visibility */}
+      {/* Sidebar - Fixed on mobile, normal flow on desktop */}
       <nav className={`
-        ${isMobile ? 'fixed' : 'fixed md:sticky'} 
+        ${isMobile ? 'fixed' : 'sticky'} 
         ${isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'}
-        top-0 left-0 w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border
-        transition-transform duration-300 ease-in-out z-50 md:z-auto
-        ${!isMobile ? 'md:translate-x-0' : ''}
+        ${isMobile ? 'top-0 left-0 z-50' : 'top-0 z-auto'}
+        w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border
+        transition-transform duration-300 ease-in-out
+        ${isMobile ? '' : 'md:translate-x-0'}
       `}>
         {/* Close button for mobile */}
         {isMobile && (
