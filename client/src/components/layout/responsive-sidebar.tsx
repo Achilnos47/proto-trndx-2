@@ -151,7 +151,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
       <div className="border-t border-sidebar-border p-4 space-y-2 bg-[#1a1e3f] text-[#ff5a5f]">
         <div className="flex items-center space-x-3 text-sm text-muted-foreground">
           <div className="w-8 h-8 rounded-full bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
-            <span className="text-xs font-bold text-navy">
+            <span className="text-xs font-bold text-[#bd4956]">
               {user?.username?.charAt(0).toUpperCase() || 'U'}
             </span>
           </div>
@@ -167,7 +167,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
             variant="ghost"
             size="sm"
             onClick={() => logout()}
-            className="text-muted-foreground hover:text-foreground"
+            className="hover:text-foreground text-[#d1f4e0]"
           >
             <LogOut className="h-4 w-4 mr-2" />
             Logout
