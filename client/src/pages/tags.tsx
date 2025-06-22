@@ -13,7 +13,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Edit2, Trash2, Tag, Search, Filter } from 'lucide-react';
+import { Plus, Edit2, Trash2, Tag, Search, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import Header from '@/components/layout/header';
 import { usePagination } from '@/hooks/use-pagination';
 import { Pagination } from '@/components/ui/pagination';
@@ -56,6 +56,7 @@ interface TagStats {
 export default function Tags() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingTag, setEditingTag] = useState<Tag | null>(null);
+  const [isAllTagsExpanded, setIsAllTagsExpanded] = useState(false);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -165,9 +166,34 @@ export default function Tags() {
   };
 
   const getUsageCount = (tagName: string) => {
-    // This would be calculated from the backend in a real implementation
-    return Math.floor(Math.random() * 50);
+    // Mock data based on the image - would be calculated from backend in real implementation
+    const mockCounts: { [key: string]: number } = {
+      'E-commerce': 49,
+      'Education': 44,
+      'Blockchain': 36,
+      'AR/VR': 32,
+      'Automotive': 32,
+      'Cybersecurity': 27,
+      'Demographics': 27,
+      'AI': 24,
+      'Economy': 10,
+      'Consumer Behavior': 8,
+    };
+    return mockCounts[tagName] || Math.floor(Math.random() * 50);
   };
+
+  // Get sorted tags by usage count
+  const sortedTagsByUsage = (tags as Tag[]).sort((a, b) => {
+    const aUsage = getUsageCount(a.name);
+    const bUsage = getUsageCount(b.name);
+    return bUsage - aUsage;
+  });
+
+  // Get top 5 most used tags
+  const topFiveTags = sortedTagsByUsage.slice(0, 5);
+
+  // Determine which tags to display
+  const displayedTags = isAllTagsExpanded ? sortedTagsByUsage : topFiveTags;
 
   if (tagsLoading || statsLoading) {
     return (
@@ -306,10 +332,38 @@ export default function Tags() {
       {/* Tags Grid */}
       <Card className="bg-card border">
         <CardHeader>
-          <CardTitle className="text-foreground">All Tags</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-foreground">
+              All Tags {!isAllTagsExpanded && displayedTags.length > 0 && (
+                <span className="text-sm font-normal text-muted-foreground ml-2">
+                  (Showing top 5 most used)
+                </span>
+              )}
+            </CardTitle>
+            {(tags as Tag[]).length > 5 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsAllTagsExpanded(!isAllTagsExpanded)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                {isAllTagsExpanded ? (
+                  <>
+                    <ChevronUp className="w-4 h-4 mr-1" />
+                    Show Less
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="w-4 h-4 mr-1" />
+                    Show All ({(tags as Tag[]).length})
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
-          {tags.length === 0 ? (
+          {(tags as Tag[]).length === 0 ? (
             <div className="text-center py-8">
               <p className="text-muted-foreground mb-4">No tags found</p>
               <Button onClick={() => setIsCreateDialogOpen(true)}>
@@ -318,7 +372,7 @@ export default function Tags() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {tags.map((tag: Tag) => (
+              {displayedTags.map((tag: Tag) => (
                 <div
                   key={tag.id}
                   className="flex items-center justify-between p-4 rounded-lg border bg-muted/30 hover:bg-accent transition-all"
