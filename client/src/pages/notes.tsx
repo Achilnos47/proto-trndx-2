@@ -298,24 +298,25 @@ export default function Notes() {
   }
 
   return (
-    <div className="p-6">
-      <Header title="Notes" subtitle="Manage your quick notes and reminders" />
-      
-      {/* Filters and Controls */}
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search notes..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
+    <div className="min-h-screen w-full bg-background">
+      <div className="p-4 sm:p-6 max-w-full overflow-x-hidden">
+        <Header title="Notes" subtitle="Manage your quick notes and reminders" />
         
-        <div className="flex gap-2">
+        {/* Filters and Controls */}
+        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search notes..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+        
+        <div className="flex flex-col sm:flex-row gap-2">
           <Select value={selectedTag} onValueChange={setSelectedTag}>
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-full sm:w-[150px]">
               <Filter className="w-4 h-4 mr-2" />
               <SelectValue />
             </SelectTrigger>
@@ -780,6 +781,7 @@ export default function Notes() {
           </div>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }
