@@ -341,7 +341,7 @@ export default function Notes() {
             setSortBy(field);
             setSortOrder(order as 'asc' | 'desc');
           }}>
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-full sm:w-[150px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -353,33 +353,36 @@ export default function Notes() {
             </SelectContent>
           </Select>
 
-          <Button onClick={() => setIsCreateDialogOpen(true)}>
+          <Button 
+            onClick={() => setIsCreateDialogOpen(true)}
+            className="bg-[#1a1e3f] hover:bg-[#1a1e3f]/90 text-white w-full sm:w-auto"
+          >
             <Plus className="w-4 h-4 mr-2" />
             Add Note
           </Button>
         </div>
-      </div>
+        </div>
 
-      {/* Notes Grid */}
-      {notes.length === 0 ? (
-        <Card className="bg-card border">
-          <CardContent className="p-12 text-center">
-            <StickyNote className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-foreground mb-2">No notes found</h3>
-            <p className="text-muted-foreground mb-6">
-              {searchTerm || selectedTag !== 'all' 
-                ? "Try adjusting your search or filters" 
-                : "Start by creating your first note"
-              }
-            </p>
-            <Button onClick={() => setIsCreateDialogOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
-              Create Your First Note
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Notes Grid */}
+        {notes.length === 0 ? (
+          <Card className="bg-card border mx-4 sm:mx-0">
+            <CardContent className="p-8 sm:p-12 text-center">
+              <StickyNote className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-foreground mb-2">No notes found</h3>
+              <p className="text-muted-foreground mb-6">
+                {searchTerm || selectedTag !== 'all' 
+                  ? "Try adjusting your search or filters" 
+                  : "Start by creating your first note"
+                }
+              </p>
+              <Button onClick={() => setIsCreateDialogOpen(true)}>
+                <Plus className="w-4 h-4 mr-2" />
+                Create Your First Note
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {notes.map((note: Note) => {
             const dueDateStatus = getDueDateStatus(note.dueDate);
             return (
