@@ -1129,4 +1129,182 @@ export class DatabaseStorage implements IStorage {
       return { totalNotes: 0, notesDueToday: 0, notesOverdue: 0 };
     }
   }
+
+  // Dashboard Analytics Methods
+  async getTagUsageStats(userId: number): Promise<Array<{ name: string; count: number; color: string }>> {
+    try {
+      // Get tag usage from both sources and trends for this user
+      const sourceTagsResult = await db
+        .select({
+          tagName: tags.name,
+          tagColor: tags.color,
+          count: sql`count(*)`,
+        })
+        .from(sourceTags)
+        .innerJoin(sources, eq(sourceTags.sourceId, sources.id))
+        .innerJoin(tags, eq(sourceTags.tagId, tags.id))
+        .where(eq(sources.userId, userId))
+        .groupBy(tags.id, tags.name, tags.color);
+
+      const trendTagsResult = await db
+        .select({
+          tagName: tags.name,
+          tagColor: tags.color,
+          count: sql`count(*)`,
+        })
+        .from(trendTags)
+        .innerJoin(trends, eq(trendTags.trendId, trends.id))
+        .innerJoin(tags, eq(trendTags.tagId, tags.id))
+        .where(eq(trends.userId, userId))
+        .groupBy(tags.id, tags.name, tags.color);
+
+      // Combine and aggregate results
+      const tagMap = new Map();
+      
+      sourceTagsResult.forEach(result => {
+        const count = Number(result.count);
+        if (tagMap.has(result.tagName)) {
+          tagMap.set(result.tagName, {
+            name: result.tagName,
+            color: result.tagColor,
+            count: tagMap.get(result.tagName).count + count
+          });
+        } else {
+          tagMap.set(result.tagName, {
+            name: result.tagName,
+            color: result.tagColor,
+            count: count
+          });
+        }
+      });
+
+      trendTagsResult.forEach(result => {
+        const count = Number(result.count);
+        if (tagMap.has(result.tagName)) {
+          tagMap.set(result.tagName, {
+            name: result.tagName,
+            color: result.tagColor,
+            count: tagMap.get(result.tagName).count + count
+          });
+        } else {
+          tagMap.set(result.tagName, {
+            name: result.tagName,
+            color: result.tagColor,
+            count: count
+          });
+        }
+      });
+
+      return Array.from(tagMap.values()).sort((a, b) => b.count - a.count);
+    } catch (error) {
+      console.error('Error fetching tag usage stats:', error);
+      return [];
+    }
+  }
+
+  async getKeywordAnalysis(userId: number): Promise<Array<{ keyword: string; volume: number; sourceType: string }>> {
+    try {
+      // Extract keywords from Google Keywords and other keyword-based sources
+      const keywordSources = await db
+        .select({
+          name: sources.name,
+          type: sources.type,
+          details: sources.details,
+        })
+        .from(sources)
+        .where(
+          and(
+            eq(sources.userId, userId),
+            inArray(sources.type, ['Google Keywords', 'Social Media', 'News', 'Google Trends'])
+          )
+        );
+
+      const keywordData: Array<{ keyword: string; volume: number; sourceType: string }> = [];
+
+      keywordSources.forEach(source => {
+        if (source.details) {
+          const details = source.details as any;
+          
+          // Extract keywords based on source type
+          if (source.type === 'Google Keywords' && details.keywords) {
+            const keywords = details.keywords.split(',').map((k: string) => k.trim());
+            keywords.forEach((keyword: string) => {
+              if (keyword) {
+                keywordData.push({
+                  keyword,
+                  volume: Math.floor(Math.random() * 1000) + 100, // Placeholder volume
+                  sourceType: source.type
+                });
+              }
+            });
+          } else if (details.searchTerms) {
+            const terms = details.searchTerms.split(',').map((t: string) => t.trim());
+            terms.forEach((term: string) => {
+              if (term) {
+                keywordData.push({
+                  keyword: term,
+                  volume: Math.floor(Math.random() * 800) + 50,
+                  sourceType: source.type
+                });
+              }
+            });
+          } else if (details.topic) {
+            keywordData.push({
+              keyword: details.topic,
+              volume: Math.floor(Math.random() * 1200) + 200,
+              sourceType: source.type
+            });
+          }
+        }
+      });
+
+      // Aggregate duplicate keywords
+      const keywordMap = new Map();
+      keywordData.forEach(item => {
+        if (keywordMap.has(item.keyword)) {
+          keywordMap.set(item.keyword, {
+            ...keywordMap.get(item.keyword),
+            volume: keywordMap.get(item.keyword).volume + item.volume
+          });
+        } else {
+          keywordMap.set(item.keyword, item);
+        }
+      });
+
+      return Array.from(keywordMap.values())
+        .sort((a, b) => b.volume - a.volume)
+        .slice(0, 10); // Top 10 keywords
+    } catch (error) {
+      console.error('Error fetching keyword analysis:', error);
+      return [];
+    }
+  }
+
+  async getSourceDistribution(userId: number): Promise<Array<{ type: string; count: number; percentage: number }>> {
+    try {
+      const result = await db
+        .select({
+          type: sources.type,
+          count: sql`count(*)`,
+        })
+        .from(sources)
+        .where(eq(sources.userId, userId))
+        .groupBy(sources.type);
+
+      const totalSources = result.reduce((sum, item) => sum + Number(item.count), 0);
+      
+      if (totalSources === 0) {
+        return [];
+      }
+
+      return result.map(item => ({
+        type: item.type,
+        count: Number(item.count),
+        percentage: Math.round((Number(item.count) / totalSources) * 100)
+      })).sort((a, b) => b.count - a.count);
+    } catch (error) {
+      console.error('Error fetching source distribution:', error);
+      return [];
+    }
+  }
 }

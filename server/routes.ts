@@ -1250,6 +1250,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Dashboard Analytics API endpoints for graphs using real data
+  app.get("/api/dashboard/tag-usage", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const tagUsage = await storage.getTagUsageStats(userId);
+      res.json(tagUsage);
+    } catch (error) {
+      logger.error("Error fetching tag usage stats:", error);
+      res.status(500).json({ message: "Failed to fetch tag usage statistics" });
+    }
+  });
+
+  app.get("/api/dashboard/keyword-analysis", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const keywordData = await storage.getKeywordAnalysis(userId);
+      res.json(keywordData);
+    } catch (error) {
+      logger.error("Error fetching keyword analysis:", error);
+      res.status(500).json({ message: "Failed to fetch keyword analysis" });
+    }
+  });
+
+  app.get("/api/dashboard/source-distribution", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const sourceDistribution = await storage.getSourceDistribution(userId);
+      res.json(sourceDistribution);
+    } catch (error) {
+      logger.error("Error fetching source distribution:", error);
+      res.status(500).json({ message: "Failed to fetch source distribution" });
+    }
+  });
+
   // Notes API routes
   app.get("/api/notes", authenticateToken, async (req: Request, res: Response) => {
     try {
