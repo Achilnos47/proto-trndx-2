@@ -374,13 +374,11 @@ export default function SourcesPage() {
       <Header title="Sources" />
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">Sources</h1>
-            <p className="text-muted-foreground">
-              Manage your trend data sources and track information across multiple platforms
-            </p>
-          </div>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-foreground mb-2">Sources</h1>
+          <p className="text-muted-foreground mb-6">
+            Manage your trend data sources and track information across multiple platforms
+          </p>
           
           <div className="flex gap-3">
             <TooltipProvider>
@@ -435,8 +433,8 @@ export default function SourcesPage() {
         </Card>
 
         {/* Filters and Controls */}
-        <div className="flex flex-col lg:flex-row gap-4 mb-6">
-          <div className="relative flex-1">
+        <div className="space-y-4 mb-6">
+          <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search sources..."
@@ -446,9 +444,9 @@ export default function SourcesPage() {
             />
           </div>
           
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[150px]">
                 <SelectValue placeholder="Filter by type" />
               </SelectTrigger>
               <SelectContent>
@@ -460,7 +458,7 @@ export default function SourcesPage() {
             </Select>
 
             <Select value={tagFilter} onValueChange={setTagFilter}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[150px]">
                 <SelectValue placeholder="Filter by tag" />
               </SelectTrigger>
               <SelectContent>
@@ -476,7 +474,7 @@ export default function SourcesPage() {
               setSortBy(field);
               setSortOrder(order);
             }}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[150px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
