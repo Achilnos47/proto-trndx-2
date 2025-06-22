@@ -97,6 +97,11 @@ export interface IStorage {
   // Board Access Control
   canAccessBoard(boardId: number, userId: number): Promise<boolean>;
   canEditBoard(boardId: number, userId: number): Promise<boolean>;
+
+  // Dashboard Analytics
+  getTagUsageStats(userId: number): Promise<Array<{ name: string; count: number; color: string }>>;
+  getKeywordAnalysis(userId: number): Promise<Array<{ keyword: string; volume: number; sourceType: string }>>;
+  getSourceDistribution(userId: number): Promise<Array<{ type: string; count: number; percentage: number }>>;
 }
 
 export class MemStorage implements IStorage {
