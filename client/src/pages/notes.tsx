@@ -106,7 +106,7 @@ export default function Notes() {
   });
 
   // Fetch tags
-  const { data: tags = [] } = useQuery({
+  const { data: tags = [] } = useQuery<{ id: number; name: string; color: string }[]>({
     queryKey: ['/api/tags'],
   });
 
@@ -154,11 +154,18 @@ export default function Notes() {
   // Update note mutation
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: NoteFormData }) => {
+      const token = localStorage.getItem('trndx_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      
       const response = await fetch(`/api/notes/${id}`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
+        credentials: 'include',
         body: JSON.stringify({
           ...data,
           dueDate: data.dueDate?.toISOString(),
@@ -188,8 +195,16 @@ export default function Notes() {
   // Delete note mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
+      const token = localStorage.getItem('trndx_token');
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      
       const response = await fetch(`/api/notes/${id}`, {
         method: 'DELETE',
+        headers,
+        credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to delete note');
       return response.json();

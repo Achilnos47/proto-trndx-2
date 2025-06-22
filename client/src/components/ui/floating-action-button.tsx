@@ -48,17 +48,24 @@ export default function FloatingActionButton({
   });
 
   // Fetch tags for dropdown
-  const { data: tags = [] } = useQuery({
+  const { data: tags = [] } = useQuery<{ id: number; name: string; color: string }[]>({
     queryKey: ['/api/tags'],
   });
 
   const createNoteMutation = useMutation({
     mutationFn: async (data: NoteFormData) => {
+      const token = localStorage.getItem('trndx_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      
       const response = await fetch('/api/notes', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
+        credentials: 'include',
         body: JSON.stringify({
           ...data,
           dueDate: data.dueDate?.toISOString(),
@@ -200,7 +207,7 @@ export default function FloatingActionButton({
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="none">No tag</SelectItem>
-                        {tags.map((tag: any) => (
+                        {tags.map((tag) => (
                           <SelectItem key={tag.id} value={tag.id.toString()}>
                             <div className="flex items-center space-x-2">
                               <div 
