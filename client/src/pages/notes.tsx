@@ -90,7 +90,9 @@ export default function Notes() {
       if (searchTerm) params.append('search', searchTerm);
       if (selectedTag !== 'all') params.append('tagId', selectedTag);
       
-      return apiRequest(`/api/notes?${params}`);
+      const response = await fetch(`/api/notes?${params}`);
+      if (!response.ok) throw new Error('Failed to fetch notes');
+      return response.json();
     },
   });
 
@@ -102,13 +104,18 @@ export default function Notes() {
   // Create note mutation
   const createMutation = useMutation({
     mutationFn: async (data: NoteFormData) => {
-      return apiRequest('/api/notes', {
+      const response = await fetch('/api/notes', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           ...data,
           dueDate: data.dueDate?.toISOString(),
         }),
       });
+      if (!response.ok) throw new Error('Failed to create note');
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -131,13 +138,18 @@ export default function Notes() {
   // Update note mutation
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: NoteFormData }) => {
-      return apiRequest(`/api/notes/${id}`, {
+      const response = await fetch(`/api/notes/${id}`, {
         method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           ...data,
           dueDate: data.dueDate?.toISOString(),
         }),
       });
+      if (!response.ok) throw new Error('Failed to update note');
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -160,9 +172,11 @@ export default function Notes() {
   // Delete note mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest(`/api/notes/${id}`, {
+      const response = await fetch(`/api/notes/${id}`, {
         method: 'DELETE',
       });
+      if (!response.ok) throw new Error('Failed to delete note');
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -276,7 +290,7 @@ export default function Notes() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Tags</SelectItem>
-              {tags.map((tag: any) => (
+              {(tags as any[]).map((tag: any) => (
                 <SelectItem key={tag.id} value={tag.id.toString()}>
                   <div className="flex items-center space-x-2">
                     <div 
