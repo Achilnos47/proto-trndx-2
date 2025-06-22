@@ -192,14 +192,14 @@ export default function FloatingActionButton({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tag (Optional)</FormLabel>
-                    <Select onValueChange={(value) => field.onChange(value ? parseInt(value) : undefined)} value={field.value?.toString()}>
+                    <Select onValueChange={(value) => field.onChange(value === "none" ? undefined : parseInt(value))} value={field.value?.toString() || "none"}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a tag" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">No tag</SelectItem>
+                        <SelectItem value="none">No tag</SelectItem>
                         {tags.map((tag: any) => (
                           <SelectItem key={tag.id} value={tag.id.toString()}>
                             <div className="flex items-center space-x-2">

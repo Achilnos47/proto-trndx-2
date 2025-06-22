@@ -90,7 +90,16 @@ export default function Notes() {
       if (searchTerm) params.append('search', searchTerm);
       if (selectedTag !== 'all') params.append('tagId', selectedTag);
       
-      const response = await fetch(`/api/notes?${params}`);
+      const token = localStorage.getItem('trndx_token');
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/notes?${params}`, {
+        headers,
+        credentials: 'include',
+      });
       if (!response.ok) throw new Error('Failed to fetch notes');
       return response.json();
     },
@@ -104,11 +113,18 @@ export default function Notes() {
   // Create note mutation
   const createMutation = useMutation({
     mutationFn: async (data: NoteFormData) => {
+      const token = localStorage.getItem('trndx_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      
       const response = await fetch('/api/notes', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
+        credentials: 'include',
         body: JSON.stringify({
           ...data,
           dueDate: data.dueDate?.toISOString(),
