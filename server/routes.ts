@@ -1250,6 +1250,118 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Notes API routes
+  app.get("/api/notes", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const { 
+        search, 
+        tagId, 
+        sortBy = 'createdAt', 
+        sortOrder = 'desc', 
+        page = "1", 
+        limit = "20" 
+      } = req.query;
+
+      const offset = (parseInt(page as string) - 1) * parseInt(limit as string);
+      const notes = await storage.getNotes(
+        userId, 
+        parseInt(limit as string), 
+        offset, 
+        sortBy as string, 
+        sortOrder as string,
+        tagId ? parseInt(tagId as string) : undefined,
+        search as string
+      );
+      
+      res.json(notes);
+    } catch (error) {
+      logger.error('Error fetching notes:', error);
+      res.status(500).json({ message: "Failed to fetch notes" });
+    }
+  });
+
+  app.post("/api/notes", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const noteData = {
+        ...req.body,
+        userId,
+        dueDate: req.body.dueDate ? new Date(req.body.dueDate) : null
+      };
+
+      const note = await storage.createNote(noteData);
+      res.status(201).json(note);
+    } catch (error) {
+      logger.error('Error creating note:', error);
+      res.status(500).json({ message: "Failed to create note" });
+    }
+  });
+
+  app.get("/api/notes/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const noteId = parseInt(req.params.id);
+      const note = await storage.getNote(noteId);
+      
+      if (!note) {
+        return res.status(404).json({ message: "Note not found" });
+      }
+      
+      res.json(note);
+    } catch (error) {
+      logger.error('Error fetching note:', error);
+      res.status(500).json({ message: "Failed to fetch note" });
+    }
+  });
+
+  app.patch("/api/notes/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const noteId = parseInt(req.params.id);
+      const updates = {
+        ...req.body,
+        dueDate: req.body.dueDate ? new Date(req.body.dueDate) : null
+      };
+
+      const note = await storage.updateNote(noteId, updates);
+      
+      if (!note) {
+        return res.status(404).json({ message: "Note not found" });
+      }
+      
+      res.json(note);
+    } catch (error) {
+      logger.error('Error updating note:', error);
+      res.status(500).json({ message: "Failed to update note" });
+    }
+  });
+
+  app.delete("/api/notes/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const noteId = parseInt(req.params.id);
+      const success = await storage.deleteNote(noteId);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Note not found" });
+      }
+      
+      res.json({ message: "Note deleted successfully" });
+    } catch (error) {
+      logger.error('Error deleting note:', error);
+      res.status(500).json({ message: "Failed to delete note" });
+    }
+  });
+
+  app.get("/api/notes/stats", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const stats = await storage.getNotesStats(userId);
+      res.json(stats);
+    } catch (error) {
+      logger.error('Error fetching notes stats:', error);
+      res.status(500).json({ message: "Failed to fetch notes stats" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

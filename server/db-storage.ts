@@ -2,7 +2,7 @@ import { eq, desc, and, gte, sql, inArray, or, ilike, asc } from 'drizzle-orm';
 import { db } from './db';
 import { 
   users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags, sourceTags,
-  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments,
+  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments, notes,
   type User, type InsertUser, type Trend, type InsertTrend, 
   type TrendData, type InsertTrendData, type Source, type InsertSource,
   type Tag, type InsertTag, type TrendTag, type InsertTrendTag,
@@ -11,7 +11,7 @@ import {
   type Activity, type InsertActivity,
   type TrendBoard, type InsertTrendBoard, type BoardTrend, type InsertBoardTrend,
   type BoardInvitation, type InsertBoardInvitation, type BoardLike, type InsertBoardLike,
-  type BoardComment, type InsertBoardComment
+  type BoardComment, type InsertBoardComment, type Note, type InsertNote
 } from '../shared/schema';
 import type { IStorage } from './storage';
 
@@ -956,6 +956,177 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error creating board comment:', error);
       throw error;
+    }
+  }
+
+  // Notes operations
+  async getNotes(userId: number, limit: number = 50, offset: number = 0, sortBy: string = 'createdAt', sortOrder: string = 'desc', tagId?: number, search?: string): Promise<Note[]> {
+    try {
+      let query = db
+        .select({
+          id: notes.id,
+          userId: notes.userId,
+          title: notes.title,
+          content: notes.content,
+          dueDate: notes.dueDate,
+          tagId: notes.tagId,
+          createdAt: notes.createdAt,
+          updatedAt: notes.updatedAt,
+          tag: {
+            id: tags.id,
+            name: tags.name,
+            color: tags.color
+          }
+        })
+        .from(notes)
+        .leftJoin(tags, eq(notes.tagId, tags.id))
+        .where(eq(notes.userId, userId));
+
+      // Add tag filter
+      if (tagId) {
+        query = query.where(and(eq(notes.userId, userId), eq(notes.tagId, tagId)));
+      }
+
+      // Add search filter
+      if (search) {
+        query = query.where(
+          and(
+            eq(notes.userId, userId),
+            or(
+              ilike(notes.title, `%${search}%`),
+              ilike(notes.content, `%${search}%`)
+            )
+          )
+        );
+      }
+
+      // Add sorting
+      const orderColumn = sortBy === 'title' ? notes.title : 
+                         sortBy === 'dueDate' ? notes.dueDate :
+                         notes.createdAt;
+      
+      if (sortOrder === 'asc') {
+        query = query.orderBy(asc(orderColumn));
+      } else {
+        query = query.orderBy(desc(orderColumn));
+      }
+
+      // Add pagination
+      query = query.limit(limit).offset(offset);
+
+      const result = await query;
+      return result.map(row => ({
+        ...row,
+        tag: row.tag.id ? row.tag : undefined
+      })) as Note[];
+    } catch (error) {
+      console.error('Error fetching notes:', error);
+      return [];
+    }
+  }
+
+  async getNote(id: number): Promise<Note | undefined> {
+    try {
+      const result = await db
+        .select({
+          id: notes.id,
+          userId: notes.userId,
+          title: notes.title,
+          content: notes.content,
+          dueDate: notes.dueDate,
+          tagId: notes.tagId,
+          createdAt: notes.createdAt,
+          updatedAt: notes.updatedAt,
+          tag: {
+            id: tags.id,
+            name: tags.name,
+            color: tags.color
+          }
+        })
+        .from(notes)
+        .leftJoin(tags, eq(notes.tagId, tags.id))
+        .where(eq(notes.id, id))
+        .limit(1);
+
+      if (result.length === 0) return undefined;
+      
+      const row = result[0];
+      return {
+        ...row,
+        tag: row.tag.id ? row.tag : undefined
+      } as Note;
+    } catch (error) {
+      console.error('Error fetching note:', error);
+      return undefined;
+    }
+  }
+
+  async createNote(note: InsertNote): Promise<Note> {
+    try {
+      const result = await db.insert(notes).values(note).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating note:', error);
+      throw error;
+    }
+  }
+
+  async updateNote(id: number, updates: Partial<Note>): Promise<Note | undefined> {
+    try {
+      const result = await db
+        .update(notes)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(notes.id, id))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating note:', error);
+      return undefined;
+    }
+  }
+
+  async deleteNote(id: number): Promise<boolean> {
+    try {
+      await db.delete(notes).where(eq(notes.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting note:', error);
+      return false;
+    }
+  }
+
+  async getNotesStats(userId: number): Promise<{ totalNotes: number; notesDueToday: number; notesOverdue: number }> {
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+
+      const [totalResult, dueTodayResult, overdueResult] = await Promise.all([
+        db.select({ count: sql`count(*)` }).from(notes).where(eq(notes.userId, userId)),
+        db.select({ count: sql`count(*)` }).from(notes).where(
+          and(
+            eq(notes.userId, userId),
+            gte(notes.dueDate, today),
+            sql`${notes.dueDate} < ${tomorrow}`
+          )
+        ),
+        db.select({ count: sql`count(*)` }).from(notes).where(
+          and(
+            eq(notes.userId, userId),
+            sql`${notes.dueDate} < ${today}`
+          )
+        )
+      ]);
+
+      return {
+        totalNotes: Number(totalResult[0]?.count) || 0,
+        notesDueToday: Number(dueTodayResult[0]?.count) || 0,
+        notesOverdue: Number(overdueResult[0]?.count) || 0
+      };
+    } catch (error) {
+      console.error('Error fetching notes stats:', error);
+      return { totalNotes: 0, notesDueToday: 0, notesOverdue: 0 };
     }
   }
 }

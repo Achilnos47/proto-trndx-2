@@ -173,6 +173,18 @@ export const boardComments = pgTable("board_comments", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Notes table for quick notes and reminders
+export const notes = pgTable("notes", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 255 }).notNull(),
+  content: text("content").notNull(),
+  dueDate: timestamp("due_date"),
+  tagId: integer("tag_id").references(() => tags.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -288,6 +300,14 @@ export const insertBoardCommentSchema = createInsertSchema(boardComments).pick({
   content: true,
 });
 
+export const insertNoteSchema = createInsertSchema(notes).pick({
+  userId: true,
+  title: true,
+  content: true,
+  dueDate: true,
+  tagId: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -320,3 +340,5 @@ export type BoardLike = typeof boardLikes.$inferSelect;
 export type InsertBoardLike = z.infer<typeof insertBoardLikeSchema>;
 export type BoardComment = typeof boardComments.$inferSelect;
 export type InsertBoardComment = z.infer<typeof insertBoardCommentSchema>;
+export type Note = typeof notes.$inferSelect;
+export type InsertNote = z.infer<typeof insertNoteSchema>;
