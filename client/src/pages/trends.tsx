@@ -6,9 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Select, 
   SelectContent, 
@@ -16,22 +15,36 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Separator } from '@/components/ui/separator';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { useToast } from '@/hooks/use-toast';
 import { 
   TrendingUp, 
   Search, 
   Plus, 
   Filter, 
-  Calendar as CalendarIcon,
   Tag,
   Play,
   Pause,
   Archive,
   BarChart3,
   ExternalLink,
-  Settings
+  Settings,
+  Edit,
+  Trash2,
+  Save,
+  BookmarkPlus,
+  Clock,
+  Globe,
+  MessageCircle,
+  Heart,
+  Share,
+  Eye,
+  RefreshCw
 } from 'lucide-react';
-import { format } from 'date-fns';
 import { apiRequest } from '@/lib/queryClient';
+import Header from '@/components/layout/header';
 
 interface Trend {
   id: number;
@@ -39,27 +52,38 @@ interface Trend {
   searchTerm: string;
   category?: string;
   description?: string;
+  notes?: string;
   source: string;
   sourceData?: any;
-  dateRange?: { start: string; end: string };
   isActive: boolean;
+  isPastTrend?: boolean;
   trackingFrequency: string;
-  status: string;
-  tags?: string[];
+  status: 'active' | 'paused' | 'archived';
+  tags?: Tag[];
   createdAt: string;
   updatedAt: string;
 }
 
-interface TrendData {
-  id: number;
+interface TrendSearchResult {
+  id: string;
   title: string;
-  content?: string;
-  url?: string;
+  content: string;
+  url: string;
   author?: string;
   publishedAt: string;
-  source: string;
-  value: number;
-  engagement?: any;
+  source: {
+    name: string;
+    type: string;
+    icon?: string;
+  };
+  engagement: {
+    likes?: number;
+    shares?: number;
+    comments?: number;
+    views?: number;
+  };
+  sentiment?: 'positive' | 'negative' | 'neutral';
+  relevanceScore: number;
 }
 
 interface Tag {
@@ -73,305 +97,793 @@ interface Source {
   name: string;
   type: string;
   isActive: boolean;
+  config?: any;
 }
 
 export default function Trends() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedStatus, setSelectedStatus] = useState('all');
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [selectedTrendData, setSelectedTrendData] = useState<TrendData[]>([]);
-  const [isDataDialogOpen, setIsDataDialogOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('search');
+  const [searchKeyword, setSearchKeyword] = useState('');
+  const [selectedSources, setSelectedSources] = useState<number[]>([]);
+  const [searchResults, setSearchResults] = useState<TrendSearchResult[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [filterKeyword, setFilterKeyword] = useState('');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterCategory, setFilterCategory] = useState('all');
   
+  // Dialog states
+  const [isCreateTrendOpen, setIsCreateTrendOpen] = useState(false);
+  const [isEditTrendOpen, setIsEditTrendOpen] = useState(false);
+  const [selectedTrend, setSelectedTrend] = useState<Trend | null>(null);
+  const [selectedResult, setSelectedResult] = useState<TrendSearchResult | null>(null);
+  const [isResultDetailOpen, setIsResultDetailOpen] = useState(false);
+
   // Form state
-  const [formData, setFormData] = useState({
+  const [trendForm, setTrendForm] = useState({
     name: '',
     searchTerm: '',
     description: '',
+    notes: '',
     category: '',
     source: '',
     trackingFrequency: 'daily',
-    dateRange: { start: new Date(), end: new Date() },
     selectedTags: [] as number[]
   });
 
+  const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: trends = [], isLoading } = useQuery({
+  // Fetch existing trends
+  const { data: trends = [], isLoading: trendsLoading } = useQuery({
     queryKey: ['/api/trends'],
   });
 
+  // Fetch available sources
   const { data: sources = [] } = useQuery({
     queryKey: ['/api/sources'],
   });
 
+  // Fetch available tags
   const { data: tags = [] } = useQuery({
     queryKey: ['/api/tags'],
   });
 
+  // Create trend mutation
   const createTrendMutation = useMutation({
-    mutationFn: async (newTrend: any) => {
-      return apiRequest('/api/trends', {
+    mutationFn: async (trendData: any) => {
+      const response = await fetch('/api/trends', {
         method: 'POST',
-        body: JSON.stringify(newTrend),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(trendData),
       });
+      if (!response.ok) throw new Error('Failed to create trend');
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/trends'] });
-      setIsCreateDialogOpen(false);
-      setFormData({
-        name: '',
-        searchTerm: '',
-        description: '',
-        category: '',
-        source: '',
-        trackingFrequency: 'daily',
-        dateRange: { start: new Date(), end: new Date() },
-        selectedTags: []
+      setIsCreateTrendOpen(false);
+      resetTrendForm();
+      toast({
+        title: "Success",
+        description: "Trend created successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create trend",
+        variant: "destructive",
       });
     },
   });
 
+  // Update trend mutation
   const updateTrendMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: number; updates: any }) => {
-      return apiRequest(`/api/trends/${id}`, {
+      const response = await fetch(`/api/trends/${id}`, {
         method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates),
       });
+      if (!response.ok) throw new Error('Failed to update trend');
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/trends'] });
-    },
-  });
-
-  const collectDataMutation = useMutation({
-    mutationFn: async (trendId: number) => {
-      return apiRequest(`/api/trends/${trendId}/collect`, {
-        method: 'POST',
+      setIsEditTrendOpen(false);
+      setSelectedTrend(null);
+      toast({
+        title: "Success",
+        description: "Trend updated successfully",
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/trends'] });
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update trend",
+        variant: "destructive",
+      });
     },
   });
 
-  const filteredTrends = trends.filter((trend: Trend) => {
-    const matchesSearch = trend.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         trend.searchTerm.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         trend.description?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || trend.category === selectedCategory;
-    const matchesStatus = selectedStatus === 'all' || trend.status === selectedStatus;
-    return matchesSearch && matchesCategory && matchesStatus;
+  // Delete trend mutation
+  const deleteTrendMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/trends/${id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) throw new Error('Failed to delete trend');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/trends'] });
+      toast({
+        title: "Success",
+        description: "Trend deleted successfully",
+      });
+    },
   });
 
-  const categories = Array.from(new Set(trends.map((trend: Trend) => trend.category).filter(Boolean)));
-  const activeSources = sources.filter((source: Source) => source.isActive);
+  const activeSources = (sources as Source[]).filter(source => source.isActive);
+  const filteredTrends = (trends as Trend[]).filter(trend => {
+    const matchesKeyword = !filterKeyword || 
+      trend.name.toLowerCase().includes(filterKeyword.toLowerCase()) ||
+      trend.searchTerm.toLowerCase().includes(filterKeyword.toLowerCase());
+    const matchesStatus = filterStatus === 'all' || trend.status === filterStatus;
+    const matchesCategory = filterCategory === 'all' || trend.category === filterCategory;
+    return matchesKeyword && matchesStatus && matchesCategory;
+  });
 
-  const handleCreateTrend = () => {
-    const trendData = {
-      name: formData.name,
-      searchTerm: formData.searchTerm,
-      description: formData.description,
-      category: formData.category,
-      source: formData.source,
-      trackingFrequency: formData.trackingFrequency,
-      dateRange: {
-        start: formData.dateRange.start.toISOString(),
-        end: formData.dateRange.end.toISOString()
-      },
-      tags: formData.selectedTags
-    };
-    
-    createTrendMutation.mutate(trendData);
-  };
+  const categories = Array.from(new Set((trends as Trend[]).map(trend => trend.category).filter(Boolean)));
 
-  const handleStatusChange = (trendId: number, newStatus: string) => {
-    updateTrendMutation.mutate({ 
-      id: trendId, 
-      updates: { status: newStatus, isActive: newStatus === 'active' } 
+  const resetTrendForm = () => {
+    setTrendForm({
+      name: '',
+      searchTerm: '',
+      description: '',
+      notes: '',
+      category: '',
+      source: '',
+      trackingFrequency: 'daily',
+      selectedTags: []
     });
   };
 
-  const handleViewData = async (trendId: number) => {
+  const handleSearch = async () => {
+    if (!searchKeyword.trim() || selectedSources.length === 0) {
+      toast({
+        title: "Search Error",
+        description: "Please enter a keyword and select at least one source",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSearching(true);
     try {
-      const data = await apiRequest(`/api/trends/${trendId}/data`);
-      setSelectedTrendData(data);
-      setIsDataDialogOpen(true);
+      // Simulate API search across multiple sources
+      const results: TrendSearchResult[] = [];
+      
+      for (const sourceId of selectedSources) {
+        const source = activeSources.find(s => s.id === sourceId);
+        if (!source) continue;
+
+        // Mock search results based on source type
+        const mockResults = generateMockResults(searchKeyword, source);
+        results.push(...mockResults);
+      }
+
+      // Sort by relevance score
+      results.sort((a, b) => b.relevanceScore - a.relevanceScore);
+      setSearchResults(results);
+      
     } catch (error) {
-      console.error('Failed to fetch trend data:', error);
+      toast({
+        title: "Search Error",
+        description: "Failed to search trends",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSearching(false);
     }
   };
 
-  if (isLoading) {
+  const generateMockResults = (keyword: string, source: Source): TrendSearchResult[] => {
+    // This would be replaced with actual API calls to the connected sources
+    const mockData = [
+      {
+        id: `${source.id}-1`,
+        title: `${keyword} trends in ${source.type}`,
+        content: `Latest developments and discussions about ${keyword}...`,
+        url: `https://example.com/${keyword.replace(' ', '-')}`,
+        author: 'TrendAnalyst',
+        publishedAt: new Date().toISOString(),
+        source: {
+          name: source.name,
+          type: source.type,
+        },
+        engagement: {
+          likes: Math.floor(Math.random() * 1000),
+          shares: Math.floor(Math.random() * 500),
+          comments: Math.floor(Math.random() * 200),
+          views: Math.floor(Math.random() * 10000),
+        },
+        sentiment: ['positive', 'negative', 'neutral'][Math.floor(Math.random() * 3)] as any,
+        relevanceScore: Math.random() * 100,
+      }
+    ];
+    
+    return mockData;
+  };
+
+  const handleCreateTrendFromResult = (result: TrendSearchResult) => {
+    setTrendForm({
+      name: result.title,
+      searchTerm: searchKeyword,
+      description: `Trend created from ${result.source.name}`,
+      notes: '',
+      category: result.source.type,
+      source: result.source.name,
+      trackingFrequency: 'daily',
+      selectedTags: []
+    });
+    setIsCreateTrendOpen(true);
+  };
+
+  const handleSaveTrend = () => {
+    const trendData = {
+      ...trendForm,
+      tags: trendForm.selectedTags
+    };
+    createTrendMutation.mutate(trendData);
+  };
+
+  const handleEditTrend = (trend: Trend) => {
+    setSelectedTrend(trend);
+    setTrendForm({
+      name: trend.name,
+      searchTerm: trend.searchTerm,
+      description: trend.description || '',
+      notes: trend.notes || '',
+      category: trend.category || '',
+      source: trend.source,
+      trackingFrequency: trend.trackingFrequency,
+      selectedTags: trend.tags?.map(tag => tag.id) || []
+    });
+    setIsEditTrendOpen(true);
+  };
+
+  const handleUpdateTrend = () => {
+    if (!selectedTrend) return;
+    
+    const updates = {
+      ...trendForm,
+      tags: trendForm.selectedTags
+    };
+    updateTrendMutation.mutate({ id: selectedTrend.id, updates });
+  };
+
+  const handleStatusChange = (trend: Trend, newStatus: string) => {
+    updateTrendMutation.mutate({ 
+      id: trend.id, 
+      updates: { 
+        status: newStatus, 
+        isActive: newStatus === 'active' 
+      } 
+    });
+  };
+
+  const handleMarkAsPastTrend = (trend: Trend) => {
+    updateTrendMutation.mutate({ 
+      id: trend.id, 
+      updates: { 
+        isPastTrend: true,
+        status: 'archived',
+        isActive: false
+      } 
+    });
+  };
+
+  const getSentimentColor = (sentiment?: string) => {
+    switch (sentiment) {
+      case 'positive': return 'text-green-600';
+      case 'negative': return 'text-red-600';
+      default: return 'text-gray-600';
+    }
+  };
+
+  const getSentimentIcon = (sentiment?: string) => {
+    switch (sentiment) {
+      case 'positive': return '😊';
+      case 'negative': return '😞';
+      default: return '😐';
+    }
+  };
+
+  const getSourceIcon = (type: string) => {
+    switch (type.toLowerCase()) {
+      case 'reddit': return '🔴';
+      case 'twitter': case 'x': return '🐦';
+      case 'google trends': return '📈';
+      case 'news': return '📰';
+      default: return '🌐';
+    }
+  };
+
+  if (trendsLoading) {
     return (
-      <div className="p-6">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-muted rounded w-1/4"></div>
-          <div className="h-64 bg-muted rounded"></div>
+      <div className="min-h-screen bg-[#f6fffb]">
+        <Header title="Trends" />
+        <div className="container mx-auto px-4 py-8">
+          <div className="animate-pulse space-y-4">
+            <div className="h-8 bg-muted rounded w-1/4"></div>
+            <div className="h-64 bg-muted rounded"></div>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Trends</h1>
-          <p className="text-muted-foreground">Track and analyze trends across multiple platforms</p>
+    <div className="min-h-screen bg-[#f6fffb]">
+      <Header title="Trends" />
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground mb-2">Trends</h1>
+            <p className="text-muted-foreground">
+              Search and track trends across your connected data sources
+            </p>
+          </div>
         </div>
-        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-[#ff5a5f] text-white hover:bg-[#ff5a5f]/90">
-              <Plus className="w-4 h-4 mr-2" />
-              Create Trend
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="glass-card max-w-2xl">
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="search">Search Trends</TabsTrigger>
+            <TabsTrigger value="manage">Manage Trends</TabsTrigger>
+          </TabsList>
+
+          {/* Search Trends Tab */}
+          <TabsContent value="search" className="space-y-6">
+            <Card className="bg-white/80 backdrop-blur-sm border-border">
+              <CardHeader>
+                <CardTitle className="text-foreground flex items-center">
+                  <Search className="w-5 h-5 mr-2" />
+                  Search Trends
+                </CardTitle>
+                <p className="text-muted-foreground">
+                  Enter keywords to search across your connected API sources
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex gap-4">
+                  <div className="flex-1">
+                    <Input
+                      placeholder="Enter keywords or phrases (e.g., 'artificial intelligence', 'climate change')"
+                      value={searchKeyword}
+                      onChange={(e) => setSearchKeyword(e.target.value)}
+                      className="bg-background border-border text-foreground"
+                      onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                    />
+                  </div>
+                  <Button 
+                    onClick={handleSearch}
+                    disabled={isSearching || !searchKeyword.trim() || selectedSources.length === 0}
+                    className="bg-[#ff5a5f] hover:bg-[#ff5a5f]/90 text-white px-8"
+                  >
+                    {isSearching ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                        Searching...
+                      </>
+                    ) : (
+                      <>
+                        <Search className="w-4 h-4 mr-2" />
+                        Search
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                <div>
+                  <Label className="text-sm font-medium text-foreground mb-2 block">
+                    Select Sources to Search ({selectedSources.length} selected)
+                  </Label>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                    {activeSources.map((source) => (
+                      <div key={source.id} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`source-${source.id}`}
+                          checked={selectedSources.includes(source.id)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setSelectedSources([...selectedSources, source.id]);
+                            } else {
+                              setSelectedSources(selectedSources.filter(id => id !== source.id));
+                            }
+                          }}
+                        />
+                        <Label 
+                          htmlFor={`source-${source.id}`}
+                          className="text-sm text-foreground cursor-pointer flex items-center"
+                        >
+                          <span className="mr-1">{getSourceIcon(source.type)}</span>
+                          {source.name}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Search Results */}
+            {searchResults.length > 0 && (
+              <Card className="bg-white/80 backdrop-blur-sm border-border">
+                <CardHeader>
+                  <CardTitle className="text-foreground">
+                    Search Results ({searchResults.length} found)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ScrollArea className="h-96">
+                    <div className="space-y-4">
+                      {searchResults.map((result) => (
+                        <div key={result.id} className="border border-border rounded-lg p-4 hover:bg-muted/50 transition-colors">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <span>{getSourceIcon(result.source.type)}</span>
+                                <Badge variant="outline" className="text-xs">
+                                  {result.source.name}
+                                </Badge>
+                                <span className={`text-xs ${getSentimentColor(result.sentiment)}`}>
+                                  {getSentimentIcon(result.sentiment)} {result.sentiment}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  Relevance: {result.relevanceScore.toFixed(0)}%
+                                </span>
+                              </div>
+                              
+                              <h3 className="font-semibold text-foreground mb-2 line-clamp-2">
+                                {result.title}
+                              </h3>
+                              
+                              <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                                {result.content}
+                              </p>
+                              
+                              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                                {result.engagement.likes && (
+                                  <span className="flex items-center gap-1">
+                                    <Heart className="w-3 h-3" />
+                                    {result.engagement.likes}
+                                  </span>
+                                )}
+                                {result.engagement.shares && (
+                                  <span className="flex items-center gap-1">
+                                    <Share className="w-3 h-3" />
+                                    {result.engagement.shares}
+                                  </span>
+                                )}
+                                {result.engagement.comments && (
+                                  <span className="flex items-center gap-1">
+                                    <MessageCircle className="w-3 h-3" />
+                                    {result.engagement.comments}
+                                  </span>
+                                )}
+                                {result.engagement.views && (
+                                  <span className="flex items-center gap-1">
+                                    <Eye className="w-3 h-3" />
+                                    {result.engagement.views}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            
+                            <div className="flex flex-col gap-2 ml-4">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setSelectedResult(result);
+                                  setIsResultDetailOpen(true);
+                                }}
+                              >
+                                <Eye className="w-4 h-4 mr-1" />
+                                View
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => window.open(result.url, '_blank')}
+                                className="bg-[#ff5a5f] hover:bg-[#ff5a5f]/90 text-white"
+                              >
+                                <ExternalLink className="w-4 h-4 mr-1" />
+                                Source
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleCreateTrendFromResult(result)}
+                              >
+                                <BookmarkPlus className="w-4 h-4 mr-1" />
+                                Track
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* Manage Trends Tab */}
+          <TabsContent value="manage" className="space-y-6">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="flex-1 flex gap-4">
+                <Input
+                  placeholder="Search trends..."
+                  value={filterKeyword}
+                  onChange={(e) => setFilterKeyword(e.target.value)}
+                  className="max-w-xs bg-background border-border"
+                />
+                <Select value={filterStatus} onValueChange={setFilterStatus}>
+                  <SelectTrigger className="w-40 bg-background border-border">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="paused">Paused</SelectItem>
+                    <SelectItem value="archived">Archived</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={filterCategory} onValueChange={setFilterCategory}>
+                  <SelectTrigger className="w-40 bg-background border-border">
+                    <SelectValue placeholder="Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {categories.map((category) => (
+                      <SelectItem key={category} value={category}>
+                        {category}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button 
+                onClick={() => setIsCreateTrendOpen(true)}
+                className="bg-[#ff5a5f] hover:bg-[#ff5a5f]/90 text-white"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Create Trend
+              </Button>
+            </div>
+
+            <div className="grid gap-4">
+              {filteredTrends.map((trend) => (
+                <Card key={trend.id} className="bg-white/80 backdrop-blur-sm border-border">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="text-lg font-semibold text-foreground">
+                            {trend.name}
+                          </h3>
+                          <Badge 
+                            variant={trend.status === 'active' ? 'default' : 'secondary'}
+                            className={trend.status === 'active' ? 'bg-green-500 text-white' : ''}
+                          >
+                            {trend.status}
+                          </Badge>
+                          {trend.isPastTrend && (
+                            <Badge variant="outline" className="text-amber-600 border-amber-600">
+                              Past Trend
+                            </Badge>
+                          )}
+                        </div>
+                        
+                        <p className="text-sm text-muted-foreground mb-2">
+                          Search Term: <span className="font-medium">{trend.searchTerm}</span>
+                        </p>
+                        
+                        {trend.description && (
+                          <p className="text-sm text-muted-foreground mb-2">
+                            {trend.description}
+                          </p>
+                        )}
+                        
+                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                          <span>Source: {trend.source}</span>
+                          <span>Frequency: {trend.trackingFrequency}</span>
+                          {trend.category && <span>Category: {trend.category}</span>}
+                        </div>
+                        
+                        {trend.tags && trend.tags.length > 0 && (
+                          <div className="flex gap-1 mt-2">
+                            {trend.tags.map((tag) => (
+                              <Badge 
+                                key={tag.id} 
+                                variant="outline" 
+                                className="text-xs"
+                                style={{ borderColor: tag.color }}
+                              >
+                                {tag.name}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="flex items-center gap-2 ml-4">
+                        {trend.status === 'active' ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleStatusChange(trend, 'paused')}
+                          >
+                            <Pause className="w-4 h-4" />
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleStatusChange(trend, 'active')}
+                          >
+                            <Play className="w-4 h-4" />
+                          </Button>
+                        )}
+                        
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleEditTrend(trend)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleMarkAsPastTrend(trend)}
+                          disabled={trend.isPastTrend}
+                        >
+                          <Archive className="w-4 h-4" />
+                        </Button>
+                        
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => deleteTrendMutation.mutate(trend.id)}
+                          className="text-red-600 hover:text-red-700"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        {/* Create Trend Dialog */}
+        <Dialog open={isCreateTrendOpen} onOpenChange={setIsCreateTrendOpen}>
+          <DialogContent className="sm:max-w-2xl">
             <DialogHeader>
-              <DialogTitle className="text-foreground">Create New Trend</DialogTitle>
+              <DialogTitle>Create New Trend</DialogTitle>
+              <DialogDescription>
+                Set up a new trend to track across your data sources
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-foreground">Trend Name</Label>
+                  <Label>Trend Name</Label>
                   <Input
-                    value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                    value={trendForm.name}
+                    onChange={(e) => setTrendForm({ ...trendForm, name: e.target.value })}
                     placeholder="AI Technology Trends"
-                    className="bg-background border-border text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
                 <div>
-                  <Label className="text-foreground">Search Term</Label>
+                  <Label>Search Term</Label>
                   <Input
-                    value={formData.searchTerm}
-                    onChange={(e) => setFormData({...formData, searchTerm: e.target.value})}
+                    value={trendForm.searchTerm}
+                    onChange={(e) => setTrendForm({ ...trendForm, searchTerm: e.target.value })}
                     placeholder="artificial intelligence"
-                    className="bg-background border-border text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
               </div>
-
+              
               <div>
-                <Label className="text-foreground">Description</Label>
+                <Label>Description</Label>
                 <Textarea
-                  value={formData.description}
-                  onChange={(e) => setFormData({...formData, description: e.target.value})}
-                  placeholder="Track AI technology developments and news"
-                  className="bg-background border-border text-foreground placeholder:text-muted-foreground"
+                  value={trendForm.description}
+                  onChange={(e) => setTrendForm({ ...trendForm, description: e.target.value })}
+                  placeholder="Describe what you want to track..."
                 />
               </div>
-
+              
+              <div>
+                <Label>Notes</Label>
+                <Textarea
+                  value={trendForm.notes}
+                  onChange={(e) => setTrendForm({ ...trendForm, notes: e.target.value })}
+                  placeholder="Add any notes or observations..."
+                />
+              </div>
+              
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-foreground">Category</Label>
+                  <Label>Category</Label>
                   <Input
-                    value={formData.category}
-                    onChange={(e) => setFormData({...formData, category: e.target.value})}
-                    placeholder="Technology"
-                    className="bg-background border-border text-foreground placeholder:text-muted-foreground"
+                    value={trendForm.category}
+                    onChange={(e) => setTrendForm({ ...trendForm, category: e.target.value })}
+                    placeholder="Technology, Finance, etc."
                   />
                 </div>
                 <div>
-                  <Label className="text-foreground">Data Source</Label>
-                  <Select value={formData.source} onValueChange={(value) => setFormData({...formData, source: value})}>
-                    <SelectTrigger className="bg-background border-border text-foreground">
-                      <SelectValue placeholder="Select source" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-background border-border">
-                      {activeSources.map((source: Source) => (
-                        <SelectItem key={source.id} value={source.id.toString()} className="text-foreground">
-                          {source.name} ({source.type})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-foreground">Tracking Frequency</Label>
-                  <Select value={formData.trackingFrequency} onValueChange={(value) => setFormData({...formData, trackingFrequency: value})}>
-                    <SelectTrigger className="bg-background border-border text-foreground">
+                  <Label>Tracking Frequency</Label>
+                  <Select 
+                    value={trendForm.trackingFrequency} 
+                    onValueChange={(value) => setTrendForm({ ...trendForm, trackingFrequency: value })}
+                  >
+                    <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-background border-border">
-                      <SelectItem value="hourly" className="text-foreground">Hourly</SelectItem>
-                      <SelectItem value="daily" className="text-foreground">Daily</SelectItem>
-                      <SelectItem value="weekly" className="text-foreground">Weekly</SelectItem>
+                    <SelectContent>
+                      <SelectItem value="hourly">Hourly</SelectItem>
+                      <SelectItem value="daily">Daily</SelectItem>
+                      <SelectItem value="weekly">Weekly</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <div>
-                  <Label className="text-foreground">Date Range</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button variant="outline" className="w-full justify-start bg-background border-border text-foreground">
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {format(formData.dateRange.start, 'MMM dd')} - {format(formData.dateRange.end, 'MMM dd')}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0 bg-background border-border">
-                      <Calendar
-                        mode="range"
-                        selected={{
-                          from: formData.dateRange.start,
-                          to: formData.dateRange.end
-                        }}
-                        onSelect={(range) => {
-                          if (range?.from && range?.to) {
-                            setFormData({
-                              ...formData,
-                              dateRange: { start: range.from, end: range.to }
-                            });
-                          }
-                        }}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
               </div>
-
+              
               <div>
-                <Label className="text-foreground">Tags</Label>
+                <Label>Tags</Label>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  {tags.map((tag: Tag) => (
+                  {(tags as Tag[]).map((tag) => (
                     <Badge
                       key={tag.id}
-                      variant={formData.selectedTags.includes(tag.id) ? "default" : "outline"}
-                      className={`cursor-pointer ${
-                        formData.selectedTags.includes(tag.id) 
-                          ? "bg-[#ff5a5f] text-white" 
-                          : "border-border text-foreground hover:bg-muted"
-                      }`}
-                      onClick={() => {
-                        const newSelectedTags = formData.selectedTags.includes(tag.id)
-                          ? formData.selectedTags.filter(id => id !== tag.id)
-                          : [...formData.selectedTags, tag.id];
-                        setFormData({...formData, selectedTags: newSelectedTags});
+                      variant={trendForm.selectedTags.includes(tag.id) ? "default" : "outline"}
+                      className="cursor-pointer"
+                      style={{ 
+                        backgroundColor: trendForm.selectedTags.includes(tag.id) ? tag.color : 'transparent',
+                        borderColor: tag.color 
                       }}
-                      style={{ borderColor: tag.color }}
+                      onClick={() => {
+                        const newSelectedTags = trendForm.selectedTags.includes(tag.id)
+                          ? trendForm.selectedTags.filter(id => id !== tag.id)
+                          : [...trendForm.selectedTags, tag.id];
+                        setTrendForm({ ...trendForm, selectedTags: newSelectedTags });
+                      }}
                     >
                       {tag.name}
                     </Badge>
                   ))}
                 </div>
               </div>
-
+              
               <div className="flex gap-3 pt-4">
                 <Button 
-                  onClick={handleCreateTrend}
+                  onClick={handleSaveTrend}
                   disabled={createTrendMutation.isPending}
-                  className="flex-1 bg-[#ff5a5f] text-white hover:bg-[#ff5a5f]/90"
+                  className="flex-1 bg-[#ff5a5f] hover:bg-[#ff5a5f]/90 text-white"
                 >
                   {createTrendMutation.isPending ? 'Creating...' : 'Create Trend'}
                 </Button>
                 <Button 
                   variant="outline" 
-                  onClick={() => setIsCreateDialogOpen(false)}
-                  className="border-border text-foreground hover:bg-muted"
+                  onClick={() => {
+                    setIsCreateTrendOpen(false);
+                    resetTrendForm();
+                  }}
                 >
                   Cancel
                 </Button>
@@ -379,212 +891,187 @@ export default function Trends() {
             </div>
           </DialogContent>
         </Dialog>
-      </div>
 
-      {/* Search and Filters */}
-      <div className="flex items-center gap-4 mb-6">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-          <Input
-            placeholder="Search trends, terms, or descriptions..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-[#d1f4e0] border-white/20 text-white placeholder:text-gray-400"
-          />
-        </div>
-        <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-          <SelectTrigger className="w-48 bg-white/10 border-white/20 text-white">
-            <Filter className="w-4 h-4 mr-2" />
-            <SelectValue placeholder="Category" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            {categories.map((category) => (
-              <SelectItem key={category} value={category || ''}>
-                {category}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-          <SelectTrigger className="w-48 bg-white/10 border-white/20 text-white">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="paused">Paused</SelectItem>
-            <SelectItem value="archived">Archived</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Trends Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredTrends.map((trend: Trend) => {
-          const statusColors = {
-            active: 'bg-bright-mint text-navy',
-            paused: 'bg-yellow-500 text-navy',
-            archived: 'bg-gray-600 text-gray-300'
-          };
-          
-          return (
-            <Card key={trend.id} className="glass-card hover:bg-white/15 transition-all">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg text-white dark:text-white light:text-navy">{trend.name}</CardTitle>
-                  <Badge 
-                    className={statusColors[trend.status as keyof typeof statusColors] || statusColors.paused}
+        {/* Edit Trend Dialog */}
+        <Dialog open={isEditTrendOpen} onOpenChange={setIsEditTrendOpen}>
+          <DialogContent className="sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Edit Trend</DialogTitle>
+              <DialogDescription>
+                Update trend details and settings
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Trend Name</Label>
+                  <Input
+                    value={trendForm.name}
+                    onChange={(e) => setTrendForm({ ...trendForm, name: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Search Term</Label>
+                  <Input
+                    value={trendForm.searchTerm}
+                    onChange={(e) => setTrendForm({ ...trendForm, searchTerm: e.target.value })}
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label>Description</Label>
+                <Textarea
+                  value={trendForm.description}
+                  onChange={(e) => setTrendForm({ ...trendForm, description: e.target.value })}
+                />
+              </div>
+              
+              <div>
+                <Label>Notes</Label>
+                <Textarea
+                  value={trendForm.notes}
+                  onChange={(e) => setTrendForm({ ...trendForm, notes: e.target.value })}
+                />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Category</Label>
+                  <Input
+                    value={trendForm.category}
+                    onChange={(e) => setTrendForm({ ...trendForm, category: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Tracking Frequency</Label>
+                  <Select 
+                    value={trendForm.trackingFrequency} 
+                    onValueChange={(value) => setTrendForm({ ...trendForm, trackingFrequency: value })}
                   >
-                    {trend.status}
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="hourly">Hourly</SelectItem>
+                      <SelectItem value="daily">Daily</SelectItem>
+                      <SelectItem value="weekly">Weekly</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <div>
+                <Label>Tags</Label>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {(tags as Tag[]).map((tag) => (
+                    <Badge
+                      key={tag.id}
+                      variant={trendForm.selectedTags.includes(tag.id) ? "default" : "outline"}
+                      className="cursor-pointer"
+                      style={{ 
+                        backgroundColor: trendForm.selectedTags.includes(tag.id) ? tag.color : 'transparent',
+                        borderColor: tag.color 
+                      }}
+                      onClick={() => {
+                        const newSelectedTags = trendForm.selectedTags.includes(tag.id)
+                          ? trendForm.selectedTags.filter(id => id !== tag.id)
+                          : [...trendForm.selectedTags, tag.id];
+                        setTrendForm({ ...trendForm, selectedTags: newSelectedTags });
+                      }}
+                    >
+                      {tag.name}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="flex gap-3 pt-4">
+                <Button 
+                  onClick={handleUpdateTrend}
+                  disabled={updateTrendMutation.isPending}
+                  className="flex-1 bg-[#ff5a5f] hover:bg-[#ff5a5f]/90 text-white"
+                >
+                  {updateTrendMutation.isPending ? 'Updating...' : 'Update Trend'}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => {
+                    setIsEditTrendOpen(false);
+                    setSelectedTrend(null);
+                    resetTrendForm();
+                  }}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Result Detail Dialog */}
+        <Dialog open={isResultDetailOpen} onOpenChange={setIsResultDetailOpen}>
+          <DialogContent className="sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>Trend Detail</DialogTitle>
+            </DialogHeader>
+            {selectedResult && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <span>{getSourceIcon(selectedResult.source.type)}</span>
+                  <Badge variant="outline">{selectedResult.source.name}</Badge>
+                  <Badge variant="outline" className={getSentimentColor(selectedResult.sentiment)}>
+                    {selectedResult.sentiment}
                   </Badge>
                 </div>
-                <p className="text-sm text-bright-mint">"{trend.searchTerm}"</p>
-                {trend.description && (
-                  <p className="text-sm text-gray-400 dark:text-gray-400 light:text-gray-600">{trend.description}</p>
-                )}
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-400 dark:text-gray-400 light:text-gray-600">Frequency:</span>
-                    <span className="text-white dark:text-white light:text-navy">{trend.trackingFrequency}</span>
-                  </div>
-                  
-                  {trend.category && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-400 dark:text-gray-400 light:text-gray-600">Category:</span>
-                      <span className="text-white dark:text-white light:text-navy">{trend.category}</span>
-                    </div>
-                  )}
-
-                  {trend.dateRange && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-400 dark:text-gray-400 light:text-gray-600">Date Range:</span>
-                      <span className="text-white dark:text-white light:text-navy text-xs">
-                        {format(new Date(trend.dateRange.start), 'MMM dd')} - {format(new Date(trend.dateRange.end), 'MMM dd')}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="flex items-center gap-2 pt-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleViewData(trend.id)}
-                      className="flex-1 text-gray-400 hover:text-white dark:hover:text-white light:hover:text-navy"
-                    >
-                      <BarChart3 className="w-4 h-4 mr-2" />
-                      View Data
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => collectDataMutation.mutate(trend.id)}
-                      disabled={collectDataMutation.isPending}
-                      className="flex-1 text-gray-400 hover:text-white dark:hover:text-white light:hover:text-navy"
-                    >
-                      <Search className="w-4 h-4 mr-2" />
-                      Collect
-                    </Button>
-                  </div>
-
+                
+                <h2 className="text-xl font-semibold">{selectedResult.title}</h2>
+                
+                <p className="text-muted-foreground">{selectedResult.content}</p>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                   <div className="flex items-center gap-2">
-                    {trend.status === 'active' ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleStatusChange(trend.id, 'paused')}
-                        className="flex-1 text-gray-400 hover:text-white dark:hover:text-white light:hover:text-navy"
-                      >
-                        <Pause className="w-4 h-4 mr-2" />
-                        Pause
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleStatusChange(trend.id, 'active')}
-                        className="flex-1 text-gray-400 hover:text-white dark:hover:text-white light:hover:text-navy"
-                      >
-                        <Play className="w-4 h-4 mr-2" />
-                        Resume
-                      </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleStatusChange(trend.id, 'archived')}
-                      className="flex-1 text-gray-400 hover:text-white dark:hover:text-white light:hover:text-navy"
-                    >
-                      <Archive className="w-4 h-4 mr-2" />
-                      Archive
-                    </Button>
+                    <Heart className="w-4 h-4" />
+                    <span>{selectedResult.engagement.likes || 0} likes</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Share className="w-4 h-4" />
+                    <span>{selectedResult.engagement.shares || 0} shares</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <MessageCircle className="w-4 h-4" />
+                    <span>{selectedResult.engagement.comments || 0} comments</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Eye className="w-4 h-4" />
+                    <span>{selectedResult.engagement.views || 0} views</span>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+                
+                <div className="flex gap-3">
+                  <Button
+                    onClick={() => window.open(selectedResult.url, '_blank')}
+                    className="bg-[#ff5a5f] hover:bg-[#ff5a5f]/90 text-white"
+                  >
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                    View Original Source
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      handleCreateTrendFromResult(selectedResult);
+                      setIsResultDetailOpen(false);
+                    }}
+                  >
+                    <BookmarkPlus className="w-4 h-4 mr-2" />
+                    Track as Trend
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
-
-      {/* Trend Data Dialog */}
-      <Dialog open={isDataDialogOpen} onOpenChange={setIsDataDialogOpen}>
-        <DialogContent className="glass-card max-w-4xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-white dark:text-white light:text-navy">Trend Data Results</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            {selectedTrendData.map((item: TrendData) => (
-              <Card key={item.id} className="bg-white/5 border-white/10">
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <h3 className="font-medium text-white dark:text-white light:text-navy mb-2">{item.title}</h3>
-                      {item.content && (
-                        <p className="text-sm text-gray-400 dark:text-gray-400 light:text-gray-600 mb-3 line-clamp-3">
-                          {item.content}
-                        </p>
-                      )}
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
-                        <span>Source: {item.source}</span>
-                        {item.author && <span>By: {item.author}</span>}
-                        <span>{format(new Date(item.publishedAt), 'MMM dd, yyyy')}</span>
-                        <span>Value: {item.value}</span>
-                      </div>
-                    </div>
-                    {item.url && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => window.open(item.url, '_blank')}
-                        className="ml-4 text-bright-mint hover:text-bright-mint/80"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {filteredTrends.length === 0 && (
-        <div className="text-center py-12">
-          <TrendingUp className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-white dark:text-white light:text-navy mb-2">No trends found</h3>
-          <p className="text-gray-400 dark:text-gray-400 light:text-gray-600 mb-4">Start tracking trends to see insights and analytics</p>
-          <Button 
-            onClick={() => setIsCreateDialogOpen(true)}
-            className="bg-bright-mint text-navy hover:bg-bright-mint/90"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Create Your First Trend
-          </Button>
-        </div>
-      )}
     </div>
   );
 }
