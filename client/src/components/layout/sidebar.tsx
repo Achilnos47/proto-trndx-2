@@ -176,9 +176,9 @@ export default function Sidebar() {
                   )}
                 </div>
               ) : (
-                <Link href={item.path} className="flex items-center space-x-3 w-full hover:text-[#ff5a5f] transition-colors">
-                  <Icon className={`w-5 h-5 ${isActive ? 'text-bright-yellow' : 'text-sidebar-foreground hover:text-[#ff5a5f]'} transition-colors`} />
-                  <span className="font-medium text-sidebar-foreground hover:text-[#ff5a5f] transition-colors">{item.label}</span>
+                <Link href={item.path} className="flex items-center space-x-3 w-full group">
+                  <Icon className={`w-5 h-5 ${isActive ? 'text-bright-yellow' : 'text-sidebar-foreground group-hover:text-[#ff5a5f]'} transition-colors`} />
+                  <span className="font-medium text-sidebar-foreground group-hover:text-[#ff5a5f] transition-colors">{item.label}</span>
                   {item.path === '/trends' && stats?.activeTrends && (
                     <Badge variant="secondary" className="ml-auto bg-vibrant-red text-white">
                       {stats.activeTrends}
