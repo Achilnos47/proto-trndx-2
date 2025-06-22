@@ -16,6 +16,7 @@ import Tags from "@/pages/tags";
 import Collaboration from "@/pages/collaboration";
 import BoardDetail from "@/pages/board-detail";
 import Settings from "@/pages/settings";
+import Notes from "@/pages/notes";
 
 import ResponsiveSidebar from "@/components/layout/responsive-sidebar";
 import OnboardingWizard from "@/components/onboarding/wizard";
@@ -77,6 +78,7 @@ function Router() {
         <Route path="/tags" component={Tags} />
         <Route path="/collaboration" component={Collaboration} />
         <Route path="/collaboration/boards/:id" component={BoardDetail} />
+        <Route path="/notes" component={Notes} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>

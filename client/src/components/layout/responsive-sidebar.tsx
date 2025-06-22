@@ -10,6 +10,7 @@ import {
   Database, 
   Tags, 
   Users,
+  StickyNote,
   Settings,
   LogOut, 
   Menu,
@@ -45,6 +46,12 @@ const navigationItems = [
     name: "Collaboration",
     path: "/collaboration",
     icon: Users,
+    disabled: false,
+  },
+  {
+    name: "Notes",
+    path: "/notes",
+    icon: StickyNote,
     disabled: false,
   },
   {
