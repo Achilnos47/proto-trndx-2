@@ -89,7 +89,7 @@ export default function Login() {
             </form>
 
             <div className="mt-6 text-center">
-              <p className="text-gray-600">
+              <p className="text-[#000000]">
                 Don't have an account?{' '}
                 <Link href="/register">
                   <Button variant="link" className="text-bright-mint hover:text-cyan-500 p-0">
