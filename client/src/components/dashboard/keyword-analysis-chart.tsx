@@ -28,7 +28,7 @@ export default function KeywordAnalysisChart() {
         <CardHeader>
           <CardTitle className="text-xl font-bold text-foreground">Keyword Analysis</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-6">
           <div className="h-64 flex items-center justify-center">
             <div className="text-center">
               <p className="text-muted-foreground mb-2">No keyword data available</p>
@@ -57,10 +57,10 @@ export default function KeywordAnalysisChart() {
         <CardTitle className="text-xl font-bold text-foreground mb-1">Keyword Analysis</CardTitle>
         <p className="text-muted-foreground text-sm">Top keywords from your sources with search volume</p>
       </CardHeader>
-      <CardContent>
-        <div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={keywordData} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
+      <CardContent className="p-6">
+        <div className="h-64 w-full overflow-hidden">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+            <BarChart data={keywordData} margin={{ top: 20, right: 30, left: 40, bottom: 80 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
               <XAxis 
                 dataKey="keyword" 

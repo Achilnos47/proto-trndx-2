@@ -55,29 +55,29 @@ export default function PersonalizedSuggestions() {
           </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
+      <CardContent className="p-6">
+        <div className="space-y-4 overflow-hidden">
           {suggestions.map((suggestion) => (
             <div
               key={suggestion.id}
-              className={`p-4 rounded-lg bg-gradient-to-r ${suggestion.color} border ${suggestion.borderColor}`}
+              className={`p-4 rounded-lg bg-gradient-to-r ${suggestion.color} border ${suggestion.borderColor} min-w-0`}
             >
-              <div className="flex items-start justify-between mb-2">
-                <h4 className="font-medium text-sm text-foreground">{suggestion.title}</h4>
-                <Badge className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent hover:bg-primary/80 bg-blue-500/20 text-xs text-[#000000]">
+              <div className="flex items-start justify-between mb-2 min-w-0">
+                <h4 className="font-medium text-sm text-foreground truncate flex-1 mr-2">{suggestion.title}</h4>
+                <Badge className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent hover:bg-primary/80 bg-blue-500/20 text-xs text-[#000000] flex-shrink-0">
                   {suggestion.status}
                 </Badge>
               </div>
-              <p className="text-muted-foreground text-xs mb-3">{suggestion.description}</p>
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">
+              <p className="text-muted-foreground text-xs mb-3 line-clamp-2">{suggestion.description}</p>
+              <div className="flex items-center justify-between min-w-0">
+                <span className="text-xs text-muted-foreground flex-shrink-0">
                   Relevance: {suggestion.relevance}%
                 </span>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => handleTrackSuggestion(suggestion)}
-                  className="text-[#ff5a5f] hover:text-[#ff5a5f]/80 text-xs p-0 h-auto font-medium"
+                  className="text-[#ff5a5f] hover:text-[#ff5a5f]/80 text-xs p-0 h-auto font-medium flex-shrink-0"
                 >
                   <Plus className="w-3 h-3 mr-1" />
                   Track

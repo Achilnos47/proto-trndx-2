@@ -28,7 +28,7 @@ export default function TagUsageChart() {
         <CardHeader>
           <CardTitle className="text-xl font-bold text-foreground">Tag Usage</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-6">
           <div className="h-64 flex items-center justify-center">
             <div className="text-center">
               <p className="text-muted-foreground mb-2">No tag usage data</p>
@@ -46,10 +46,10 @@ export default function TagUsageChart() {
         <CardTitle className="text-xl font-bold text-foreground mb-1">Tag Usage</CardTitle>
         <p className="text-muted-foreground text-sm">Your most used tags across trends and sources</p>
       </CardHeader>
-      <CardContent>
-        <div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={tagUsage} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+      <CardContent className="p-6">
+        <div className="h-64 w-full overflow-hidden">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+            <BarChart data={tagUsage} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
               <XAxis 
                 dataKey="name" 

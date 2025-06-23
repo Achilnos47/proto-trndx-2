@@ -63,17 +63,17 @@ export default function SourceDistributionChart() {
         <CardTitle className="text-xl font-bold text-foreground mb-1">Source Distribution</CardTitle>
         <p className="text-muted-foreground text-sm">Breakdown of your source types</p>
       </CardHeader>
-      <CardContent>
-        <div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
+      <CardContent className="p-6">
+        <div className="h-64 w-full overflow-hidden">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+            <PieChart margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
               <Pie
                 data={sourceData}
                 cx="50%"
                 cy="50%"
                 labelLine={false}
                 label={({ type, percentage }) => `${type}: ${percentage}%`}
-                outerRadius={80}
+                outerRadius={70}
                 fill="#8884d8"
                 dataKey="count"
               >

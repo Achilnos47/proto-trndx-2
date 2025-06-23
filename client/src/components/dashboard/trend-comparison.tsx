@@ -52,14 +52,14 @@ export default function TrendComparison() {
           </Button>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-6">
         {selectedTrends.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-foreground/80 mb-4 font-medium">No trends to compare</p>
             <p className="text-muted-foreground text-sm">Create at least one trend to enable comparison</p>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-6 overflow-hidden">
             {/* Selected Trends */}
             <div className="space-y-4">
               {selectedTrends.map((trend: any, index: number) => {
@@ -71,13 +71,13 @@ export default function TrendComparison() {
                 return (
                   <div
                     key={trend.id}
-                    className={`flex items-center justify-between p-4 border rounded-lg bg-gradient-to-r ${bgColor} to-transparent ${borderColor}`}
+                    className={`flex items-center justify-between p-4 border rounded-lg bg-gradient-to-r ${bgColor} to-transparent ${borderColor} min-w-0`}
                   >
-                    <div className="flex items-center space-x-3">
-                      <div className={`w-4 h-4 rounded-full ${dotColor}`}></div>
-                      <span className="font-medium text-white">{trend.name}</span>
+                    <div className="flex items-center space-x-3 min-w-0 flex-1">
+                      <div className={`w-4 h-4 rounded-full ${dotColor} flex-shrink-0`}></div>
+                      <span className="font-medium text-white truncate">{trend.name}</span>
                     </div>
-                    <span className={`font-medium ${
+                    <span className={`font-medium flex-shrink-0 ${
                       isPositive ? 'text-green-400' : 'text-red-400'
                     }`}>
                       {isPositive ? '+' : ''}{(trend.momentum * 100).toFixed(1)}%
@@ -89,9 +89,9 @@ export default function TrendComparison() {
 
             {/* Comparison Chart */}
             {selectedTrends.length > 0 && (
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={comparisonData} barCategoryGap="20%">
+              <div className="h-64 w-full overflow-hidden">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <BarChart data={comparisonData} barCategoryGap="20%" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
                     <XAxis 
                       dataKey="week" 
