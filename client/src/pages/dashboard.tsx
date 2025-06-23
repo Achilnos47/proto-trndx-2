@@ -12,48 +12,50 @@ import FloatingActionButton from '@/components/ui/floating-action-button';
 
 export default function Dashboard() {
   return (
-    <div className="p-6">
-      <Header 
-        title="Dashboard" 
-        subtitle="Welcome back! Here's your trend analysis overview."
-      />
-      
-      <StatsCards />
-      
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
-        <div className="xl:col-span-2 min-w-0">
-          <TrendChart />
+    <div className="min-h-screen w-full overflow-x-hidden">
+      <div className="max-w-7xl mx-auto p-6">
+        <Header 
+          title="Dashboard" 
+          subtitle="Welcome back! Here's your trend analysis overview."
+        />
+        
+        <StatsCards />
+        
+        <div className="grid grid-cols-1 2xl:grid-cols-3 gap-6 mb-8">
+          <div className="2xl:col-span-2 min-w-0 w-full">
+            <TrendChart />
+          </div>
+          <div className="min-w-0 w-full">
+            <TopTrends />
+          </div>
         </div>
-        <div className="min-w-0">
-          <TopTrends />
+        
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
+          <div className="min-w-0 w-full">
+            <TrendComparison />
+          </div>
+          <div className="min-w-0 w-full">
+            <PersonalizedSuggestions />
+          </div>
         </div>
-      </div>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div className="min-w-0">
-          <TrendComparison />
-        </div>
-        <div className="min-w-0">
-          <PersonalizedSuggestions />
-        </div>
-      </div>
 
-      {/* New Real Data Dashboard Graphs */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <div className="min-w-0">
-          <TagUsageChart />
+        {/* New Real Data Dashboard Graphs */}
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+          <div className="min-w-0 w-full">
+            <TagUsageChart />
+          </div>
+          <div className="min-w-0 w-full">
+            <KeywordAnalysisChart />
+          </div>
+          <div className="min-w-0 w-full">
+            <SourceDistributionChart />
+          </div>
         </div>
-        <div className="min-w-0">
-          <KeywordAnalysisChart />
-        </div>
-        <div className="min-w-0">
-          <SourceDistributionChart />
-        </div>
+        
+        <RecentActivity />
+        
+        <FloatingActionButton />
       </div>
-      
-      <RecentActivity />
-      
-      <FloatingActionButton />
     </div>
   );
 }

@@ -38,8 +38,8 @@ export default function TrendComparison() {
   const selectedTrends = topTrends.slice(0, 2);
 
   return (
-    <Card className="glass-card border-white/20">
-      <CardHeader>
+    <Card className="glass-card border-white/20 h-full flex flex-col">
+      <CardHeader className="flex-shrink-0">
         <div className="flex items-center justify-between">
           <CardTitle className="text-xl font-bold text-[#000000]">Trend Comparison</CardTitle>
           <Button
@@ -52,14 +52,16 @@ export default function TrendComparison() {
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="p-6">
+      <CardContent className="p-6 flex-1 flex flex-col min-h-0">
         {selectedTrends.length === 0 ? (
-          <div className="text-center py-8">
-            <p className="text-foreground/80 mb-4 font-medium">No trends to compare</p>
-            <p className="text-muted-foreground text-sm">Create at least one trend to enable comparison</p>
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <p className="text-foreground/80 mb-4 font-medium">No trends to compare</p>
+              <p className="text-muted-foreground text-sm">Create at least one trend to enable comparison</p>
+            </div>
           </div>
         ) : (
-          <div className="space-y-6 overflow-hidden">
+          <div className="flex-1 space-y-6 overflow-hidden min-h-[320px]">
             {/* Selected Trends */}
             <div className="space-y-4">
               {selectedTrends.map((trend: any, index: number) => {

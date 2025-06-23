@@ -48,8 +48,8 @@ export default function TrendChart() {
   const chartData = generateChartData();
 
   return (
-    <Card className="bg-card border">
-      <CardHeader>
+    <Card className="bg-card border h-full flex flex-col">
+      <CardHeader className="flex-shrink-0">
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-xl font-bold text-foreground mb-1">Trend Analysis</CardTitle>
@@ -74,8 +74,8 @@ export default function TrendChart() {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="p-6">
-        <div className="h-80 w-full overflow-hidden">
+      <CardContent className="p-6 flex-1 flex flex-col min-h-0">
+        <div className="flex-1 w-full overflow-hidden min-h-[320px]">
           {chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <LineChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>

@@ -41,8 +41,8 @@ export default function TopTrends() {
   }
 
   return (
-    <Card className="bg-card border">
-      <CardHeader>
+    <Card className="bg-card border h-full flex flex-col">
+      <CardHeader className="flex-shrink-0">
         <div className="flex items-center justify-between">
           <CardTitle className="text-xl font-bold text-foreground">Top Trends</CardTitle>
           <Link href="/trends">
@@ -52,8 +52,8 @@ export default function TopTrends() {
           </Link>
         </div>
       </CardHeader>
-      <CardContent className="p-6">
-        <div className="space-y-4 overflow-hidden">
+      <CardContent className="p-6 flex-1 flex flex-col min-h-0">
+        <div className="flex-1 space-y-4 overflow-hidden min-h-[320px]">
           {topTrends.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-muted-foreground mb-4">No trends tracked yet</p>
