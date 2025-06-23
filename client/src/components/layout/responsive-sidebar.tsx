@@ -244,14 +244,15 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
           onClick={onToggle}
         />
       )}
-      {/* Sidebar - Mobile overlay or Desktop fixed */}
+      {/* Sidebar - Mobile overlay or Desktop static */}
       <nav className={`
-        ${isMobile ? 'fixed' : 'fixed'} 
-        top-0 left-0 w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border
+        ${isMobile ? 'fixed' : 'relative'} 
+        ${isMobile ? 'top-0 left-0' : ''} w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border
         transition-transform duration-300 ease-in-out
         ${isMobile ? 'z-50' : 'z-auto'}
         ${isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'}
         ${isMobile ? '' : 'hidden md:flex'}
+        flex-shrink-0
       `}>
         {renderSidebarContent()}
       </nav>
