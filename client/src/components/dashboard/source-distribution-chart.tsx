@@ -58,13 +58,13 @@ export default function SourceDistributionChart() {
   };
 
   return (
-    <Card className="bg-card border">
-      <CardHeader>
+    <Card className="bg-card border h-full flex flex-col">
+      <CardHeader className="flex-shrink-0">
         <CardTitle className="text-xl font-bold text-foreground mb-1">Source Distribution</CardTitle>
         <p className="text-muted-foreground text-sm">Breakdown of your source types</p>
       </CardHeader>
-      <CardContent className="p-6">
-        <div className="h-64 w-full overflow-hidden">
+      <CardContent className="p-6 flex-1 flex flex-col min-h-0">
+        <div className="flex-1 w-full overflow-hidden min-h-[280px]">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <PieChart margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
               <Pie

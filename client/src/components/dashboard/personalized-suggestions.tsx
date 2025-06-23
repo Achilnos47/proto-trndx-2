@@ -43,8 +43,8 @@ export default function PersonalizedSuggestions() {
   };
 
   return (
-    <Card className="glass-card border-white/20">
-      <CardHeader>
+    <Card className="glass-card border-white/20 h-full flex flex-col">
+      <CardHeader className="flex-shrink-0">
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-xl font-bold text-[#ff5a5f]">Personalized Suggestions</CardTitle>
@@ -55,8 +55,8 @@ export default function PersonalizedSuggestions() {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="p-6">
-        <div className="space-y-4 overflow-hidden">
+      <CardContent className="p-6 flex-1 flex flex-col min-h-0">
+        <div className="flex-1 space-y-4 overflow-hidden min-h-[320px]">
           {suggestions.map((suggestion) => (
             <div
               key={suggestion.id}
