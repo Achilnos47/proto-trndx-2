@@ -92,7 +92,7 @@ export default function Login() {
               <p className="text-[#000000]">
                 Don't have an account?{' '}
                 <Link href="/register">
-                  <Button variant="link" className="text-bright-mint hover:text-cyan-500 p-0">
+                  <Button variant="link" className="hover:text-cyan-500 p-0 text-[#1ebaaf]">
                     Sign up here
                   </Button>
                 </Link>

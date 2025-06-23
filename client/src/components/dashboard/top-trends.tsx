@@ -20,18 +20,18 @@ export default function TopTrends() {
             <div className="w-16 h-6 bg-muted rounded loading-pulse"></div>
           </div>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
+        <CardContent className="p-6">
+          <div className="space-y-4 overflow-hidden">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 rounded-lg bg-muted loading-pulse"></div>
-                  <div>
+              <div key={i} className="flex items-center justify-between p-3 rounded-lg min-w-0">
+                <div className="flex items-center space-x-3 min-w-0 flex-1">
+                  <div className="w-8 h-8 rounded-lg bg-muted loading-pulse flex-shrink-0"></div>
+                  <div className="min-w-0 flex-1">
                     <div className="w-24 h-4 bg-muted rounded loading-pulse mb-1"></div>
                     <div className="w-16 h-3 bg-muted rounded loading-pulse"></div>
                   </div>
                 </div>
-                <div className="w-12 h-4 bg-muted rounded loading-pulse"></div>
+                <div className="w-12 h-4 bg-muted rounded loading-pulse flex-shrink-0"></div>
               </div>
             ))}
           </div>
@@ -52,8 +52,8 @@ export default function TopTrends() {
           </Link>
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
+      <CardContent className="p-6">
+        <div className="space-y-4 overflow-hidden">
           {topTrends.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-muted-foreground mb-4">No trends tracked yet</p>
@@ -77,22 +77,22 @@ export default function TopTrends() {
               return (
                 <div
                   key={trend.id}
-                  className="flex items-center justify-between p-3 rounded-lg hover:bg-accent transition-all cursor-pointer"
+                  className="flex items-center justify-between p-3 rounded-lg hover:bg-accent transition-all cursor-pointer min-w-0"
                 >
-                  <div className="flex items-center space-x-3">
-                    <div className={`w-8 h-8 rounded-lg bg-gradient-to-r ${colors[index % colors.length]} flex items-center justify-center`}>
+                  <div className="flex items-center space-x-3 min-w-0 flex-1">
+                    <div className={`w-8 h-8 rounded-lg bg-gradient-to-r ${colors[index % colors.length]} flex items-center justify-center flex-shrink-0`}>
                       {isPositive ? (
                         <TrendingUp className="w-4 h-4 text-white trend-arrow" />
                       ) : (
                         <TrendingDown className="w-4 h-4 text-white" />
                       )}
                     </div>
-                    <div>
-                      <p className="font-medium text-sm text-foreground">{trend.name}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-sm text-foreground truncate">{trend.name}</p>
                       <div className="flex items-center space-x-2">
-                        <p className="text-xs text-muted-foreground">{trend.category || 'General'}</p>
+                        <p className="text-xs text-muted-foreground truncate">{trend.category || 'General'}</p>
                         {trend.source && (
-                          <Badge variant="outline" className="text-xs">
+                          <Badge variant="outline" className="text-xs flex-shrink-0">
                             {trend.source}
                           </Badge>
                         )}

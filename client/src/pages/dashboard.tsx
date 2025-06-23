@@ -21,24 +21,34 @@ export default function Dashboard() {
       <StatsCards />
       
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
-        <div className="xl:col-span-2">
+        <div className="xl:col-span-2 min-w-0">
           <TrendChart />
         </div>
-        <div>
+        <div className="min-w-0">
           <TopTrends />
         </div>
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <TrendComparison />
-        <PersonalizedSuggestions />
+        <div className="min-w-0">
+          <TrendComparison />
+        </div>
+        <div className="min-w-0">
+          <PersonalizedSuggestions />
+        </div>
       </div>
 
       {/* New Real Data Dashboard Graphs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <TagUsageChart />
-        <KeywordAnalysisChart />
-        <SourceDistributionChart />
+        <div className="min-w-0">
+          <TagUsageChart />
+        </div>
+        <div className="min-w-0">
+          <KeywordAnalysisChart />
+        </div>
+        <div className="min-w-0">
+          <SourceDistributionChart />
+        </div>
       </div>
       
       <RecentActivity />
