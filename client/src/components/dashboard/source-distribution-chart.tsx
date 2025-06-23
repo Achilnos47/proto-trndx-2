@@ -30,7 +30,7 @@ export default function SourceDistributionChart() {
         <CardHeader>
           <CardTitle className="text-xl font-bold text-foreground">Source Distribution</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-6">
           <div className="h-64 flex items-center justify-center">
             <div className="text-center">
               <p className="text-muted-foreground mb-2">No sources added yet</p>
