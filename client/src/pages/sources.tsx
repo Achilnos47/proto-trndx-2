@@ -187,9 +187,32 @@ export default function SourcesPage() {
     queryFn: () => apiGet<Tag[]>("/api/tags")
   });
 
-  // Create source mutation
+  // Create source mutation with localStorage fallback
   const createSourceMutation = useMutation({
-    mutationFn: (sourceData: SourceFormData) => apiPost("/api/sources", sourceData),
+    mutationFn: async (sourceData: SourceFormData) => {
+      console.log('Creating source with data:', sourceData);
+      try {
+        return await apiPost("/api/sources", sourceData);
+      } catch (error) {
+        console.warn('API failed, using localStorage fallback:', error);
+        
+        // Fallback to localStorage for manual source tracking
+        const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
+        const newSource = {
+          id: Date.now(), // Simple ID generation for local storage
+          ...sourceData,
+          dateEntered: new Date().toISOString(),
+          isActive: true,
+          createdAt: new Date().toISOString(),
+          userId: 1 // Placeholder for local storage
+        };
+        
+        localSources.push(newSource);
+        localStorage.setItem('trndx-sources', JSON.stringify(localSources));
+        
+        return newSource;
+      }
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/sources"] });
       setIsFormOpen(false);
@@ -200,9 +223,23 @@ export default function SourcesPage() {
       });
     },
     onError: (error: any) => {
+      console.error('Source creation error:', error);
+      
+      // Parse error message for better user feedback
+      let errorMessage = "Failed to create source";
+      if (error.message) {
+        if (error.message.includes("Invalid input")) {
+          errorMessage = "Please check your input data - some fields may be invalid";
+        } else if (error.message.includes("400")) {
+          errorMessage = "Invalid data provided. Please verify all required fields are filled correctly.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
       toast({
-        title: "Error",
-        description: error.message || "Failed to create source",
+        title: "Error Creating Source",
+        description: errorMessage,
         variant: "destructive",
       });
     },
@@ -305,20 +342,38 @@ export default function SourcesPage() {
   };
 
   const handleSubmit = () => {
+    // Comprehensive validation
     if (!formData.name.trim()) {
       toast({
         title: "Validation Error",
-        description: "Name is required",
+        description: "Source name is required",
         variant: "destructive",
       });
       return;
     }
 
+    if (!formData.type.trim()) {
+      toast({
+        title: "Validation Error", 
+        description: "Source type is required",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Prepare clean submit data
     const submitData = {
-      ...formData,
+      name: formData.name.trim(),
+      type: formData.type,
+      description: formData.description.trim(),
+      notes: formData.notes.trim(),
       dateRangeStart: formData.dateRangeStart && formData.dateRangeStart.trim() ? formData.dateRangeStart : null,
       dateRangeEnd: formData.dateRangeEnd && formData.dateRangeEnd.trim() ? formData.dateRangeEnd : null,
+      details: formData.details || {},
+      tagIds: formData.tagIds || []
     };
+
+    console.log('Submitting source data:', submitData);
 
     if (editingSource) {
       updateSourceMutation.mutate({ id: editingSource.id, data: submitData });
@@ -677,13 +732,13 @@ export default function SourcesPage() {
 
         {/* Create/Edit Modal */}
         <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-          <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto" aria-describedby="source-dialog-description">
             <DialogHeader>
               <DialogTitle>
                 {editingSource ? "Edit Source" : "Create New Source"}
               </DialogTitle>
-              <DialogDescription>
-                {editingSource ? "Update source information" : "Add a new trend data source"}
+              <DialogDescription id="source-dialog-description">
+                {editingSource ? "Update source information and tracking details" : "Add a new trend data source for manual tracking"}
               </DialogDescription>
             </DialogHeader>
             
