@@ -289,10 +289,33 @@ export default function SourcesPage() {
     },
   });
 
-  // Update source mutation
+  // Update source mutation with localStorage integration
   const updateSourceMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: SourceFormData }) => 
-      apiPatch(`/api/sources/${id}`, data),
+    mutationFn: async ({ id, data }: { id: number; data: SourceFormData }) => {
+      try {
+        // Try API first
+        return await apiPatch(`/api/sources/${id}`, data);
+      } catch (error) {
+        console.warn('API update failed, updating localStorage:', error);
+        
+        // Fallback: Update in localStorage
+        const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
+        const sourceIndex = localSources.findIndex((s: any) => s.id === id);
+        
+        if (sourceIndex !== -1) {
+          // Update the existing source
+          localSources[sourceIndex] = {
+            ...localSources[sourceIndex],
+            ...data,
+            updatedAt: new Date().toISOString()
+          };
+          localStorage.setItem('trndx-sources', JSON.stringify(localSources));
+          return { success: true };
+        } else {
+          throw new Error('Source not found in local storage');
+        }
+      }
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/sources"] });
       setIsFormOpen(false);
@@ -304,6 +327,7 @@ export default function SourcesPage() {
       });
     },
     onError: (error: any) => {
+      console.error('Update source error:', error);
       toast({
         title: "Error",
         description: error.message || "Failed to update source",
@@ -425,6 +449,8 @@ export default function SourcesPage() {
       createSourceMutation.mutate(submitData);
     }
   };
+
+
 
   const handleBulkDelete = () => {
     if (selectedSources.length === 0) return;
