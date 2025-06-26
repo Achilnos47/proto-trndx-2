@@ -1,0 +1,58 @@
+Updated Onboarding Guide for TrndX (Pop-Up Content)
+Page 1: Welcome to TrndX!
+
+Hey there, welcome to TrndX! We’re thrilled to have you on board.
+TrndX is your go-to platform for tracking trends, analyzing data, and staying ahead of the curve.
+Let’s take a quick tour to get you started. Click “Next” to learn more or “Skip” if you’re ready to dive in!
+[Visual Cue: TrndX logo or a dashboard screenshot with a friendly arrow pointing to key areas]
+Page 2: Setting Up API Keys
+
+Unlock TrndX’s full power with API keys! These connect TrndX to external data sources.
+Go to Settings > Security to add your API keys for platforms like Twitter, Google Trends, or others.
+Once set up, your keys are securely stored and masked for safety (e.g., “••••••••”).
+Why it matters: API keys let you pull real-time trend data effortlessly.
+Click “Next” to see how to track trends or “Skip” to explore on your own.
+[Visual Cue: Screenshot of Settings > Security tab with a highlighted “Add API Key” button]
+Page 3: Tracking Trends with Keywords
+
+TrndX is designed for trend tracking! Once API keys are set up, you’re ready to go.
+Head to the Dashboard or Trends page, enter a keyword or phrase (e.g., “AI tools”), and hit search.
+TrndX pulls data from various areas—like social media, news, or search trends—based on your connected APIs.
+View results in easy-to-read charts and summaries to spot what’s hot right now.
+Click “Next” to learn about managing sources or “Skip” to get started.
+[Visual Cue: Dashboard screenshot with a search bar filled with “AI tools” and sample trend graphs]
+Page 4: Using the Sources Page
+
+The Sources page is your control center for manual tracking and editing.
+Add custom sources (e.g., specific blogs, RSS feeds) to track trends beyond automated API data.
+Edit or remove sources anytime to keep your data relevant—perfect for niche topics.
+Use this to complement automated pulls and build a tailored trend library.
+Click “Next” to explore collaboration or “Skip” to finish the tour.
+[Visual Cue: Sources page screenshot with a highlighted “Add Source” button and sample list]
+Page 5: Working Together in Collaboration
+
+The Collaboration area lets you team up with others! Share insights and track trends as a group.
+Go to Collaboration to invite team members, create shared dashboards, or assign tasks (features may vary by tier).
+Work on trend analysis together—perfect for businesses, research groups, or friends.
+Keep track of updates and comments from your team in one place for seamless communication.
+Click “Next” for account customization or “Skip” to jump in.
+[Visual Cue: Collaboration page screenshot with a highlighted “Invite Team Member” button or shared dashboard mockup]
+Page 6: Personalize Your Account
+
+Make TrndX yours! Visit Settings > Profile to update your info, like username or profile picture.
+Choose your preferred theme (Light or Dark mode) in Settings > Appearance for a comfy experience.
+Check your subscription tier in Settings > Billing—upgrade to Pro or Enterprise for more features!
+Click “Next” for a quick tip on usage or “Skip” to continue.
+[Visual Cue: Settings page screenshot with Profile tab open and fields highlighted]
+Page 7: Monitor Your Usage
+
+Keep track of your activity! Head to Settings > Usage Stats to see your data.
+View how many API calls, data exports, or searches you’ve used (limits vary by tier: Free, Pro, Enterprise).
+Stay informed and upgrade if you need more power—simple and transparent.
+Click “Finish” to start using TrndX or “Skip” if you’re ready now!
+[Visual Cue: Usage Stats tab with a mock chart showing “3/5 Exports Used” in mint green #d1f4e0]
+Final Note (on all pages):
+
+Each page includes a “Next” button (styled with pink #ff5a5f for primary action) to move forward and a “Skip” button (styled with a neutral tone like #626c76) to exit the tour at any time.
+Progress indicators (e.g., “Step 3 of 7”) are shown at the bottom or top of the modal to let users know how far they’ve gone.
+On the last page, “Next” changes to “Finish” to close the modal and start using TrndX.
