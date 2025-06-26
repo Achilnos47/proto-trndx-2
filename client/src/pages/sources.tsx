@@ -157,7 +157,7 @@ export default function SourcesPage() {
     tagIds: []
   });
 
-  // Fetch sources with filtering and pagination (includes localStorage fallback)
+  // Fetch sources with localStorage integration (prioritizing local data for manual entry)
   const { data: sourcesData, isLoading } = useQuery({
     queryKey: ["/api/sources", { 
       search: searchQuery, 
@@ -169,23 +169,12 @@ export default function SourcesPage() {
       limit: pageSize 
     }],
     queryFn: async () => {
-      try {
-        const params = new URLSearchParams();
-        if (searchQuery) params.append("search", searchQuery);
-        params.append("sortBy", sortBy);
-        params.append("sortOrder", sortOrder);
-        if (typeFilter !== "all") params.append("type", typeFilter);
-        if (tagFilter !== "all") params.append("tag", tagFilter);
-        params.append("page", currentPage.toString());
-        params.append("limit", pageSize.toString());
-        return await apiGet<{ sources: Source[]; total: number }>(`/api/sources?${params.toString()}`);
-      } catch (error) {
-        console.warn('API failed, using localStorage sources:', error);
-        
-        // Fallback to localStorage sources
-        const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
-        
-        // Apply basic filtering
+      // Check localStorage first for manual sources
+      const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
+      console.log('Found localStorage sources:', localSources.length);
+      
+      // If we have local sources, use them directly (they're manual entries)
+      if (localSources.length > 0) {
         let filteredSources = localSources;
         
         if (searchQuery) {
@@ -214,6 +203,22 @@ export default function SourcesPage() {
           sources: paginatedSources,
           total: filteredSources.length
         };
+      }
+      
+      // Try API as fallback
+      try {
+        const params = new URLSearchParams();
+        if (searchQuery) params.append("search", searchQuery);
+        params.append("sortBy", sortBy);
+        params.append("sortOrder", sortOrder);
+        if (typeFilter !== "all") params.append("type", typeFilter);
+        if (tagFilter !== "all") params.append("tag", tagFilter);
+        params.append("page", currentPage.toString());
+        params.append("limit", pageSize.toString());
+        return await apiGet<{ sources: Source[]; total: number }>(`/api/sources?${params.toString()}`);
+      } catch (error) {
+        console.warn('API failed, no sources available:', error);
+        return { sources: [], total: 0 };
       }
     },
   });
@@ -463,10 +468,10 @@ export default function SourcesPage() {
   const totalSources = sourcesData?.total || 0;
   const totalPages = Math.ceil(totalSources / pageSize);
 
-  // Debug: Log current localStorage sources
+  // Debug: Check localStorage sources
   const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
-  console.log('Current localStorage sources:', localSources);
-  console.log('API sources data:', sourcesData);
+  console.log('Current localStorage sources count:', localSources.length);
+  console.log('Sources data received:', sourcesData);
 
   return (
     <div className="min-h-screen">
