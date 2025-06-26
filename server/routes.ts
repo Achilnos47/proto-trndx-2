@@ -1139,8 +1139,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = (req as any).user.userId;
       
+      logger.info('Creating source with data:', { body: req.body, userId });
+      
       // Validate required fields
       if (!req.body.name || !req.body.type) {
+        logger.error('Missing required fields:', { name: req.body.name, type: req.body.type });
         return res.status(400).json({ 
           message: "Invalid input", 
           errors: [{ code: "invalid_type", path: ["name", "type"], message: "Name and type are required" }] 
@@ -1159,6 +1162,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         tagIds: req.body.tagIds || []
       };
 
+      logger.info('Processed source data:', sourceData);
+
       const source = await storage.createSourceWithTags(sourceData);
       
       await storage.addActivity({
@@ -1170,7 +1175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(201).json(source);
     } catch (error) {
-      logger.error('Error creating source:', error);
+      logger.error('Error creating source:', { error: error.message, stack: error.stack });
       
       // Handle validation errors
       if (error instanceof Error && error.message.includes('validation')) {
