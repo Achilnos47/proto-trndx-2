@@ -1156,8 +1156,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: req.body.description || '',
         notes: req.body.notes || '',
         userId,
-        dateRangeStart: req.body.dateRangeStart ? new Date(req.body.dateRangeStart) : undefined,
-        dateRangeEnd: req.body.dateRangeEnd ? new Date(req.body.dateRangeEnd) : undefined,
+        dateRangeStart: req.body.dateRangeStart && req.body.dateRangeStart.trim() ? new Date(req.body.dateRangeStart) : undefined,
+        dateRangeEnd: req.body.dateRangeEnd && req.body.dateRangeEnd.trim() ? new Date(req.body.dateRangeEnd) : undefined,
         details: req.body.details || {},
         tagIds: req.body.tagIds || []
       };

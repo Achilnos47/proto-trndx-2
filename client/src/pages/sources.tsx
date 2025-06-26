@@ -316,8 +316,8 @@ export default function SourcesPage() {
 
     const submitData = {
       ...formData,
-      dateRangeStart: formData.dateRangeStart ? formData.dateRangeStart : undefined,
-      dateRangeEnd: formData.dateRangeEnd ? formData.dateRangeEnd : undefined,
+      dateRangeStart: formData.dateRangeStart && formData.dateRangeStart.trim() ? formData.dateRangeStart : null,
+      dateRangeEnd: formData.dateRangeEnd && formData.dateRangeEnd.trim() ? formData.dateRangeEnd : null,
     };
 
     if (editingSource) {
