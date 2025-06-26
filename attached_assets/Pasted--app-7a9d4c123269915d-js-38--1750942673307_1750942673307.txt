@@ -1,0 +1,115 @@
+_app-7a9d4c123269915d.js:38 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+_app-7a9d4c123269915d.js:38 [LaunchDarkly] LaunchDarkly client initialized
+_app-7a9d4c123269915d.js:38 Adding extension: Icon Generator Object
+TrndX:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+_app-7a9d4c123269915d.js:38 Adding extension: API Request Tester Object
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'battery'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+framework-c4d0bf17fa637a1e.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-c4d0bf17fa637a1e.js:1
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.
+workspace_iframe.html:32 Unrecognized feature: 'battery'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+frame_ant.js:2 Uncaught (in promise) AbortError: The user aborted a request.
+260744fd-c80e-4d2c-bc5e-899ee1683bfc-00-221v5yvgiki5l.worf.replit.dev/api/sources:1 
+            
+            
+           Failed to load resource: the server responded with a status of 400 (Bad Request)

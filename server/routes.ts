@@ -1138,17 +1138,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/sources", authenticateToken, async (req: Request, res: Response) => {
     try {
       const userId = (req as any).user.userId;
+      
+      // Validate required fields
+      if (!req.body.name || !req.body.type) {
+        return res.status(400).json({ 
+          message: "Invalid input", 
+          errors: [{ code: "invalid_type", path: ["name", "type"], message: "Name and type are required" }] 
+        });
+      }
+
       const sourceData = {
-        ...req.body,
+        name: req.body.name,
+        type: req.body.type,
+        description: req.body.description || '',
+        notes: req.body.notes || '',
         userId,
         dateRangeStart: req.body.dateRangeStart ? new Date(req.body.dateRangeStart) : undefined,
-        dateRangeEnd: req.body.dateRangeEnd ? new Date(req.body.dateRangeEnd) : undefined
+        dateRangeEnd: req.body.dateRangeEnd ? new Date(req.body.dateRangeEnd) : undefined,
+        details: req.body.details || {},
+        tagIds: req.body.tagIds || []
       };
 
       const source = await storage.createSourceWithTags(sourceData);
+      
+      await storage.addActivity({
+        userId,
+        type: "source_created",
+        description: `Created new source: ${source.name}`,
+        metadata: { sourceId: source.id, type: source.type },
+      });
+      
       res.status(201).json(source);
     } catch (error) {
       logger.error('Error creating source:', error);
+      
+      // Handle validation errors
+      if (error instanceof Error && error.message.includes('validation')) {
+        return res.status(400).json({ 
+          message: "Invalid input", 
+          errors: [{ code: "validation_error", message: error.message }] 
+        });
+      }
+      
       res.status(500).json({ message: "Failed to create source" });
     }
   });
