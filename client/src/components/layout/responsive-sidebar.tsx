@@ -16,6 +16,7 @@ import {
   Menu,
   X 
 } from "lucide-react";
+import { HelpDialog } from "../help/help-dialog";
 
 const navigationItems = [
   {
@@ -189,6 +190,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
         </div>
         
         <div className="flex items-center justify-end pt-2">
+          <HelpDialog />
           <Button
             variant="ghost"
             size="sm"
