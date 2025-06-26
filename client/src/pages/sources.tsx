@@ -157,7 +157,7 @@ export default function SourcesPage() {
     tagIds: []
   });
 
-  // Fetch sources with filtering and pagination
+  // Fetch sources with filtering and pagination (includes localStorage fallback)
   const { data: sourcesData, isLoading } = useQuery({
     queryKey: ["/api/sources", { 
       search: searchQuery, 
@@ -168,16 +168,53 @@ export default function SourcesPage() {
       page: currentPage, 
       limit: pageSize 
     }],
-    queryFn: () => {
-      const params = new URLSearchParams();
-      if (searchQuery) params.append("search", searchQuery);
-      params.append("sortBy", sortBy);
-      params.append("sortOrder", sortOrder);
-      if (typeFilter !== "all") params.append("type", typeFilter);
-      if (tagFilter !== "all") params.append("tag", tagFilter);
-      params.append("page", currentPage.toString());
-      params.append("limit", pageSize.toString());
-      return apiGet<{ sources: Source[]; total: number }>(`/api/sources?${params.toString()}`);
+    queryFn: async () => {
+      try {
+        const params = new URLSearchParams();
+        if (searchQuery) params.append("search", searchQuery);
+        params.append("sortBy", sortBy);
+        params.append("sortOrder", sortOrder);
+        if (typeFilter !== "all") params.append("type", typeFilter);
+        if (tagFilter !== "all") params.append("tag", tagFilter);
+        params.append("page", currentPage.toString());
+        params.append("limit", pageSize.toString());
+        return await apiGet<{ sources: Source[]; total: number }>(`/api/sources?${params.toString()}`);
+      } catch (error) {
+        console.warn('API failed, using localStorage sources:', error);
+        
+        // Fallback to localStorage sources
+        const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
+        
+        // Apply basic filtering
+        let filteredSources = localSources;
+        
+        if (searchQuery) {
+          filteredSources = filteredSources.filter((source: any) => 
+            source.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            source.description?.toLowerCase().includes(searchQuery.toLowerCase())
+          );
+        }
+        
+        if (typeFilter !== "all") {
+          filteredSources = filteredSources.filter((source: any) => source.type === typeFilter);
+        }
+        
+        // Apply sorting
+        filteredSources.sort((a: any, b: any) => {
+          const aVal = a[sortBy] || '';
+          const bVal = b[sortBy] || '';
+          return sortOrder === 'desc' ? bVal.localeCompare(aVal) : aVal.localeCompare(bVal);
+        });
+        
+        // Apply pagination
+        const start = (currentPage - 1) * pageSize;
+        const paginatedSources = filteredSources.slice(start, start + pageSize);
+        
+        return {
+          sources: paginatedSources,
+          total: filteredSources.length
+        };
+      }
     },
   });
 
@@ -214,7 +251,9 @@ export default function SourcesPage() {
       }
     },
     onSuccess: () => {
+      // Force refetch of sources data
       queryClient.invalidateQueries({ queryKey: ["/api/sources"] });
+      queryClient.refetchQueries({ queryKey: ["/api/sources"] });
       setIsFormOpen(false);
       resetForm();
       toast({
@@ -423,6 +462,11 @@ export default function SourcesPage() {
   const sources = sourcesData?.sources || [];
   const totalSources = sourcesData?.total || 0;
   const totalPages = Math.ceil(totalSources / pageSize);
+
+  // Debug: Log current localStorage sources
+  const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
+  console.log('Current localStorage sources:', localSources);
+  console.log('API sources data:', sourcesData);
 
   return (
     <div className="min-h-screen">
