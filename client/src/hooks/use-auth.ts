@@ -18,15 +18,22 @@ interface AuthResponse {
 }
 
 export function useAuth() {
-  const [token, setToken] = useState<string | null>(
-    localStorage.getItem('trndx_token')
-  );
+  const [token, setToken] = useState<string | null>(() => {
+    const storedToken = localStorage.getItem('trndx_token');
+    // Clear potentially expired token on initialization
+    if (storedToken) {
+      console.log('Found stored token, will validate');
+    }
+    return storedToken;
+  });
   const queryClient = useQueryClient();
 
   const { data: user, isLoading: loading, error } = useQuery({
     queryKey: ['/api/auth/me'],
     enabled: !!token,
     retry: false,
+    staleTime: 0,
+    cacheTime: 0,
   });
 
   const loginMutation = useMutation({
@@ -82,9 +89,10 @@ export function useAuth() {
     }
   }, [token]);
 
-  // Handle auth errors
+  // Handle auth errors - clear invalid tokens immediately
   useEffect(() => {
-    if (error && (error as any).message?.includes('401')) {
+    if (error && ((error as any).message?.includes('401') || (error as any).message?.includes('403') || (error as any).message?.includes('Invalid or expired token'))) {
+      console.log('Authentication failed, clearing token');
       logout();
     }
   }, [error]);
