@@ -47,7 +47,8 @@ export default function RealTimeActivity({
     setDisplayActivities(sorted);
   }, [activities, maxItems]);
 
-  const getActivityIcon = (type: string) => {
+  const getActivityIcon = (activity: ActivityItem) => {
+    const { type, data } = activity;
     switch (type) {
       case 'comment_added':
         return <MessageSquare className="h-4 w-4 text-blue-500" />;
@@ -58,7 +59,7 @@ export default function RealTimeActivity({
       case 'like_toggled':
         return <Heart className="h-4 w-4 text-pink-500" />;
       case 'presence_update':
-        return activity.data?.action === 'joined' 
+        return data?.action === 'joined' 
           ? <UserPlus className="h-4 w-4 text-green-500" />
           : <UserMinus className="h-4 w-4 text-gray-500" />;
       default:
@@ -183,7 +184,7 @@ export default function RealTimeActivity({
                 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    {getActivityIcon(activity.type)}
+                    {getActivityIcon(activity)}
                     <div className="text-sm text-muted-foreground">
                       {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
                     </div>

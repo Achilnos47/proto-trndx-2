@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Plus, Heart, MessageSquare, Users, Edit3, Trash2, Eye, EyeOff, Share, Settings } from "lucide-react";
+import { useWebSocket } from "@/hooks/use-websocket";
+import PresenceIndicator from "@/components/collaboration/presence-indicator";
+import RealTimeActivity from "@/components/collaboration/real-time-activity";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -71,11 +74,110 @@ export default function BoardDetailPage() {
   const [trendNotes, setTrendNotes] = useState("");
   const [inviteUsername, setInviteUsername] = useState("");
   const [inviteRole, setInviteRole] = useState("viewer");
+  const [realtimeActivities, setRealtimeActivities] = useState<any[]>([]);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const boardId = parseInt(id || "0");
+
+  // Real-time collaboration with WebSocket
+  const { isConnected, onlineUsers } = useWebSocket({
+    boardId: boardId || undefined,
+    onPresenceUpdate: (data) => {
+      console.log('Presence update:', data);
+      toast({
+        title: `${data.username} ${data.action === 'joined' ? 'joined' : 'left'} the board`,
+        duration: 3000,
+      });
+      
+      // Add to activity feed
+      setRealtimeActivities(prev => [...prev, {
+        id: `presence-${Date.now()}`,
+        type: 'presence_update',
+        user: { id: data.userId, username: data.username },
+        data,
+        timestamp: new Date().toISOString()
+      }]);
+    },
+    onCommentAdded: (data) => {
+      console.log('Comment added:', data);
+      toast({
+        title: `${data.user.username} added a comment`,
+        duration: 3000,
+      });
+      
+      // Refresh comments
+      queryClient.invalidateQueries({ queryKey: ["/api/boards", boardId, "comments"] });
+      
+      // Add to activity feed
+      setRealtimeActivities(prev => [...prev, {
+        id: `comment-${Date.now()}`,
+        type: 'comment_added',
+        user: data.user,
+        data,
+        timestamp: new Date().toISOString()
+      }]);
+    },
+    onTrendAdded: (data) => {
+      console.log('Trend added:', data);
+      toast({
+        title: `${data.addedBy.username} added a trend`,
+        description: data.trend?.name,
+        duration: 3000,
+      });
+      
+      // Refresh board trends
+      queryClient.invalidateQueries({ queryKey: ["/api/boards", boardId, "trends"] });
+      
+      // Add to activity feed
+      setRealtimeActivities(prev => [...prev, {
+        id: `trend-add-${Date.now()}`,
+        type: 'trend_added',
+        user: data.addedBy,
+        data,
+        timestamp: new Date().toISOString()
+      }]);
+    },
+    onTrendRemoved: (data) => {
+      console.log('Trend removed:', data);
+      toast({
+        title: `${data.removedBy.username} removed a trend`,
+        duration: 3000,
+      });
+      
+      // Refresh board trends
+      queryClient.invalidateQueries({ queryKey: ["/api/boards", boardId, "trends"] });
+      
+      // Add to activity feed
+      setRealtimeActivities(prev => [...prev, {
+        id: `trend-remove-${Date.now()}`,
+        type: 'trend_removed',
+        user: data.removedBy,
+        data,
+        timestamp: new Date().toISOString()
+      }]);
+    },
+    onLikeToggled: (data) => {
+      console.log('Like toggled:', data);
+      toast({
+        title: `${data.username} ${data.liked ? 'liked' : 'unliked'} the board`,
+        duration: 3000,
+      });
+      
+      // Refresh board data
+      queryClient.invalidateQueries({ queryKey: ["/api/boards", boardId] });
+      
+      // Add to activity feed
+      setRealtimeActivities(prev => [...prev, {
+        id: `like-${Date.now()}`,
+        type: 'like_toggled',
+        user: { id: data.userId, username: data.username },
+        data,
+        timestamp: new Date().toISOString()
+      }]);
+    }
+  });
 
   // Fetch board details
   const { data: board, isLoading: boardLoading, error: boardError } = useQuery({
@@ -268,11 +370,22 @@ export default function BoardDetailPage() {
           {board?.description && (
             <p className="text-muted-foreground mb-4">{board.description}</p>
           )}
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+          <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
             <span>Created {format(new Date(board?.createdAt || ''), 'PPP')}</span>
             <span>•</span>
             <span>{collaborators.length + 1} collaborator{collaborators.length !== 0 ? 's' : ''}</span>
           </div>
+          
+          {/* Real-time Presence Indicator */}
+          <PresenceIndicator onlineUsers={onlineUsers} className="mb-2" />
+          
+          {/* WebSocket Connection Status */}
+          {isConnected && (
+            <div className="flex items-center gap-2 text-xs text-green-600">
+              <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+              <span>Real-time collaboration active</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -585,6 +698,13 @@ export default function BoardDetailPage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Real-time Activity Feed */}
+          <RealTimeActivity 
+            activities={realtimeActivities}
+            maxItems={8}
+            className="mt-6"
+          />
         </div>
       </div>
     </div>
