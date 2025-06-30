@@ -299,7 +299,7 @@ export default function Notes() {
 
   return (
     <div className="min-h-screen w-full bg-background">
-      <div className="p-4 sm:p-6 max-w-full overflow-x-hidden">
+      <div className="p-4 sm:p-6 pt-20 md:pt-6 max-w-full overflow-x-hidden">
         <Header title="Notes" subtitle="Manage your quick notes and reminders" />
         
         {/* Filters and Controls */}

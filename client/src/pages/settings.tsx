@@ -163,7 +163,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <div className="container mx-auto px-4 py-8 pt-20 md:pt-8 max-w-4xl">
       <div className="flex items-center gap-3 mb-8">
         <SettingsIcon className="h-8 w-8 text-[#ff5a5f]" />
         <div>

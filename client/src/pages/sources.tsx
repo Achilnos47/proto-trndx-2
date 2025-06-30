@@ -502,7 +502,7 @@ export default function SourcesPage() {
   return (
     <div className="min-h-screen">
       <Header title="Sources" />
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-8 pt-20 md:pt-8">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">Sources</h1>

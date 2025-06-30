@@ -214,7 +214,7 @@ export default function Tags() {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6 pt-20 md:pt-6">
       <Header title="Tags" subtitle="Manage your global tags for trend organization" />
       
       {/* Statistics Cards */}
