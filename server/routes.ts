@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { hashPassword, verifyPassword, generateToken, verifyToken, extractTokenFromHeader } from "./services/auth";
 import { redditService } from "./services/reddit";
@@ -1433,5 +1434,310 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  
+  // WebSocket Server for Real-time Collaboration
+  const wss = new WebSocketServer({ 
+    server: httpServer, 
+    path: '/ws',
+    verifyClient: (info) => {
+      // Basic WebSocket connection verification
+      return true;
+    }
+  });
+
+  // Store active connections by board ID and user ID
+  const boardConnections = new Map<number, Map<number, WebSocket>>();
+  const userConnections = new Map<number, { ws: WebSocket; user: any; boardId?: number }>();
+
+  // WebSocket message types
+  interface WSMessage {
+    type: 'join_board' | 'leave_board' | 'board_update' | 'comment_added' | 'trend_added' | 'trend_removed' | 'presence_update' | 'like_toggled';
+    boardId?: number;
+    data?: any;
+    userId?: number;
+    timestamp?: string;
+  }
+
+  // Broadcast message to all users in a specific board
+  const broadcastToBoard = (boardId: number, message: WSMessage, excludeUserId?: number) => {
+    const boardUsers = boardConnections.get(boardId);
+    if (boardUsers) {
+      boardUsers.forEach((ws, userId) => {
+        if (userId !== excludeUserId && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(message));
+        }
+      });
+    }
+  };
+
+  // Handle WebSocket connections
+  wss.on('connection', (ws, req) => {
+    console.log('New WebSocket connection established');
+
+    // Parse token from query parameters for authentication
+    const url = new URL(req.url!, 'http://localhost');
+    const token = url.searchParams.get('token');
+    
+    let authenticatedUser = null;
+    if (token) {
+      const payload = verifyToken(token);
+      if (payload) {
+        authenticatedUser = payload;
+        userConnections.set(payload.userId, { ws, user: payload });
+        console.log(`User ${payload.userId} connected via WebSocket`);
+      }
+    }
+
+    ws.on('message', async (data) => {
+      try {
+        const message: WSMessage = JSON.parse(data.toString());
+        
+        if (!authenticatedUser) {
+          ws.send(JSON.stringify({ type: 'error', message: 'Authentication required' }));
+          return;
+        }
+
+        switch (message.type) {
+          case 'join_board':
+            if (message.boardId) {
+              // Verify user can access this board
+              const canAccess = await storage.canAccessBoard(message.boardId, authenticatedUser.userId);
+              if (canAccess) {
+                // Add user to board connections
+                if (!boardConnections.has(message.boardId)) {
+                  boardConnections.set(message.boardId, new Map());
+                }
+                boardConnections.get(message.boardId)!.set(authenticatedUser.userId, ws);
+                
+                // Update user connection info
+                const userConn = userConnections.get(authenticatedUser.userId);
+                if (userConn) {
+                  userConn.boardId = message.boardId;
+                }
+
+                // Broadcast presence update to other board members
+                broadcastToBoard(message.boardId, {
+                  type: 'presence_update',
+                  data: {
+                    userId: authenticatedUser.userId,
+                    username: authenticatedUser.username,
+                    action: 'joined'
+                  },
+                  timestamp: new Date().toISOString()
+                }, authenticatedUser.userId);
+
+                ws.send(JSON.stringify({ 
+                  type: 'join_board_success', 
+                  boardId: message.boardId,
+                  timestamp: new Date().toISOString()
+                }));
+              } else {
+                ws.send(JSON.stringify({ type: 'error', message: 'Access denied to board' }));
+              }
+            }
+            break;
+
+          case 'leave_board':
+            if (message.boardId && userConnections.has(authenticatedUser.userId)) {
+              // Remove user from board connections
+              const boardUsers = boardConnections.get(message.boardId);
+              if (boardUsers) {
+                boardUsers.delete(authenticatedUser.userId);
+                if (boardUsers.size === 0) {
+                  boardConnections.delete(message.boardId);
+                }
+              }
+
+              // Update user connection info
+              const userConn = userConnections.get(authenticatedUser.userId);
+              if (userConn) {
+                userConn.boardId = undefined;
+              }
+
+              // Broadcast presence update to other board members
+              broadcastToBoard(message.boardId, {
+                type: 'presence_update',
+                data: {
+                  userId: authenticatedUser.userId,
+                  username: authenticatedUser.username,
+                  action: 'left'
+                },
+                timestamp: new Date().toISOString()
+              }, authenticatedUser.userId);
+            }
+            break;
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
+        ws.send(JSON.stringify({ type: 'error', message: 'Invalid message format' }));
+      }
+    });
+
+    ws.on('close', () => {
+      if (authenticatedUser) {
+        const userConn = userConnections.get(authenticatedUser.userId);
+        if (userConn && userConn.boardId) {
+          // Broadcast user leaving the board
+          broadcastToBoard(userConn.boardId, {
+            type: 'presence_update',
+            data: {
+              userId: authenticatedUser.userId,
+              username: authenticatedUser.username,
+              action: 'disconnected'
+            },
+            timestamp: new Date().toISOString()
+          }, authenticatedUser.userId);
+
+          // Remove from board connections
+          const boardUsers = boardConnections.get(userConn.boardId);
+          if (boardUsers) {
+            boardUsers.delete(authenticatedUser.userId);
+            if (boardUsers.size === 0) {
+              boardConnections.delete(userConn.boardId);
+            }
+          }
+        }
+        
+        userConnections.delete(authenticatedUser.userId);
+        console.log(`User ${authenticatedUser.userId} disconnected from WebSocket`);
+      }
+    });
+
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+    });
+  });
+
+  // Enhanced collaboration API endpoints with real-time broadcasting
+  
+  // Real-time board comment creation
+  app.post("/api/boards/:boardId/comments", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.boardId);
+      const userId = (req as any).user.userId;
+      
+      const comment = await storage.createBoardComment({
+        boardId,
+        userId,
+        content: req.body.content
+      });
+
+      // Broadcast new comment to all board members
+      broadcastToBoard(boardId, {
+        type: 'comment_added',
+        data: {
+          comment,
+          user: { 
+            id: userId, 
+            username: (req as any).user.username 
+          }
+        },
+        timestamp: new Date().toISOString()
+      });
+
+      res.status(201).json(comment);
+    } catch (error) {
+      logger.error("Error creating board comment:", error);
+      res.status(500).json({ message: "Failed to create comment" });
+    }
+  });
+
+  // Real-time trend addition to board
+  app.post("/api/boards/:boardId/trends", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.boardId);
+      const userId = (req as any).user.userId;
+      
+      const boardTrend = await storage.addTrendToBoard({
+        boardId,
+        trendId: req.body.trendId,
+        notes: req.body.notes
+      });
+
+      // Get trend details for broadcasting
+      const trend = await storage.getTrend(req.body.trendId);
+
+      // Broadcast trend addition to all board members
+      broadcastToBoard(boardId, {
+        type: 'trend_added',
+        data: {
+          boardTrend,
+          trend,
+          addedBy: {
+            id: userId,
+            username: (req as any).user.username
+          }
+        },
+        timestamp: new Date().toISOString()
+      });
+
+      res.status(201).json(boardTrend);
+    } catch (error) {
+      logger.error("Error adding trend to board:", error);
+      res.status(500).json({ message: "Failed to add trend to board" });
+    }
+  });
+
+  // Real-time trend removal from board
+  app.delete("/api/boards/:boardId/trends/:trendId", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.boardId);
+      const trendId = parseInt(req.params.trendId);
+      const userId = (req as any).user.userId;
+      
+      const removed = await storage.removeTrendFromBoard(boardId, trendId);
+      
+      if (removed) {
+        // Broadcast trend removal to all board members
+        broadcastToBoard(boardId, {
+          type: 'trend_removed',
+          data: {
+            trendId,
+            removedBy: {
+              id: userId,
+              username: (req as any).user.username
+            }
+          },
+          timestamp: new Date().toISOString()
+        });
+
+        res.json({ message: "Trend removed from board" });
+      } else {
+        res.status(404).json({ message: "Trend not found on board" });
+      }
+    } catch (error) {
+      logger.error("Error removing trend from board:", error);
+      res.status(500).json({ message: "Failed to remove trend from board" });
+    }
+  });
+
+  // Real-time board like toggling
+  app.post("/api/boards/:boardId/like", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const boardId = parseInt(req.params.boardId);
+      const userId = (req as any).user.userId;
+      
+      const result = await storage.toggleBoardLike(boardId, userId);
+
+      // Broadcast like toggle to all board members
+      broadcastToBoard(boardId, {
+        type: 'like_toggled',
+        data: {
+          liked: result.liked,
+          userId,
+          username: (req as any).user.username
+        },
+        timestamp: new Date().toISOString()
+      });
+
+      res.json(result);
+    } catch (error) {
+      logger.error("Error toggling board like:", error);
+      res.status(500).json({ message: "Failed to toggle board like" });
+    }
+  });
+
+  console.log('WebSocket server initialized for real-time collaboration');
+  
   return httpServer;
 }
