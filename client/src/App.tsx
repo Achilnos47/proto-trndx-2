@@ -29,13 +29,13 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   
   return (
-    <div className="min-h-screen w-full bg-background overflow-x-hidden flex">
+    <div className="min-h-screen w-full bg-background overflow-x-hidden flex flex-col md:flex-row">
       {/* Responsive sidebar component handles mobile/desktop logic */}
       <ResponsiveSidebar isOpen={isSidebarOpen} onToggle={toggleSidebar} />
       
       {/* Main content area */}
-      <main className="flex-1 w-full overflow-x-hidden">
-        <div className="w-full h-full max-w-full overflow-x-hidden">
+      <main className="flex-1 w-full overflow-x-hidden pt-0 md:pt-0">
+        <div className="w-full h-full max-w-full overflow-x-hidden min-h-screen md:min-h-0">
           {children}
         </div>
       </main>

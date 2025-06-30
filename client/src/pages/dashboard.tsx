@@ -13,7 +13,7 @@ import FloatingActionButton from '@/components/ui/floating-action-button';
 export default function Dashboard() {
   return (
     <div className="min-h-screen w-full overflow-x-hidden">
-      <div className="max-w-7xl mx-auto p-6">
+      <div className="max-w-7xl mx-auto p-6 pt-20 md:pt-6">
         <Header 
           title="Dashboard" 
           subtitle="Welcome back! Here's your trend analysis overview."

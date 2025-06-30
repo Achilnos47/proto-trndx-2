@@ -87,9 +87,9 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
   // Close sidebar when navigating on mobile
   useEffect(() => {
     if (isMobile && isOpen) {
-      onToggle();
+      setTimeout(() => onToggle(), 100); // Small delay to ensure navigation completes
     }
-  }, [location]);
+  }, [location, isMobile, isOpen, onToggle]);
 
   // Handle escape key to close sidebar and prevent body scroll when open
   useEffect(() => {
@@ -263,7 +263,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
         transition-transform duration-300 ease-in-out
         ${isMobile ? 'z-50' : 'z-auto'}
         ${isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'}
-        ${isMobile ? '' : 'hidden md:flex'}
+        ${isMobile ? 'absolute' : 'hidden md:flex'}
         flex-shrink-0
         shadow-lg
       `}>
