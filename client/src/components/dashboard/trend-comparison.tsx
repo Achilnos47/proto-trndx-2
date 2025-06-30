@@ -91,34 +91,74 @@ export default function TrendComparison() {
 
             {/* Comparison Chart */}
             {selectedTrends.length > 0 && (
-              <div className="h-64 w-full overflow-hidden">
+              <div className="h-72 w-full overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <BarChart data={comparisonData} barCategoryGap="20%" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
+                  <BarChart 
+                    data={comparisonData} 
+                    barCategoryGap="20%" 
+                    margin={{ top: 20, right: 30, left: 40, bottom: 40 }}
+                    maxBarSize={selectedTrends.length > 2 ? 40 : 60}
+                  >
+                    <CartesianGrid 
+                      strokeDasharray="2 2" 
+                      stroke="hsl(var(--border))" 
+                      strokeOpacity={0.3}
+                      horizontal={true}
+                      vertical={false}
+                    />
                     <XAxis 
                       dataKey="week" 
-                      stroke="#9ca3af"
-                      fontSize={12}
+                      stroke="hsl(var(--muted-foreground))"
+                      fontSize={11}
+                      tickLine={false}
+                      axisLine={false}
                     />
                     <YAxis 
-                      stroke="#9ca3af"
-                      fontSize={12}
+                      stroke="hsl(var(--muted-foreground))"
+                      fontSize={11}
+                      allowDecimals={false}
+                      tickLine={false}
+                      axisLine={false}
                     />
                     <Tooltip 
                       contentStyle={{
-                        backgroundColor: 'rgba(26, 30, 63, 0.9)',
-                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
                         borderRadius: '8px',
-                        color: '#ffffff',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                        color: 'hsl(var(--card-foreground))',
+                        fontSize: '13px',
+                        padding: '12px',
+                      }}
+                      labelStyle={{
+                        color: 'hsl(var(--card-foreground))',
+                        fontWeight: '600',
+                        marginBottom: '4px',
+                      }}
+                      formatter={(value: any, name: any) => [
+                        <span key="value" style={{ fontWeight: '600' }}>
+                          {value} mentions
+                        </span>, 
+                        name
+                      ]}
+                      cursor={{ fill: 'rgba(0,0,0,0.05)' }}
+                    />
+                    <Legend 
+                      wrapperStyle={{ 
+                        fontSize: '11px',
+                        paddingTop: '10px',
+                        color: 'hsl(var(--card-foreground))'
                       }}
                     />
-                    <Legend />
                     {selectedTrends.map((trend: any, index: number) => (
                       <Bar
                         key={trend.id}
                         dataKey={trend.name}
                         fill={index === 0 ? '#d1fe00' : '#ff5a5f'}
+                        fillOpacity={0.8}
                         radius={[4, 4, 0, 0]}
+                        stroke="hsl(var(--border))"
+                        strokeWidth={0.5}
                       />
                     ))}
                   </BarChart>

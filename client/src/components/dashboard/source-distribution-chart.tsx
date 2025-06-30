@@ -116,9 +116,16 @@ export default function SourceDistributionChart() {
     if (active && payload && payload.length) {
       const data = payload[0].payload;
       return (
-        <div className="bg-popover border border-border rounded-lg p-3 shadow-lg">
-          <p className="text-popover-foreground font-medium">{data.type}</p>
-          <p className="text-muted-foreground">
+        <div className="bg-card border border-border rounded-lg p-3 shadow-lg" style={{
+          backgroundColor: 'hsl(var(--card))',
+          color: 'hsl(var(--card-foreground))',
+          fontSize: '13px',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+        }}>
+          <p className="font-semibold mb-1" style={{ color: 'hsl(var(--card-foreground))' }}>
+            {data.type} Sources
+          </p>
+          <p style={{ color: 'hsl(var(--muted-foreground))' }}>
             {data.count} sources ({data.percentage}%)
           </p>
         </div>
@@ -134,27 +141,43 @@ export default function SourceDistributionChart() {
         <p className="text-muted-foreground text-sm">Breakdown of your source types</p>
       </CardHeader>
       <CardContent className="p-6 flex-1 flex flex-col min-h-0">
-        <div className="flex-1 w-full overflow-hidden min-h-[280px]">
+        <div className="flex-1 w-full overflow-hidden min-h-[320px]">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-            <PieChart margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
+            <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
               <Pie
                 data={sourceData}
                 cx="50%"
-                cy="50%"
+                cy="45%"
                 labelLine={false}
-                label={({ type, percentage }) => `${type}: ${percentage}%`}
-                outerRadius={70}
+                label={sourceData.length <= 5 ? ({ type, percentage }) => `${percentage}%` : false}
+                outerRadius="65%"
+                innerRadius="25%"
                 fill="#8884d8"
                 dataKey="count"
+                stroke="hsl(var(--border))"
+                strokeWidth={1}
               >
                 {sourceData.map((entry: any, index: number) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell 
+                    key={`cell-${index}`} 
+                    fill={COLORS[index % COLORS.length]}
+                    fillOpacity={0.8}
+                  />
                 ))}
               </Pie>
               <Tooltip content={<CustomTooltip />} />
               <Legend 
-                formatter={(value, entry) => `${value} (${(entry.payload as any).count})`}
-                wrapperStyle={{ fontSize: '12px' }}
+                formatter={(value, entry) => (
+                  <span style={{ fontSize: '11px', color: 'hsl(var(--card-foreground))' }}>
+                    {value} ({(entry.payload as any).count})
+                  </span>
+                )}
+                wrapperStyle={{ 
+                  fontSize: '11px',
+                  paddingTop: '10px',
+                  color: 'hsl(var(--card-foreground))'
+                }}
+                iconSize={8}
               />
             </PieChart>
           </ResponsiveContainer>

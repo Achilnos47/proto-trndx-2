@@ -120,34 +120,72 @@ export default function TagUsageChart() {
         <p className="text-muted-foreground text-sm">Your most used tags across trends and sources</p>
       </CardHeader>
       <CardContent className="p-6 flex-1 flex flex-col min-h-0">
-        <div className="flex-1 w-full overflow-hidden min-h-[280px]">
+        <div className="flex-1 w-full overflow-hidden min-h-[320px]">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-            <BarChart data={tagUsage} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <BarChart 
+              data={tagUsage} 
+              margin={{ top: 20, right: 30, left: 40, bottom: 80 }}
+              maxBarSize={tagUsage.length > 10 ? 40 : tagUsage.length > 5 ? 60 : 80}
+            >
+              <CartesianGrid 
+                strokeDasharray="2 2" 
+                stroke="hsl(var(--border))" 
+                strokeOpacity={0.3}
+                horizontal={true}
+                vertical={false}
+              />
               <XAxis 
                 dataKey="name" 
                 stroke="hsl(var(--muted-foreground))"
-                fontSize={12}
-                angle={-45}
-                textAnchor="end"
-                height={60}
+                fontSize={11}
+                angle={tagUsage.length > 8 ? -45 : 0}
+                textAnchor={tagUsage.length > 8 ? "end" : "middle"}
+                height={tagUsage.length > 8 ? 80 : 60}
+                interval={0}
               />
               <YAxis 
                 stroke="hsl(var(--muted-foreground))"
-                fontSize={12}
+                fontSize={11}
+                allowDecimals={false}
+                tickLine={false}
+                axisLine={false}
               />
               <Tooltip 
                 contentStyle={{
-                  backgroundColor: 'hsl(var(--popover))',
+                  backgroundColor: 'hsl(var(--card))',
                   border: '1px solid hsl(var(--border))',
                   borderRadius: '8px',
-                  color: 'hsl(var(--popover-foreground))',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                  color: 'hsl(var(--card-foreground))',
+                  fontSize: '13px',
+                  padding: '12px',
                 }}
-                formatter={(value, name) => [value, 'Usage Count']}
+                labelStyle={{
+                  color: 'hsl(var(--card-foreground))',
+                  fontWeight: '600',
+                  marginBottom: '4px',
+                }}
+                formatter={(value: any, name: any, props: any) => [
+                  <span key="value" style={{ color: props.payload.color, fontWeight: '600' }}>
+                    {value} uses
+                  </span>, 
+                  ''
+                ]}
+                labelFormatter={(label) => `Tag: ${label}`}
+                cursor={{ fill: 'rgba(0,0,0,0.05)' }}
               />
-              <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+              <Bar 
+                dataKey="count" 
+                radius={[4, 4, 0, 0]}
+                stroke="hsl(var(--border))"
+                strokeWidth={0.5}
+              >
                 {tagUsage.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
+                  <Cell 
+                    key={`cell-${index}`} 
+                    fill={entry.color}
+                    fillOpacity={0.8}
+                  />
                 ))}
               </Bar>
             </BarChart>

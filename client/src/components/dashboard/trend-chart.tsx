@@ -75,38 +75,81 @@ export default function TrendChart() {
         </div>
       </CardHeader>
       <CardContent className="p-6 flex-1 flex flex-col min-h-0">
-        <div className="flex-1 w-full overflow-hidden min-h-[320px]">
+        <div className="flex-1 w-full overflow-hidden min-h-[360px]">
           {chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <LineChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <LineChart data={chartData} margin={{ top: 20, right: 30, left: 40, bottom: 60 }}>
+                <CartesianGrid 
+                  strokeDasharray="2 2" 
+                  stroke="hsl(var(--border))" 
+                  strokeOpacity={0.3}
+                  horizontal={true}
+                  vertical={false}
+                />
                 <XAxis 
                   dataKey="month" 
                   stroke="hsl(var(--muted-foreground))"
-                  fontSize={12}
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
                 />
                 <YAxis 
                   stroke="hsl(var(--muted-foreground))"
-                  fontSize={12}
+                  fontSize={11}
+                  allowDecimals={false}
+                  tickLine={false}
+                  axisLine={false}
                 />
                 <Tooltip 
                   contentStyle={{
-                    backgroundColor: 'hsl(var(--popover))',
+                    backgroundColor: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--border))',
                     borderRadius: '8px',
-                    color: 'hsl(var(--popover-foreground))',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                    color: 'hsl(var(--card-foreground))',
+                    fontSize: '13px',
+                    padding: '12px',
+                  }}
+                  labelStyle={{
+                    color: 'hsl(var(--card-foreground))',
+                    fontWeight: '600',
+                    marginBottom: '4px',
+                  }}
+                  formatter={(value: any, name: any) => [
+                    <span key="value" style={{ fontWeight: '600' }}>
+                      {value} mentions
+                    </span>, 
+                    name
+                  ]}
+                  cursor={{ stroke: 'hsl(var(--border))', strokeWidth: 1, strokeDasharray: '4 4' }}
+                />
+                <Legend 
+                  wrapperStyle={{ 
+                    fontSize: '11px',
+                    paddingTop: '15px',
+                    color: 'hsl(var(--card-foreground))'
                   }}
                 />
-                <Legend />
                 {topTrends.slice(0, 2).map((trend, index) => (
                   <Line
                     key={trend.id}
                     type="monotone"
                     dataKey={trend.name}
-                    stroke={index === 0 ? '#ff5a5f' : '#d1f4e0'}
-                    strokeWidth={3}
-                    dot={{ fill: index === 0 ? '#ff5a5f' : '#d1f4e0', strokeWidth: 2, r: 4 }}
-                    activeDot={{ r: 6, stroke: index === 0 ? '#ff5a5f' : '#d1f4e0', strokeWidth: 2 }}
+                    stroke={index === 0 ? '#ff5a5f' : '#4ecdc4'}
+                    strokeWidth={2.5}
+                    dot={{ 
+                      fill: index === 0 ? '#ff5a5f' : '#4ecdc4', 
+                      strokeWidth: 2, 
+                      r: 3,
+                      fillOpacity: 0.8 
+                    }}
+                    activeDot={{ 
+                      r: 5, 
+                      stroke: index === 0 ? '#ff5a5f' : '#4ecdc4', 
+                      strokeWidth: 2,
+                      fill: 'white',
+                      strokeOpacity: 1
+                    }}
                   />
                 ))}
               </LineChart>
