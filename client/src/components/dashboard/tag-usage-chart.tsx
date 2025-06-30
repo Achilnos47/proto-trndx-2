@@ -1,11 +1,84 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { useState, useEffect } from 'react';
 
 export default function TagUsageChart() {
-  const { data: tagUsage = [], isLoading } = useQuery({
+  const [localTagUsage, setLocalTagUsage] = useState<Array<{ name: string; count: number; color: string }>>([]);
+  
+  const { data: dbTagUsage = [], isLoading } = useQuery({
     queryKey: ['/api/dashboard/tag-usage'],
   });
+
+  const { data: allTags = [] } = useQuery({
+    queryKey: ['/api/tags'],
+  });
+
+  // Calculate tag usage from localStorage sources
+  useEffect(() => {
+    const calculateLocalTagUsage = () => {
+      try {
+        const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
+        console.log('Calculating tag usage from local sources:', localSources);
+        
+        const tagCounts = new Map();
+        
+        localSources.forEach((source: any) => {
+          if (source.tagIds && Array.isArray(source.tagIds)) {
+            source.tagIds.forEach((tagId: number) => {
+              const tag = (allTags as any[]).find((t: any) => t.id === tagId);
+              if (tag) {
+                const current = tagCounts.get(tag.name) || { name: tag.name, color: tag.color, count: 0 };
+                tagCounts.set(tag.name, { ...current, count: current.count + 1 });
+              }
+            });
+          }
+        });
+        
+        const localUsage = Array.from(tagCounts.values()).sort((a, b) => b.count - a.count);
+        console.log('Local tag usage calculated:', localUsage);
+        setLocalTagUsage(localUsage);
+      } catch (error) {
+        console.error('Error calculating local tag usage:', error);
+        setLocalTagUsage([]);
+      }
+    };
+
+    if ((allTags as any[]).length > 0) {
+      calculateLocalTagUsage();
+    }
+  }, [allTags]);
+
+  // Combine database and localStorage tag usage
+  const combinedTagUsage = () => {
+    if (localTagUsage.length === 0 && dbTagUsage.length === 0) {
+      return [];
+    }
+    
+    const combined = new Map();
+    
+    // Add database usage
+    dbTagUsage.forEach((tag: any) => {
+      combined.set(tag.name, tag);
+    });
+    
+    // Add or merge localStorage usage
+    localTagUsage.forEach((tag) => {
+      if (combined.has(tag.name)) {
+        const existing = combined.get(tag.name);
+        combined.set(tag.name, {
+          ...existing,
+          count: existing.count + tag.count
+        });
+      } else {
+        combined.set(tag.name, tag);
+      }
+    });
+    
+    return Array.from(combined.values()).sort((a, b) => b.count - a.count);
+  };
+
+  const tagUsage = combinedTagUsage();
 
   if (isLoading) {
     return (

@@ -1,13 +1,83 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import { useState, useEffect } from 'react';
 
 const COLORS = ['#ff5a5f', '#d1f4e0', '#1a1e3f', '#ff6b9d', '#4ecdc4', '#8b5cf6', '#06b6d4', '#f59e0b', '#10b981', '#6366f1', '#ec4899'];
 
 export default function SourceDistributionChart() {
-  const { data: sourceData = [], isLoading } = useQuery({
+  const [localSourceData, setLocalSourceData] = useState<Array<{ type: string; count: number; percentage: number }>>([]);
+  
+  const { data: dbSourceData = [], isLoading } = useQuery({
     queryKey: ['/api/dashboard/source-distribution'],
   });
+
+  // Calculate source distribution from localStorage
+  useEffect(() => {
+    const calculateLocalSourceDistribution = () => {
+      try {
+        const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
+        console.log('Calculating source distribution from local sources:', localSources);
+        
+        const typeCount = new Map();
+        let total = 0;
+        
+        localSources.forEach((source: any) => {
+          const type = source.type || 'Unknown';
+          typeCount.set(type, (typeCount.get(type) || 0) + 1);
+          total++;
+        });
+        
+        const distribution = Array.from(typeCount.entries()).map(([type, count]) => ({
+          type,
+          count,
+          percentage: Math.round((count / total) * 100)
+        }));
+        
+        console.log('Local source distribution calculated:', distribution);
+        setLocalSourceData(distribution);
+      } catch (error) {
+        console.error('Error calculating local source distribution:', error);
+        setLocalSourceData([]);
+      }
+    };
+
+    calculateLocalSourceDistribution();
+  }, []);
+
+  // Combine database and localStorage source data
+  const combinedSourceData = () => {
+    if (localSourceData.length === 0 && dbSourceData.length === 0) {
+      return [];
+    }
+    
+    const combined = new Map();
+    
+    // Add database data
+    dbSourceData.forEach((source: any) => {
+      combined.set(source.type, source);
+    });
+    
+    // Add or merge localStorage data
+    localSourceData.forEach((source) => {
+      if (combined.has(source.type)) {
+        const existing = combined.get(source.type);
+        const newCount = existing.count + source.count;
+        const newPercentage = Math.round((newCount / (localSourceData.reduce((sum, s) => sum + s.count, 0) + dbSourceData.reduce((sum: number, s: any) => sum + s.count, 0))) * 100);
+        combined.set(source.type, {
+          ...existing,
+          count: newCount,
+          percentage: newPercentage
+        });
+      } else {
+        combined.set(source.type, source);
+      }
+    });
+    
+    return Array.from(combined.values());
+  };
+
+  const sourceData = combinedSourceData();
 
   if (isLoading) {
     return (
