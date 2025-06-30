@@ -121,11 +121,12 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
   const renderSidebarContent = () => (
     <>
       {/* Branding section */}
-      <div className="flex items-center justify-between p-4 border-b border-sidebar-border text-[#ff5a5f] bg-[#1a1e3f]">
+      <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-white">
         <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-lg from-vibrant-red to-bright-yellow flex items-center justify-center bg-[#1a1e3f]">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-[#ff5a5f] to-[#4ecdc4] flex items-center justify-center">
+            <span className="text-xs font-bold text-white">TX</span>
           </div>
-          <span className="text-lg font-bold gradient-text text-[#ff5a5f] bg-[#1a1e3f]">TrndX</span>
+          <span className="text-lg font-bold text-[#1a1e3f]">TrndX</span>
         </div>
         {/* Close button - only visible on mobile */}
         {isMobile && (
@@ -133,7 +134,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
             variant="ghost"
             size="icon"
             onClick={onToggle}
-            className="h-8 w-8 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow md:hidden"
+            className="h-8 w-8 hover:bg-gray-100 text-[#1a1e3f] md:hidden"
             aria-label="Close Sidebar"
           >
             <X className="h-4 w-4" />
@@ -142,7 +143,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
       </div>
 
       {/* Main navigation */}
-      <div className="flex-1 overflow-y-auto bg-[#1a1e3f] text-[#ff5a5f]">
+      <div className="flex-1 overflow-y-auto bg-white">
         <div className="p-4 space-y-2">
           {navigationItems.map((item) => {
             const isActive = location === item.path;
@@ -154,7 +155,7 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
                 variant="ghost"
                 asChild={!item.disabled}
                 className={`w-full justify-start px-4 py-3 h-auto ${
-                  isActive ? 'bg-sidebar-accent' : 'hover:bg-sidebar-accent'
+                  isActive ? 'bg-[#ff5a5f]/10 text-[#ff5a5f]' : 'hover:bg-gray-50 text-[#1a1e3f]'
                 } ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                 disabled={item.disabled}
               >
@@ -164,9 +165,13 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
                     <span className="text-sm font-medium">{item.name}</span>
                   </div>
                 ) : (
-                  <Link href={item.path} className="flex items-center space-x-3 w-full text-[#cff2de] group">
-                    <IconComponent className="h-5 w-5 group-hover:text-[#ff5a5f] transition-colors" />
-                    <span className="text-sm font-medium group-hover:text-[#ff5a5f] transition-colors">{item.name}</span>
+                  <Link href={item.path} className="flex items-center space-x-3 w-full group">
+                    <IconComponent className={`h-5 w-5 transition-colors ${
+                      isActive ? 'text-[#ff5a5f]' : 'text-[#1a1e3f] group-hover:text-[#ff5a5f]'
+                    }`} />
+                    <span className={`text-sm font-medium transition-colors ${
+                      isActive ? 'text-[#ff5a5f]' : 'text-[#1a1e3f] group-hover:text-[#ff5a5f]'
+                    }`}>{item.name}</span>
                   </Link>
                 )}
               </Button>
@@ -176,16 +181,16 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
       </div>
 
       {/* Bottom section */}
-      <div className="border-t border-sidebar-border p-4 space-y-2 bg-[#1a1e3f] text-[#ff5a5f]">
-        <div className="flex items-center space-x-3 text-sm text-muted-foreground">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
-            <span className="text-xs font-bold text-[#bd4956]">
+      <div className="border-t border-gray-200 p-4 space-y-2 bg-white">
+        <div className="flex items-center space-x-3 text-sm">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#ff5a5f] to-[#4ecdc4] flex items-center justify-center">
+            <span className="text-xs font-bold text-white">
               {user?.username?.charAt(0).toUpperCase() || 'U'}
             </span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate text-[#ff5a5f]">{user?.username}</p>
-            <p className="text-xs truncate text-[#c5e6d5]">{user?.email}</p>
+            <p className="text-sm font-medium truncate text-[#1a1e3f]">{user?.username}</p>
+            <p className="text-xs truncate text-gray-500">{user?.email}</p>
           </div>
         </div>
         
@@ -195,21 +200,21 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
             variant="ghost"
             size="sm"
             onClick={() => logout()}
-            className="hover:text-foreground text-[#d1f4e0]"
+            className="hover:bg-gray-50 text-[#1a1e3f]"
           >
             <LogOut className="h-4 w-4 mr-2" />
             Logout
           </Button>
         </div>
 
-        <div className="text-xs text-muted-foreground pt-2 border-t border-sidebar-border">
-          <div className="flex justify-between">
-            <span className="text-[#d1f4e0]">Active Trends:</span>
-            <span className="text-[#d1f4e0]">{stats ? (stats as any).activeTrends || 0 : 0}</span>
+        <div className="text-xs pt-2 border-t border-gray-200">
+          <div className="flex justify-between text-gray-600">
+            <span>Active Trends:</span>
+            <span className="font-medium">{stats ? (stats as any).activeTrends || 0 : 0}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-[#d1f4e0]">Sources:</span>
-            <span className="text-[#d1f4e0]">{stats ? (stats as any).activeSources || 0 : 0}</span>
+          <div className="flex justify-between text-gray-600">
+            <span>Sources:</span>
+            <span className="font-medium">{stats ? (stats as any).activeSources || 0 : 0}</span>
           </div>
         </div>
       </div>
@@ -219,42 +224,48 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
   return (
     <>
       {/* Mobile Header - Always visible on mobile */}
-      <header className="flex md:hidden items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onToggle}
-          className="h-10 w-10 hover:bg-sidebar-accent focus:ring-2 focus:ring-bright-yellow text-[#ff5a5f] bg-[#ffffff1a]"
-          aria-label={isOpen ? "Close Sidebar" : "Open Sidebar"}
-          aria-expanded={isOpen}
-        >
-          {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </Button>
-        
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-vibrant-red to-bright-yellow flex items-center justify-center">
+      <header className="block md:hidden w-full bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+        <div className="flex items-center justify-between p-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggle}
+            className="h-10 w-10 hover:bg-gray-100 border border-gray-200 text-[#1a1e3f]"
+            aria-label={isOpen ? "Close Sidebar" : "Open Sidebar"}
+            aria-expanded={isOpen}
+          >
+            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
+          
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-[#ff5a5f] to-[#4ecdc4] flex items-center justify-center">
+              <span className="text-xs font-bold text-white">TX</span>
+            </div>
+            <span className="text-lg font-bold text-[#1a1e3f]">TrndX</span>
           </div>
-          <span className="text-lg font-bold gradient-text">TrndX</span>
+          
+          <div className="w-10" />
         </div>
-        
-        <div className="w-10" />
       </header>
       {/* Mobile Overlay */}
       {isMobile && isOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 z-40"
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
           onClick={onToggle}
         />
       )}
+      
       {/* Sidebar - Mobile overlay or Desktop static */}
       <nav className={`
         ${isMobile ? 'fixed' : 'relative'} 
-        ${isMobile ? 'top-0 left-0' : ''} w-64 h-screen flex flex-col bg-sidebar border-r border-sidebar-border
+        ${isMobile ? 'top-0 left-0' : ''} 
+        w-64 h-screen flex flex-col bg-white border-r border-gray-200
         transition-transform duration-300 ease-in-out
         ${isMobile ? 'z-50' : 'z-auto'}
         ${isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'}
         ${isMobile ? '' : 'hidden md:flex'}
         flex-shrink-0
+        shadow-lg
       `}>
         {renderSidebarContent()}
       </nav>
