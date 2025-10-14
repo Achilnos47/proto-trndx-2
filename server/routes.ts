@@ -525,42 +525,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Sources routes
-  app.get("/api/sources", authenticateToken, async (req: Request, res: Response) => {
-    try {
-      const userId = (req as any).user.userId;
-      const sources = await storage.getSources(userId);
-      res.json(sources);
-    } catch (error) {
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.post("/api/sources", authenticateToken, async (req: Request, res: Response) => {
-    try {
-      const userId = (req as any).user.userId;
-      const sourceData = insertSourceSchema.parse(req.body);
-      
-      const source = await storage.createSource({
-        ...sourceData,
-        userId,
-      });
-
-      await storage.addActivity({
-        userId,
-        type: "source_created",
-        description: `Added new source: ${source.name}`,
-        metadata: { sourceId: source.id, type: source.type },
-      });
-
-      res.json(source);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid input", errors: error.errors });
-      }
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
+  // Note: Enhanced Sources API endpoints are defined later in the file (lines ~1100+)
 
   // Notifications routes
   app.get("/api/notifications", authenticateToken, async (req: Request, res: Response) => {

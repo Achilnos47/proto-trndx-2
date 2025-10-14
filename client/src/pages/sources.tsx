@@ -157,7 +157,7 @@ export default function SourcesPage() {
     tagIds: []
   });
 
-  // Fetch sources with localStorage integration (prioritizing local data for manual entry)
+  // Fetch sources from database API
   const { data: sourcesData, isLoading } = useQuery({
     queryKey: ["/api/sources", { 
       search: searchQuery, 
@@ -169,57 +169,15 @@ export default function SourcesPage() {
       limit: pageSize 
     }],
     queryFn: async () => {
-      // Check localStorage first for manual sources
-      const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
-      console.log('Found localStorage sources:', localSources.length);
-      
-      // If we have local sources, use them directly (they're manual entries)
-      if (localSources.length > 0) {
-        let filteredSources = localSources;
-        
-        if (searchQuery) {
-          filteredSources = filteredSources.filter((source: any) => 
-            source.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            source.description?.toLowerCase().includes(searchQuery.toLowerCase())
-          );
-        }
-        
-        if (typeFilter !== "all") {
-          filteredSources = filteredSources.filter((source: any) => source.type === typeFilter);
-        }
-        
-        // Apply sorting
-        filteredSources.sort((a: any, b: any) => {
-          const aVal = a[sortBy] || '';
-          const bVal = b[sortBy] || '';
-          return sortOrder === 'desc' ? bVal.localeCompare(aVal) : aVal.localeCompare(bVal);
-        });
-        
-        // Apply pagination
-        const start = (currentPage - 1) * pageSize;
-        const paginatedSources = filteredSources.slice(start, start + pageSize);
-        
-        return {
-          sources: paginatedSources,
-          total: filteredSources.length
-        };
-      }
-      
-      // Try API as fallback
-      try {
-        const params = new URLSearchParams();
-        if (searchQuery) params.append("search", searchQuery);
-        params.append("sortBy", sortBy);
-        params.append("sortOrder", sortOrder);
-        if (typeFilter !== "all") params.append("type", typeFilter);
-        if (tagFilter !== "all") params.append("tag", tagFilter);
-        params.append("page", currentPage.toString());
-        params.append("limit", pageSize.toString());
-        return await apiGet<{ sources: Source[]; total: number }>(`/api/sources?${params.toString()}`);
-      } catch (error) {
-        console.warn('API failed, no sources available:', error);
-        return { sources: [], total: 0 };
-      }
+      const params = new URLSearchParams();
+      if (searchQuery) params.append("search", searchQuery);
+      params.append("sortBy", sortBy);
+      params.append("sortOrder", sortOrder);
+      if (typeFilter !== "all") params.append("type", typeFilter);
+      if (tagFilter !== "all") params.append("tag", tagFilter);
+      params.append("page", currentPage.toString());
+      params.append("limit", pageSize.toString());
+      return await apiGet<{ sources: Source[]; total: number }>(`/api/sources?${params.toString()}`);
     },
   });
 
@@ -229,31 +187,11 @@ export default function SourcesPage() {
     queryFn: () => apiGet<Tag[]>("/api/tags")
   });
 
-  // Create source mutation with localStorage fallback
+  // Create source mutation
   const createSourceMutation = useMutation({
     mutationFn: async (sourceData: SourceFormData) => {
       console.log('Creating source with data:', sourceData);
-      try {
-        return await apiPost("/api/sources", sourceData);
-      } catch (error) {
-        console.warn('API failed, using localStorage fallback:', error);
-        
-        // Fallback to localStorage for manual source tracking
-        const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
-        const newSource = {
-          id: Date.now(), // Simple ID generation for local storage
-          ...sourceData,
-          dateEntered: new Date().toISOString(),
-          isActive: true,
-          createdAt: new Date().toISOString(),
-          userId: 1 // Placeholder for local storage
-        };
-        
-        localSources.push(newSource);
-        localStorage.setItem('trndx-sources', JSON.stringify(localSources));
-        
-        return newSource;
-      }
+      return await apiPost("/api/sources", sourceData);
     },
     onSuccess: () => {
       // Force refetch of sources data
@@ -289,32 +227,10 @@ export default function SourcesPage() {
     },
   });
 
-  // Update source mutation with localStorage integration
+  // Update source mutation
   const updateSourceMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: SourceFormData }) => {
-      try {
-        // Try API first
-        return await apiPatch(`/api/sources/${id}`, data);
-      } catch (error) {
-        console.warn('API update failed, updating localStorage:', error);
-        
-        // Fallback: Update in localStorage
-        const localSources = JSON.parse(localStorage.getItem('trndx-sources') || '[]');
-        const sourceIndex = localSources.findIndex((s: any) => s.id === id);
-        
-        if (sourceIndex !== -1) {
-          // Update the existing source
-          localSources[sourceIndex] = {
-            ...localSources[sourceIndex],
-            ...data,
-            updatedAt: new Date().toISOString()
-          };
-          localStorage.setItem('trndx-sources', JSON.stringify(localSources));
-          return { success: true };
-        } else {
-          throw new Error('Source not found in local storage');
-        }
-      }
+      return await apiPatch(`/api/sources/${id}`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/sources"] });
