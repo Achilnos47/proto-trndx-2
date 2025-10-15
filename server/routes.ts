@@ -1556,6 +1556,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Multi-API Trend Search endpoint
+  app.get("/api/trends/search/:keyword", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const keyword = req.params.keyword;
+      const apiTypes = req.query.apiTypes ? (req.query.apiTypes as string).split(',') : undefined;
+      const timeframe = req.query.timeframe as string | undefined;
+      const skipCache = req.query.skipCache === 'true';
+
+      logger.info(`Multi-API search request for keyword: ${keyword}`, { userId, apiTypes, timeframe, skipCache });
+
+      // Import orchestrator dynamically to avoid circular dependencies
+      const { createOrchestrator } = await import('./services/api-orchestrator');
+      const orchestrator = createOrchestrator(storage, userId);
+
+      // Search across all enabled APIs
+      const results = await orchestrator.searchKeyword(keyword, {
+        apiTypes,
+        timeframe,
+        skipCache,
+      });
+
+      logger.info(`Multi-API search completed for keyword: ${keyword}`, { 
+        userId, 
+        sourceCount: results.aggregate.sourceCount,
+        totalVolume: results.aggregate.totalVolume,
+      });
+
+      res.json(results);
+    } catch (error: any) {
+      logger.error('Multi-API search error:', error);
+      res.status(500).json({ 
+        message: error.message || "Failed to search trends across APIs",
+        error: error.toString(),
+      });
+    }
+  });
+
+  // Test API connection endpoint
+  app.post("/api/user-api-keys/:id/test", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const keyId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+
+      logger.info(`Testing API connection for key: ${keyId}`, { userId });
+
+      const { createOrchestrator } = await import('./services/api-orchestrator');
+      const orchestrator = createOrchestrator(storage, userId);
+
+      const result = await orchestrator.testAPIConnection(keyId);
+
+      res.json(result);
+    } catch (error: any) {
+      logger.error('API connection test error:', error);
+      res.status(500).json({ 
+        success: false,
+        message: error.message || "Failed to test API connection",
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   
   // WebSocket Server for Real-time Collaboration
