@@ -1567,6 +1567,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       logger.info(`Multi-API search request for keyword: ${keyword}`, { userId, apiTypes, timeframe, skipCache });
 
+      // Track monthly usage for all users, enforce limits for FREE tier
+      const user = await storage.getUser(userId);
+      const now = new Date();
+      const currentPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      
+      // Get monthly usage from user metadata
+      const userMetadata = (user?.metadata as any) || {};
+      const monthlyUsage = userMetadata.monthlyUsage || { period: currentPeriod, count: 0 };
+      
+      // Reset if new month
+      if (monthlyUsage.period !== currentPeriod) {
+        monthlyUsage.period = currentPeriod;
+        monthlyUsage.count = 0;
+        logger.info(`Reset monthly usage for user ${userId} for period ${currentPeriod}`);
+      }
+      
+      // Enforce limits for FREE tier only
+      const FREE_TIER_MONTHLY_LIMIT = 50;
+      if (user?.plan === 'FREE' && monthlyUsage.count >= FREE_TIER_MONTHLY_LIMIT) {
+        return res.status(403).json({ 
+          message: `Free tier search limit reached (${FREE_TIER_MONTHLY_LIMIT} searches/month). Upgrade to Premium for unlimited searches.`,
+          limit: FREE_TIER_MONTHLY_LIMIT,
+          used: monthlyUsage.count,
+          period: currentPeriod,
+        });
+      }
+      
+      // Increment monthly usage for all users
+      monthlyUsage.count++;
+      
+      // Update user metadata
+      await storage.updateUser(userId, {
+        metadata: { ...userMetadata, monthlyUsage },
+      });
+
       // Import orchestrator dynamically to avoid circular dependencies
       const { createOrchestrator } = await import('./services/api-orchestrator');
       const orchestrator = createOrchestrator(storage, userId);
@@ -1614,6 +1649,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         success: false,
         message: error.message || "Failed to test API connection",
       });
+    }
+  });
+
+  // Get monthly usage stats
+  app.get("/api/usage/monthly", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const user = await storage.getUser(userId);
+      
+      const now = new Date();
+      const currentPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      
+      const userMetadata = (user?.metadata as any) || {};
+      const monthlyUsage = userMetadata.monthlyUsage || { period: currentPeriod, count: 0 };
+      
+      // Reset if new month and persist the reset
+      if (monthlyUsage.period !== currentPeriod) {
+        monthlyUsage.period = currentPeriod;
+        monthlyUsage.count = 0;
+        
+        // Persist the reset
+        await storage.updateUser(userId, {
+          metadata: { ...userMetadata, monthlyUsage },
+        });
+        
+        logger.info(`Persisted monthly usage reset for user ${userId} for period ${currentPeriod}`);
+      }
+      
+      const FREE_TIER_MONTHLY_LIMIT = 50;
+      
+      res.json({
+        period: currentPeriod,
+        used: monthlyUsage.count,
+        limit: user?.plan === 'FREE' ? FREE_TIER_MONTHLY_LIMIT : null,
+        remaining: user?.plan === 'FREE' ? Math.max(0, FREE_TIER_MONTHLY_LIMIT - monthlyUsage.count) : null,
+        plan: user?.plan || 'FREE',
+      });
+    } catch (error: any) {
+      logger.error('Failed to get monthly usage:', error);
+      res.status(500).json({ message: "Failed to get usage stats" });
     }
   });
 

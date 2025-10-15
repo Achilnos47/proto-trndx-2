@@ -185,6 +185,13 @@ export default function Settings() {
     enabled: !!user
   });
 
+  // Fetch monthly usage stats
+  const { data: monthlyUsage, isLoading: isLoadingUsage } = useQuery<any>({
+    queryKey: ['/api/usage/monthly'],
+    enabled: !!user,
+    refetchInterval: 30000, // Refetch every 30 seconds
+  });
+
   // Create API key mutation
   const createApiKeyMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -586,6 +593,68 @@ export default function Settings() {
                   )}
                 </div>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Usage Stats */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart className="h-5 w-5" />
+                Usage Statistics
+              </CardTitle>
+              <CardDescription className="mt-1">
+                Track your API usage and search limits
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoadingUsage || isLoadingApiKeys ? (
+                <div className="text-center py-4 text-[#626c76]">Loading usage stats...</div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-[#f6fffb] rounded-lg border border-[#e5e7eb]">
+                    <div>
+                      <p className="text-sm font-medium text-[#1a1e3f]">Monthly Searches</p>
+                      <p className="text-2xl font-bold text-[#ff5a5f] mt-1">
+                        {monthlyUsage?.used || 0}
+                      </p>
+                      {user?.plan === 'FREE' && (
+                        <p className="text-xs text-[#626c76] mt-1">
+                          Limit: {monthlyUsage?.limit || 50} searches/month
+                        </p>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-[#626c76]">Plan: {monthlyUsage?.plan || user?.plan || 'FREE'}</p>
+                      {user?.plan === 'FREE' && (
+                        <p className="text-xs text-[#626c76] mt-1">
+                          {monthlyUsage?.remaining || 0} searches remaining
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                    {userApiKeys.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-sm font-medium text-[#1a1e3f]">Requests by API</p>
+                        {userApiKeys.map((apiKey: any) => (
+                          <div key={apiKey.id} className="flex items-center justify-between p-3 bg-white rounded border border-[#e5e7eb]">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm text-[#1a1e3f]">{apiKey.displayName}</span>
+                              <Badge variant="outline" className="text-xs capitalize">
+                                {apiKey.apiType.replace('_', ' ')}
+                              </Badge>
+                            </div>
+                            <span className="text-sm font-medium text-[#626c76]">
+                              {apiKey.requestCount || 0} requests
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
 
