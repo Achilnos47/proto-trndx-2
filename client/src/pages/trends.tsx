@@ -104,6 +104,7 @@ export default function Trends() {
   const [activeTab, setActiveTab] = useState('search');
   const [searchKeyword, setSearchKeyword] = useState('');
   const [selectedSources, setSelectedSources] = useState<number[]>([]);
+  const [selectedApiKeys, setSelectedApiKeys] = useState<number[]>([]);
   const [searchResults, setSearchResults] = useState<TrendSearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [filterKeyword, setFilterKeyword] = useState('');
@@ -145,6 +146,11 @@ export default function Trends() {
   // Fetch available tags
   const { data: tags = [] } = useQuery({
     queryKey: ['/api/tags'],
+  });
+
+  // Fetch user API keys for search
+  const { data: userApiKeys = [], isLoading: isLoadingApiKeys } = useQuery<any[]>({
+    queryKey: ['/api/user-api-keys'],
   });
 
   // Create trend mutation
@@ -233,7 +239,7 @@ export default function Trends() {
     return matchesKeyword && matchesStatus && matchesCategory;
   });
 
-  const categories = Array.from(new Set((trends as Trend[]).map(trend => trend.category).filter(Boolean)));
+  const categories = Array.from(new Set((trends as Trend[]).map(trend => trend.category).filter(Boolean))) as string[];
 
   const resetTrendForm = () => {
     setTrendForm({
@@ -249,10 +255,10 @@ export default function Trends() {
   };
 
   const handleSearch = async () => {
-    if (!searchKeyword.trim() || selectedSources.length === 0) {
+    if (!searchKeyword.trim() || selectedApiKeys.length === 0) {
       toast({
         title: "Search Error",
-        description: "Please enter a keyword and select at least one source",
+        description: "Please enter a keyword and select at least one API key",
         variant: "destructive",
       });
       return;
@@ -260,26 +266,69 @@ export default function Trends() {
 
     setIsSearching(true);
     try {
-      // Simulate API search across multiple sources
-      const results: TrendSearchResult[] = [];
+      // Use the multi-API orchestrator endpoint
+      const apiTypes = selectedApiKeys
+        .map(keyId => {
+          const apiKey = userApiKeys.find((k: any) => k.id === keyId);
+          return apiKey?.apiType;
+        })
+        .filter(Boolean)
+        .join(',');
       
-      for (const sourceId of selectedSources) {
-        const source = activeSources.find(s => s.id === sourceId);
-        if (!source) continue;
+      const response = await fetch(
+        `/api/trends/search/${encodeURIComponent(searchKeyword)}?apiTypes=${apiTypes}&timeframe=7d`,
+        {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        }
+      );
 
-        // Mock search results based on source type
-        const mockResults = generateMockResults(searchKeyword, source);
-        results.push(...mockResults);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Search failed');
       }
+
+      const data = await response.json();
+      
+      // Transform aggregated data into search results format
+      const results: TrendSearchResult[] = Object.entries(data.sourceData || {}).map(([sourceKey, sourceData]: [string, any]) => {
+        const [apiType, apiKeyId] = sourceKey.split('-');
+        return {
+          id: sourceKey,
+          title: `${searchKeyword} trends from ${apiType}`,
+          content: `Volume: ${sourceData.volume.toFixed(0)} | Growth: ${(sourceData.growth * 100).toFixed(1)}% | Sentiment: ${sourceData.sentiment.toFixed(2)}`,
+          url: sourceData.sources?.[0] || '#',
+          author: apiType,
+          publishedAt: new Date().toISOString(),
+          source: {
+            name: apiType,
+            type: apiType,
+          },
+          engagement: {
+            likes: 0,
+            shares: 0,
+            comments: 0,
+            views: sourceData.volume,
+          },
+          sentiment: sourceData.sentiment > 0.1 ? 'positive' : sourceData.sentiment < -0.1 ? 'negative' : 'neutral',
+          relevanceScore: sourceData.confidence * 100,
+        };
+      });
 
       // Sort by relevance score
       results.sort((a, b) => b.relevanceScore - a.relevanceScore);
       setSearchResults(results);
       
-    } catch (error) {
+      toast({
+        title: "Search Complete",
+        description: `Found ${results.length} results from ${Object.keys(data.sourceData || {}).length} sources`,
+      });
+      
+    } catch (error: any) {
       toast({
         title: "Search Error",
-        description: "Failed to search trends",
+        description: error.message || "Failed to search trends",
         variant: "destructive",
       });
     } finally {
@@ -467,8 +516,9 @@ export default function Trends() {
                   </div>
                   <Button 
                     onClick={handleSearch}
-                    disabled={isSearching || !searchKeyword.trim() || selectedSources.length === 0}
+                    disabled={isSearching || !searchKeyword.trim() || selectedApiKeys.length === 0}
                     className="bg-[#ff5a5f] hover:bg-[#ff5a5f]/90 text-white px-8"
+                    data-testid="button-search-trends"
                   >
                     {isSearching ? (
                       <>
