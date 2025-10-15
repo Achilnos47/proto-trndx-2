@@ -2,6 +2,7 @@ import { RedditAPIAdapter, type NormalizedTrendData } from './reddit-adapter';
 import { logger } from '../middleware/logger';
 import type { IStorage } from '../storage';
 import { decryptAPIKey } from '../utils/crypto';
+import { trendCache } from './trend-cache';
 
 export interface OrchestratorConfig {
   storage: IStorage;
@@ -98,13 +99,29 @@ export class APIOrchestrator {
   }
 
   /**
-   * Fetch trend data from all enabled user APIs in parallel
+   * Fetch trend data from all enabled user APIs in parallel (with caching)
    */
   async searchKeyword(keyword: string, options?: {
     apiTypes?: string[]; // Filter by specific API types
     timeframe?: string;
+    skipCache?: boolean; // Force bypass cache
   }): Promise<AggregatedTrendData> {
     try {
+      // Normalize options for cache key (exclude skipCache and other non-cache-relevant fields)
+      const cacheOptions = {
+        apiTypes: options?.apiTypes,
+        timeframe: options?.timeframe,
+      };
+
+      // Check cache first (unless skipCache is true)
+      if (!options?.skipCache) {
+        const cached = trendCache.get(this.userId, keyword, cacheOptions);
+        if (cached) {
+          logger.info(`Returning cached trend data for "${keyword}"`);
+          return cached;
+        }
+      }
+
       // Get all enabled API keys for this user
       const apiKeys = await this.storage.getUserAPIKeys(this.userId);
       const enabledKeys = apiKeys.filter(key => key.enabled);
@@ -140,6 +157,9 @@ export class APIOrchestrator {
 
       // Aggregate the data
       const aggregated = this.aggregateData(keyword, successfulResults);
+      
+      // Cache the aggregated results (always use normalized options for consistent keys)
+      trendCache.set(this.userId, keyword, aggregated, cacheOptions);
       
       logger.info(`Successfully aggregated data from ${successfulResults.length}/${keysToUse.length} sources for keyword: ${keyword}`);
       
