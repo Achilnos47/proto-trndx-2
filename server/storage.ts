@@ -1,6 +1,6 @@
 import { 
   users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags, sourceTags,
-  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments,
+  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments, userAPIKeys,
   type User, type InsertUser, type Trend, type InsertTrend, 
   type TrendData, type InsertTrendData, type Source, type InsertSource,
   type Tag, type InsertTag, type TrendTag, type InsertTrendTag,
@@ -9,7 +9,8 @@ import {
   type Activity, type InsertActivity,
   type TrendBoard, type InsertTrendBoard, type BoardTrend, type InsertBoardTrend,
   type BoardInvitation, type InsertBoardInvitation, type BoardLike, type InsertBoardLike,
-  type BoardComment, type InsertBoardComment
+  type BoardComment, type InsertBoardComment,
+  type UserAPIKey, type InsertUserAPIKey
 } from "@shared/schema";
 
 export interface IStorage {
@@ -102,6 +103,16 @@ export interface IStorage {
   getTagUsageStats(userId: number): Promise<Array<{ name: string; count: number; color: string }>>;
   getKeywordAnalysis(userId: number): Promise<Array<{ keyword: string; volume: number; sourceType: string }>>;
   getSourceDistribution(userId: number): Promise<Array<{ type: string; count: number; percentage: number }>>;
+
+  // User API Keys Management
+  getUserAPIKeys(userId: number): Promise<UserAPIKey[]>;
+  getUserAPIKey(id: number): Promise<UserAPIKey | undefined>;
+  createUserAPIKey(apiKey: InsertUserAPIKey): Promise<UserAPIKey>;
+  updateUserAPIKey(id: number, updates: Partial<UserAPIKey>): Promise<UserAPIKey | undefined>;
+  deleteUserAPIKey(id: number): Promise<boolean>;
+  toggleUserAPIKey(id: number, enabled: boolean): Promise<boolean>;
+  getEnabledUserAPIKeys(userId: number, apiType?: string): Promise<UserAPIKey[]>;
+  incrementAPIKeyUsage(id: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {

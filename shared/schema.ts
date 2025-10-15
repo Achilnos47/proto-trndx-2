@@ -185,6 +185,21 @@ export const notes = pgTable("notes", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// User API Keys for multi-source data integration
+export const userAPIKeys = pgTable("user_api_keys", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  apiType: text("api_type").notNull(), // 'reddit', 'google_trends', 'newsapi', 'twitter', 'custom'
+  displayName: text("display_name").notNull(), // User-friendly name
+  encryptedKey: text("encrypted_key").notNull(), // AES-256 encrypted API key
+  enabled: boolean("enabled").default(true), // Toggle for enabling/disabling the API
+  requestCount: integer("request_count").default(0), // Track usage
+  lastUsed: timestamp("last_used"),
+  metadata: jsonb("metadata"), // Additional config: endpoint URL for custom APIs, rate limits, etc.
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -308,6 +323,15 @@ export const insertNoteSchema = createInsertSchema(notes).pick({
   tagId: true,
 });
 
+export const insertUserAPIKeySchema = createInsertSchema(userAPIKeys).pick({
+  userId: true,
+  apiType: true,
+  displayName: true,
+  encryptedKey: true,
+  enabled: true,
+  metadata: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -342,3 +366,5 @@ export type BoardComment = typeof boardComments.$inferSelect;
 export type InsertBoardComment = z.infer<typeof insertBoardCommentSchema>;
 export type Note = typeof notes.$inferSelect;
 export type InsertNote = z.infer<typeof insertNoteSchema>;
+export type UserAPIKey = typeof userAPIKeys.$inferSelect;
+export type InsertUserAPIKey = z.infer<typeof insertUserAPIKeySchema>;

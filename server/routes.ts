@@ -7,7 +7,8 @@ import { redditService } from "./services/reddit";
 import { analyticsService } from "./services/analytics";
 import { googleTrendsService } from "./services/googleTrends";
 import { performanceLogger, logger } from "./middleware/logger";
-import { insertUserSchema, insertTrendSchema, insertSourceSchema, insertNotificationSchema, insertActivitySchema, insertTagSchema, insertTrendTagSchema, insertSourceTagSchema } from "@shared/schema";
+import { encryptAPIKey, decryptAPIKey, maskAPIKey } from "./utils/crypto";
+import { insertUserSchema, insertTrendSchema, insertSourceSchema, insertNotificationSchema, insertActivitySchema, insertTagSchema, insertTrendTagSchema, insertSourceTagSchema, insertUserAPIKeySchema } from "@shared/schema";
 import { z } from "zod";
 
 // Auth middleware
@@ -1395,6 +1396,163 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       logger.error('Error fetching notes stats:', error);
       res.status(500).json({ message: "Failed to fetch notes stats" });
+    }
+  });
+
+  // User API Keys Management routes
+  app.get("/api/user-api-keys", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const apiKeys = await storage.getUserAPIKeys(userId);
+      
+      // Decrypt and mask API keys for display
+      const maskedKeys = apiKeys.map(key => ({
+        ...key,
+        apiKey: maskAPIKey(decryptAPIKey(key.encryptedKey)),
+        encryptedKey: undefined // Don't send encrypted key to client
+      }));
+      
+      res.json(maskedKeys);
+    } catch (error) {
+      logger.error('Error fetching user API keys:', error);
+      res.status(500).json({ message: "Failed to fetch API keys" });
+    }
+  });
+
+  app.post("/api/user-api-keys", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Tier enforcement: FREE users can only have 1 API key
+      if (user.plan === 'FREE') {
+        const existingKeys = await storage.getUserAPIKeys(userId);
+        if (existingKeys.length >= 1) {
+          return res.status(403).json({ 
+            message: "Free users can only connect 1 API. Upgrade to Premium for unlimited API integrations.",
+            requiresUpgrade: true
+          });
+        }
+      }
+      
+      // Validate and encrypt the API key
+      const { apiType, displayName, apiKey, metadata } = req.body;
+      
+      if (!apiType || !displayName || !apiKey) {
+        return res.status(400).json({ message: "Missing required fields: apiType, displayName, apiKey" });
+      }
+      
+      // Encrypt the API key before storing
+      const encryptedKey = encryptAPIKey(apiKey);
+      
+      const newKey = await storage.createUserAPIKey({
+        userId,
+        apiType,
+        displayName,
+        encryptedKey,
+        enabled: true,
+        metadata: metadata || {}
+      });
+      
+      // Return masked version
+      res.status(201).json({
+        ...newKey,
+        apiKey: maskAPIKey(apiKey),
+        encryptedKey: undefined
+      });
+    } catch (error) {
+      logger.error('Error creating API key:', error);
+      res.status(500).json({ message: "Failed to create API key" });
+    }
+  });
+
+  app.patch("/api/user-api-keys/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const keyId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      // Verify ownership
+      const existingKey = await storage.getUserAPIKey(keyId);
+      if (!existingKey || existingKey.userId !== userId) {
+        return res.status(404).json({ message: "API key not found" });
+      }
+      
+      // Update fields (displayName, enabled, metadata)
+      const { displayName, enabled, metadata, apiKey } = req.body;
+      const updates: any = {};
+      
+      if (displayName !== undefined) updates.displayName = displayName;
+      if (enabled !== undefined) updates.enabled = enabled;
+      if (metadata !== undefined) updates.metadata = metadata;
+      if (apiKey !== undefined) updates.encryptedKey = encryptAPIKey(apiKey);
+      
+      const updatedKey = await storage.updateUserAPIKey(keyId, updates);
+      
+      if (!updatedKey) {
+        return res.status(404).json({ message: "API key not found" });
+      }
+      
+      res.json({
+        ...updatedKey,
+        apiKey: maskAPIKey(decryptAPIKey(updatedKey.encryptedKey)),
+        encryptedKey: undefined
+      });
+    } catch (error) {
+      logger.error('Error updating API key:', error);
+      res.status(500).json({ message: "Failed to update API key" });
+    }
+  });
+
+  app.delete("/api/user-api-keys/:id", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const keyId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      
+      // Verify ownership
+      const existingKey = await storage.getUserAPIKey(keyId);
+      if (!existingKey || existingKey.userId !== userId) {
+        return res.status(404).json({ message: "API key not found" });
+      }
+      
+      const success = await storage.deleteUserAPIKey(keyId);
+      
+      if (!success) {
+        return res.status(404).json({ message: "API key not found" });
+      }
+      
+      res.json({ message: "API key deleted successfully" });
+    } catch (error) {
+      logger.error('Error deleting API key:', error);
+      res.status(500).json({ message: "Failed to delete API key" });
+    }
+  });
+
+  app.post("/api/user-api-keys/:id/toggle", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const keyId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+      const { enabled } = req.body;
+      
+      // Verify ownership
+      const existingKey = await storage.getUserAPIKey(keyId);
+      if (!existingKey || existingKey.userId !== userId) {
+        return res.status(404).json({ message: "API key not found" });
+      }
+      
+      const success = await storage.toggleUserAPIKey(keyId, enabled);
+      
+      if (!success) {
+        return res.status(404).json({ message: "API key not found" });
+      }
+      
+      res.json({ message: `API key ${enabled ? 'enabled' : 'disabled'} successfully`, enabled });
+    } catch (error) {
+      logger.error('Error toggling API key:', error);
+      res.status(500).json({ message: "Failed to toggle API key" });
     }
   });
 

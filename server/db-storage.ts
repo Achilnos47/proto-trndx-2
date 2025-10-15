@@ -2,7 +2,7 @@ import { eq, desc, and, gte, sql, inArray, or, ilike, asc } from 'drizzle-orm';
 import { db } from './db';
 import { 
   users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags, sourceTags,
-  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments, notes,
+  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments, notes, userAPIKeys,
   type User, type InsertUser, type Trend, type InsertTrend, 
   type TrendData, type InsertTrendData, type Source, type InsertSource,
   type Tag, type InsertTag, type TrendTag, type InsertTrendTag,
@@ -11,7 +11,8 @@ import {
   type Activity, type InsertActivity,
   type TrendBoard, type InsertTrendBoard, type BoardTrend, type InsertBoardTrend,
   type BoardInvitation, type InsertBoardInvitation, type BoardLike, type InsertBoardLike,
-  type BoardComment, type InsertBoardComment, type Note, type InsertNote
+  type BoardComment, type InsertBoardComment, type Note, type InsertNote,
+  type UserAPIKey, type InsertUserAPIKey
 } from '../shared/schema';
 import type { IStorage } from './storage';
 
@@ -1306,5 +1307,70 @@ export class DatabaseStorage implements IStorage {
       console.error('Error fetching source distribution:', error);
       return [];
     }
+  }
+
+  // User API Keys Management
+  async getUserAPIKeys(userId: number): Promise<UserAPIKey[]> {
+    return await db.select().from(userAPIKeys)
+      .where(eq(userAPIKeys.userId, userId))
+      .orderBy(desc(userAPIKeys.createdAt));
+  }
+
+  async getUserAPIKey(id: number): Promise<UserAPIKey | undefined> {
+    const result = await db.select().from(userAPIKeys)
+      .where(eq(userAPIKeys.id, id))
+      .limit(1);
+    return result[0];
+  }
+
+  async createUserAPIKey(apiKey: InsertUserAPIKey): Promise<UserAPIKey> {
+    const result = await db.insert(userAPIKeys).values(apiKey).returning();
+    return result[0];
+  }
+
+  async updateUserAPIKey(id: number, updates: Partial<UserAPIKey>): Promise<UserAPIKey | undefined> {
+    const result = await db.update(userAPIKeys)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(userAPIKeys.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteUserAPIKey(id: number): Promise<boolean> {
+    const result = await db.delete(userAPIKeys).where(eq(userAPIKeys.id, id));
+    return result.rowCount > 0;
+  }
+
+  async toggleUserAPIKey(id: number, enabled: boolean): Promise<boolean> {
+    const result = await db.update(userAPIKeys)
+      .set({ enabled, updatedAt: new Date() })
+      .where(eq(userAPIKeys.id, id))
+      .returning();
+    return result.length > 0;
+  }
+
+  async getEnabledUserAPIKeys(userId: number, apiType?: string): Promise<UserAPIKey[]> {
+    const conditions = [
+      eq(userAPIKeys.userId, userId),
+      eq(userAPIKeys.enabled, true)
+    ];
+    
+    if (apiType) {
+      conditions.push(eq(userAPIKeys.apiType, apiType));
+    }
+
+    return await db.select().from(userAPIKeys)
+      .where(and(...conditions))
+      .orderBy(asc(userAPIKeys.apiType));
+  }
+
+  async incrementAPIKeyUsage(id: number): Promise<void> {
+    await db.update(userAPIKeys)
+      .set({
+        requestCount: sql`${userAPIKeys.requestCount} + 1`,
+        lastUsed: new Date(),
+        updatedAt: new Date()
+      })
+      .where(eq(userAPIKeys.id, id));
   }
 }
