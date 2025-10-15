@@ -1,17 +1,23 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { insertUserAPIKeySchema } from "@shared/schema";
+import { z } from "zod";
 import { 
   User, 
   Settings as SettingsIcon, 
@@ -24,7 +30,13 @@ import {
   Globe,
   Mail,
   Phone,
-  Lock
+  Lock,
+  Plus,
+  Edit,
+  Eye,
+  EyeOff,
+  BarChart,
+  AlertCircle
 } from "lucide-react";
 
 export default function Settings() {
@@ -59,12 +71,33 @@ export default function Settings() {
     dataSharing: false
   });
 
-  // API Settings
+  // API Settings (legacy)
   const [apiSettings, setApiSettings] = useState({
     redditApiKey: '',
     googleTrendsApiKey: '',
     autoRefresh: true,
     refreshInterval: '30'
+  });
+
+  // API Keys Management
+  const [isAddApiDialogOpen, setIsAddApiDialogOpen] = useState(false);
+  const [isEditApiDialogOpen, setIsEditApiDialogOpen] = useState(false);
+  const [selectedApiKey, setSelectedApiKey] = useState<any>(null);
+
+  // Form schema for API Key (extends base schema with custom validation)
+  const apiKeyFormSchema = insertUserAPIKeySchema.omit({ userId: true, encryptedKey: true }).extend({
+    apiKey: z.string().min(10, "API key must be at least 10 characters"),
+  });
+
+  // Form for adding API keys
+  const apiKeyForm = useForm({
+    resolver: zodResolver(apiKeyFormSchema),
+    defaultValues: {
+      apiType: '',
+      displayName: '',
+      apiKey: '',
+      metadata: {}
+    }
   });
 
   const updateProfileMutation = useMutation({
@@ -143,6 +176,67 @@ export default function Settings() {
     },
     onSuccess: () => {
       toast({ title: "API settings updated" });
+    }
+  });
+
+  // Fetch user API keys
+  const { data: userApiKeys = [], isLoading: isLoadingApiKeys } = useQuery<any[]>({
+    queryKey: ['/api/user-api-keys'],
+    enabled: !!user
+  });
+
+  // Create API key mutation
+  const createApiKeyMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest('POST', '/api/user-api-keys', data);
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "API key added successfully" });
+      queryClient.invalidateQueries({ queryKey: ['/api/user-api-keys'] });
+      setIsAddApiDialogOpen(false);
+      apiKeyForm.reset();
+    },
+    onError: (error: any) => {
+      const message = error.message || "Failed to add API key";
+      toast({ 
+        title: "Error", 
+        description: message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const handleAddApiKey = apiKeyForm.handleSubmit((data) => {
+    createApiKeyMutation.mutate(data);
+  });
+
+  // Toggle API key mutation
+  const toggleApiKeyMutation = useMutation({
+    mutationFn: async ({ id, enabled }: { id: number; enabled: boolean }) => {
+      const res = await apiRequest('POST', `/api/user-api-keys/${id}/toggle`, { enabled });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user-api-keys'] });
+    }
+  });
+
+  // Delete API key mutation
+  const deleteApiKeyMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest('DELETE', `/api/user-api-keys/${id}`);
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "API key deleted successfully" });
+      queryClient.invalidateQueries({ queryKey: ['/api/user-api-keys'] });
+    },
+    onError: () => {
+      toast({ 
+        title: "Error deleting API key", 
+        variant: "destructive" 
+      });
     }
   });
 
@@ -467,83 +561,235 @@ export default function Settings() {
 
         {/* API & Data Settings */}
         <TabsContent value="api" className="space-y-6">
+          {/* Tier Info Banner */}
+          <Card className="bg-gradient-to-r from-[#4ecdc4]/10 to-[#ff6b9d]/10 border-[#4ecdc4]">
+            <CardContent className="pt-6">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="h-5 w-5 text-[#ff6b9d] mt-0.5" />
+                <div className="flex-1">
+                  <h4 className="font-medium text-[#1a1e3f]">API Integration Limits</h4>
+                  <p className="text-sm text-[#626c76] mt-1">
+                    {user?.plan === 'FREE' ? (
+                      <>You can connect <strong>1 API</strong> on the Free plan. Upgrade to Premium for unlimited API integrations.</>
+                    ) : (
+                      <>You can connect <strong>unlimited APIs</strong> with your Premium plan.</>
+                    )}
+                  </p>
+                  {user?.plan === 'FREE' && (
+                    <Button 
+                      size="sm" 
+                      className="mt-3 bg-[#ff5a5f] hover:bg-[#ff5a5f]/90"
+                      data-testid="button-upgrade-premium"
+                    >
+                      Upgrade to Premium
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Connected APIs */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Key className="h-5 w-5" />
-                API Configuration
-              </CardTitle>
-              <CardDescription>
-                Configure external API keys and data collection settings
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="redditApi">Reddit API Key</Label>
-                <Input
-                  id="redditApi"
-                  type="password"
-                  value={apiSettings.redditApiKey}
-                  onChange={(e) => setApiSettings({...apiSettings, redditApiKey: e.target.value})}
-                  placeholder="Enter your Reddit API key"
-                />
-                <p className="text-sm text-[#626c76]">Required for Reddit trend data collection</p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="googleTrendsApi">Google Trends API Key</Label>
-                <Input
-                  id="googleTrendsApi"
-                  type="password"
-                  value={apiSettings.googleTrendsApiKey}
-                  onChange={(e) => setApiSettings({...apiSettings, googleTrendsApiKey: e.target.value})}
-                  placeholder="Enter your Google Trends API key"
-                />
-                <p className="text-sm text-[#626c76]">Required for Google Trends data integration</p>
-              </div>
-
-              <Separator />
-
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <Label className="text-sm font-medium">Auto Refresh Data</Label>
-                  <p className="text-sm text-[#626c76]">Automatically collect new trend data</p>
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Key className="h-5 w-5" />
+                    Connected APIs
+                  </CardTitle>
+                  <CardDescription className="mt-1">
+                    Manage your API keys for trend data collection
+                  </CardDescription>
                 </div>
-                <Switch
-                  checked={apiSettings.autoRefresh}
-                  onCheckedChange={(checked) => 
-                    setApiSettings({...apiSettings, autoRefresh: checked})
-                  }
-                />
+                <Dialog open={isAddApiDialogOpen} onOpenChange={setIsAddApiDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      className="bg-[#ff5a5f] hover:bg-[#ff5a5f]/90"
+                      disabled={user?.plan === 'FREE' && userApiKeys.length >= 1}
+                      data-testid="button-add-api"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add API
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent data-testid="dialog-add-api">
+                    <DialogHeader>
+                      <DialogTitle>Add New API Integration</DialogTitle>
+                      <DialogDescription>
+                        Connect a new data source to enrich your trend analysis
+                      </DialogDescription>
+                    </DialogHeader>
+                    <Form {...apiKeyForm}>
+                      <form onSubmit={handleAddApiKey} className="space-y-4 py-4">
+                        <FormField
+                          control={apiKeyForm.control}
+                          name="apiType"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>API Type</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger data-testid="select-api-type">
+                                    <SelectValue placeholder="Select API type" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="reddit">Reddit API</SelectItem>
+                                  <SelectItem value="google_trends">Google Trends API</SelectItem>
+                                  <SelectItem value="newsapi">NewsAPI</SelectItem>
+                                  <SelectItem value="twitter">Twitter/X API</SelectItem>
+                                  <SelectItem value="youtube">YouTube API</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={apiKeyForm.control}
+                          name="displayName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Display Name</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  data-testid="input-display-name"
+                                  placeholder="e.g., My Reddit API"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={apiKeyForm.control}
+                          name="apiKey"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>API Key</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  data-testid="input-api-key"
+                                  type="password"
+                                  placeholder="Enter your API key"
+                                />
+                              </FormControl>
+                              <p className="text-xs text-[#626c76]">
+                                Your API key will be encrypted and stored securely
+                              </p>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <DialogFooter className="mt-6">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setIsAddApiDialogOpen(false)}
+                            data-testid="button-cancel-add"
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            type="submit"
+                            disabled={createApiKeyMutation.isPending}
+                            className="bg-[#ff5a5f] hover:bg-[#ff5a5f]/90"
+                            data-testid="button-confirm-add"
+                          >
+                            {createApiKeyMutation.isPending ? "Adding..." : "Add API"}
+                          </Button>
+                        </DialogFooter>
+                      </form>
+                    </Form>
+                  </DialogContent>
+                </Dialog>
               </div>
-
-              <div className="space-y-2">
-                <Label>Refresh Interval (minutes)</Label>
-                <Select
-                  value={apiSettings.refreshInterval}
-                  onValueChange={(value) => setApiSettings({...apiSettings, refreshInterval: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="15">15 minutes</SelectItem>
-                    <SelectItem value="30">30 minutes</SelectItem>
-                    <SelectItem value="60">1 hour</SelectItem>
-                    <SelectItem value="240">4 hours</SelectItem>
-                    <SelectItem value="1440">24 hours</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <Button 
-                onClick={handleApiSave}
-                disabled={updateApiSettingsMutation.isPending}
-                className="bg-[#ff5a5f] hover:bg-[#ff5a5f]/90"
-              >
-                <Save className="h-4 w-4 mr-2" />
-                Save API Settings
-              </Button>
+            </CardHeader>
+            <CardContent>
+              {isLoadingApiKeys ? (
+                <div className="text-center py-8 text-[#626c76]">Loading API keys...</div>
+              ) : userApiKeys.length === 0 ? (
+                <div className="text-center py-12 border-2 border-dashed border-[#e5e7eb] rounded-lg">
+                  <Key className="h-12 w-12 mx-auto text-[#626c76] mb-3" />
+                  <h3 className="font-medium text-[#1a1e3f] mb-1">No APIs Connected</h3>
+                  <p className="text-sm text-[#626c76] mb-4">
+                    Get started by connecting your first API integration
+                  </p>
+                  <Button
+                    onClick={() => setIsAddApiDialogOpen(true)}
+                    className="bg-[#ff5a5f] hover:bg-[#ff5a5f]/90"
+                    data-testid="button-add-first-api"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Your First API
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {userApiKeys.map((apiKey: any) => (
+                    <div
+                      key={apiKey.id}
+                      className="border border-[#e5e7eb] rounded-lg p-4 hover:border-[#4ecdc4] transition-colors"
+                      data-testid={`api-key-${apiKey.id}`}
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <h4 className="font-medium text-[#1a1e3f]">{apiKey.displayName}</h4>
+                            <Badge variant={apiKey.enabled ? "default" : "secondary"} className="text-xs">
+                              {apiKey.enabled ? "Active" : "Inactive"}
+                            </Badge>
+                            <Badge variant="outline" className="text-xs capitalize">
+                              {apiKey.apiType.replace('_', ' ')}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center gap-2 text-sm text-[#626c76]">
+                            <Lock className="h-3 w-3" />
+                            <span className="font-mono" data-testid={`text-api-key-${apiKey.id}`}>
+                              {apiKey.apiKey || '••••••••••••'}
+                            </span>
+                            <span className="text-xs text-[#626c76]">(masked for security)</span>
+                          </div>
+                          {apiKey.requestCount > 0 && (
+                            <div className="flex items-center gap-2 mt-2 text-xs text-[#626c76]">
+                              <BarChart className="h-3 w-3" />
+                              <span>{apiKey.requestCount} requests made</span>
+                              {apiKey.lastUsed && (
+                                <span>• Last used {new Date(apiKey.lastUsed).toLocaleDateString()}</span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Switch
+                            checked={apiKey.enabled}
+                            onCheckedChange={(checked) => 
+                              toggleApiKeyMutation.mutate({ id: apiKey.id, enabled: checked })
+                            }
+                            data-testid={`switch-toggle-${apiKey.id}`}
+                          />
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => deleteApiKeyMutation.mutate(apiKey.id)}
+                            disabled={deleteApiKeyMutation.isPending}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            data-testid={`button-delete-${apiKey.id}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 
