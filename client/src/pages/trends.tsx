@@ -458,7 +458,7 @@ export default function Trends() {
     }
   };
 
-  if (trendsLoading) {
+  if (trendsLoading || isLoadingApiKeys) {
     return (
       <div className="min-h-screen bg-[#f6fffb]">
         <Header title="Trends" />
@@ -536,32 +536,51 @@ export default function Trends() {
 
                 <div>
                   <Label className="text-sm font-medium text-foreground mb-2 block">
-                    Select Sources to Search ({selectedSources.length} selected)
+                    Select API Keys to Search ({selectedApiKeys.length} selected)
                   </Label>
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                    {activeSources.map((source) => (
-                      <div key={source.id} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`source-${source.id}`}
-                          checked={selectedSources.includes(source.id)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setSelectedSources([...selectedSources, source.id]);
-                            } else {
-                              setSelectedSources(selectedSources.filter(id => id !== source.id));
-                            }
-                          }}
-                        />
-                        <Label 
-                          htmlFor={`source-${source.id}`}
-                          className="text-sm text-foreground cursor-pointer flex items-center"
-                        >
-                          <span className="mr-1">{getSourceIcon(source.type)}</span>
-                          {source.name}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
+                  {isLoadingApiKeys ? (
+                    <div className="text-sm text-muted-foreground py-4">Loading API keys...</div>
+                  ) : userApiKeys.length === 0 ? (
+                    <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                      <p className="text-sm text-yellow-800">
+                        No API keys configured. Add API keys in Settings → API & Data to enable search.
+                      </p>
+                    </div>
+                  ) : userApiKeys.filter((key: any) => key.enabled).length === 0 ? (
+                    <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                      <p className="text-sm text-yellow-800">
+                        All API keys are disabled. Enable at least one API key in Settings to search.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                      {userApiKeys.filter((key: any) => key.enabled).map((apiKey: any) => (
+                        <div key={apiKey.id} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`apikey-${apiKey.id}`}
+                            checked={selectedApiKeys.includes(apiKey.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedApiKeys([...selectedApiKeys, apiKey.id]);
+                              } else {
+                                setSelectedApiKeys(selectedApiKeys.filter(id => id !== apiKey.id));
+                              }
+                            }}
+                            data-testid={`checkbox-apikey-${apiKey.id}`}
+                          />
+                          <Label 
+                            htmlFor={`apikey-${apiKey.id}`}
+                            className="text-sm text-foreground cursor-pointer flex items-center gap-1"
+                          >
+                            <span>{apiKey.displayName}</span>
+                            <Badge variant="outline" className="text-xs capitalize">
+                              {apiKey.apiType.replace('_', ' ')}
+                            </Badge>
+                          </Label>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

@@ -121,6 +121,7 @@ TrndX is a full-stack trend analysis platform that enables users to track, analy
 - **API Keys**: Secure credential management for external services
 
 ## Changelog
+- October 15, 2025. Implemented comprehensive multi-API integration system: user-provided API keys with AES-256 encryption, Reddit API adapter with OAuth & rate limiting, API orchestrator for parallel multi-source data fetching, normalized data output (volume/sentiment/growth/confidence), caching layer (5min Reddit, 1hr Google Trends), monthly usage tracking in user metadata with auto-reset, FREE tier enforcement (1 API + 50 searches/month), Settings page API management UI, Trends page search interface with API key selection
 - June 18, 2025. Initial setup
 - June 18, 2025. Updated brand colors to official TrndX specifications: #1a1e3f (navy), #ff5a5f (vibrant red), #d1fe00 (bright yellow)
 - June 18, 2025. Updated brand colors to use pink and mint palette: #1a1e3f (navy), #ff6b9d (vibrant pink), #4ecdc4 (bright mint)

@@ -652,9 +652,8 @@ export default function Settings() {
                         ))}
                       </div>
                     )}
-                  </div>
-                );
-              })()}
+                </div>
+              )}
             </CardContent>
           </Card>
 
