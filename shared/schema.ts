@@ -200,6 +200,22 @@ export const userAPIKeys = pgTable("user_api_keys", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// AI Analysis Results
+export const aiAnalyses = pgTable("ai_analyses", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  trendId: integer("trend_id").references(() => trends.id, { onDelete: "cascade" }),
+  provider: text("provider").notNull(), // 'groq', 'openai', 'anthropic', 'google-gemini'
+  insights: jsonb("insights").notNull(), // Full AI response with detailed insights
+  summary: text("summary").notNull(), // AI-generated summary
+  sentiment: text("sentiment"), // 'positive', 'negative', 'neutral', 'mixed'
+  sentimentScore: decimal("sentiment_score", { precision: 3, scale: 2 }), // -1.0 to 1.0
+  predictions: jsonb("predictions"), // Array of predictions with timeframes
+  confidence: decimal("confidence", { precision: 3, scale: 2 }), // 0.0 to 1.0
+  metadata: jsonb("metadata"), // Additional data: model used, tokens consumed, processing time
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -332,6 +348,19 @@ export const insertUserAPIKeySchema = createInsertSchema(userAPIKeys).pick({
   metadata: true,
 });
 
+export const insertAIAnalysisSchema = createInsertSchema(aiAnalyses).pick({
+  userId: true,
+  trendId: true,
+  provider: true,
+  insights: true,
+  summary: true,
+  sentiment: true,
+  sentimentScore: true,
+  predictions: true,
+  confidence: true,
+  metadata: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -368,3 +397,5 @@ export type Note = typeof notes.$inferSelect;
 export type InsertNote = z.infer<typeof insertNoteSchema>;
 export type UserAPIKey = typeof userAPIKeys.$inferSelect;
 export type InsertUserAPIKey = z.infer<typeof insertUserAPIKeySchema>;
+export type AIAnalysis = typeof aiAnalyses.$inferSelect;
+export type InsertAIAnalysis = z.infer<typeof insertAIAnalysisSchema>;
