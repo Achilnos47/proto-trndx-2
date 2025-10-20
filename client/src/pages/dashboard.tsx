@@ -8,6 +8,7 @@ import RecentActivity from '@/components/dashboard/recent-activity';
 import TagUsageChart from '@/components/dashboard/tag-usage-chart';
 import KeywordAnalysisChart from '@/components/dashboard/keyword-analysis-chart';
 import SourceDistributionChart from '@/components/dashboard/source-distribution-chart';
+import AIInsightsSection from '@/components/dashboard/ai-insights-section';
 import FloatingActionButton from '@/components/ui/floating-action-button';
 
 export default function Dashboard() {
@@ -50,6 +51,11 @@ export default function Dashboard() {
           <div className="min-w-0 w-full">
             <SourceDistributionChart />
           </div>
+        </div>
+
+        {/* AI Insights Section */}
+        <div className="mb-8">
+          <AIInsightsSection />
         </div>
         
         <RecentActivity />

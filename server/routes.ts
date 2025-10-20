@@ -687,6 +687,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Recent AI analyses for dashboard
+  app.get("/api/dashboard/ai-insights", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const limit = parseInt(req.query.limit as string) || 5;
+      
+      // Get recent AI analyses for this user
+      const analyses = await storage.getUserAIAnalyses(userId, limit);
+      
+      res.json(analyses);
+    } catch (error) {
+      logger.error("Error fetching AI insights:", error);
+      res.status(500).json({ message: "Failed to fetch AI insights" });
+    }
+  });
+
   // Google Trends integration endpoints
   app.post("/api/google-trends/search", authenticateToken, async (req: Request, res: Response) => {
     try {
