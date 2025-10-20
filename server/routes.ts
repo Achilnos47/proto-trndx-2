@@ -8,6 +8,7 @@ import { analyticsService } from "./services/analytics";
 import { googleTrendsService } from "./services/googleTrends";
 import { performanceLogger, logger } from "./middleware/logger";
 import { encryptAPIKey, decryptAPIKey, maskAPIKey } from "./utils/crypto";
+import { initializeTrendAnalyzer, trendAnalyzer } from "./services/trend-analyzer";
 import { insertUserSchema, insertTrendSchema, insertSourceSchema, insertNotificationSchema, insertActivitySchema, insertTagSchema, insertTrendTagSchema, insertSourceTagSchema, insertUserAPIKeySchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -29,6 +30,8 @@ function authenticateToken(req: Request, res: Response, next: Function) {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize services
+  initializeTrendAnalyzer(storage);
 
   // Auth routes
   app.post("/api/auth/register", async (req: Request, res: Response) => {
@@ -298,6 +301,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Data collection error:', error);
       res.status(500).json({ message: "Failed to collect trend data" });
+    }
+  });
+
+  // AI Analysis endpoint - On-demand analysis
+  app.post("/api/trends/:id/analyze", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const trendId = parseInt(req.params.id);
+      const userId = (req as any).user.userId;
+
+      // Verify trend exists and belongs to user
+      const trend = await storage.getTrend(trendId);
+      if (!trend || trend.userId !== userId) {
+        return res.status(404).json({ message: "Trend not found" });
+      }
+
+      // Check AI usage limits
+      const usageCheck = await storage.checkAIUsageLimit(userId);
+      if (!usageCheck.allowed) {
+        return res.status(403).json({ 
+          message: `Monthly AI analysis limit reached (${usageCheck.limit} analyses). Upgrade to Premium for unlimited analyses or add your own AI provider key.`,
+          used: usageCheck.used,
+          limit: usageCheck.limit,
+          resetDate: usageCheck.resetDate
+        });
+      }
+
+      // Run trend analysis
+      const result = await trendAnalyzer.analyzeTrend(userId, trendId);
+
+      // Log activity
+      await storage.addActivity({
+        userId,
+        type: "ai_analysis",
+        description: `AI analysis completed for trend: ${trend.name}`,
+        metadata: { 
+          trendId, 
+          provider: result.provider.type,
+          isSubsidized: result.provider.isSubsidized
+        },
+      });
+
+      res.json({
+        analysis: result.analysis,
+        provider: {
+          type: result.provider.type,
+          isSubsidized: result.provider.isSubsidized
+        },
+        analysisId: result.analysisId,
+        usageRemaining: usageCheck.limit === -1 ? -1 : usageCheck.limit - (usageCheck.used + 1)
+      });
+    } catch (error) {
+      console.error('AI analysis error:', error);
+      const errorMessage = error instanceof Error ? error.message : "Failed to analyze trend";
+      res.status(500).json({ message: errorMessage });
     }
   });
 
