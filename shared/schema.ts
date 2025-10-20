@@ -185,17 +185,19 @@ export const notes = pgTable("notes", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// User API Keys for multi-source data integration
+// User API Keys for multi-source data integration and AI providers
 export const userAPIKeys = pgTable("user_api_keys", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  apiType: text("api_type").notNull(), // 'reddit', 'google_trends', 'newsapi', 'twitter', 'custom'
+  // Data sources: 'reddit', 'google_trends', 'newsapi', 'twitter', 'custom'
+  // AI providers: 'groq', 'openai', 'anthropic', 'google-gemini'
+  apiType: text("api_type").notNull(),
   displayName: text("display_name").notNull(), // User-friendly name
   encryptedKey: text("encrypted_key").notNull(), // AES-256 encrypted API key
   enabled: boolean("enabled").default(true), // Toggle for enabling/disabling the API
   requestCount: integer("request_count").default(0), // Track usage
   lastUsed: timestamp("last_used"),
-  metadata: jsonb("metadata"), // Additional config: endpoint URL for custom APIs, rate limits, etc.
+  metadata: jsonb("metadata"), // Additional config: endpoint URL for custom APIs, rate limits, model preferences, etc.
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -339,14 +341,44 @@ export const insertNoteSchema = createInsertSchema(notes).pick({
   tagId: true,
 });
 
-export const insertUserAPIKeySchema = createInsertSchema(userAPIKeys).pick({
-  userId: true,
-  apiType: true,
-  displayName: true,
-  encryptedKey: true,
-  enabled: true,
-  metadata: true,
-});
+// Valid API types for data sources and AI providers
+export const API_TYPES = {
+  // Data sources
+  REDDIT: 'reddit',
+  GOOGLE_TRENDS: 'google_trends',
+  NEWSAPI: 'newsapi',
+  TWITTER: 'twitter',
+  CUSTOM: 'custom',
+  // AI providers
+  GROQ: 'groq',
+  OPENAI: 'openai',
+  ANTHROPIC: 'anthropic',
+  GOOGLE_GEMINI: 'google-gemini',
+} as const;
+
+export const AI_PROVIDER_TYPES = [
+  API_TYPES.GROQ,
+  API_TYPES.OPENAI,
+  API_TYPES.ANTHROPIC,
+  API_TYPES.GOOGLE_GEMINI,
+] as const;
+
+export const DATA_SOURCE_TYPES = [
+  API_TYPES.REDDIT,
+  API_TYPES.GOOGLE_TRENDS,
+  API_TYPES.NEWSAPI,
+  API_TYPES.TWITTER,
+  API_TYPES.CUSTOM,
+] as const;
+
+export const insertUserAPIKeySchema = createInsertSchema(userAPIKeys)
+  .omit({ id: true, createdAt: true, updatedAt: true, requestCount: true, lastUsed: true })
+  .extend({
+    apiType: z.enum([
+      ...DATA_SOURCE_TYPES,
+      ...AI_PROVIDER_TYPES,
+    ] as [string, ...string[]]),
+  });
 
 export const insertAIAnalysisSchema = createInsertSchema(aiAnalyses).pick({
   userId: true,
