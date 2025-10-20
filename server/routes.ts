@@ -9,6 +9,7 @@ import { googleTrendsService } from "./services/googleTrends";
 import { performanceLogger, logger } from "./middleware/logger";
 import { encryptAPIKey, decryptAPIKey, maskAPIKey } from "./utils/crypto";
 import { initializeTrendAnalyzer, trendAnalyzer } from "./services/trend-analyzer";
+import { batchAnalyzer } from "./services/batch-analyzer";
 import { insertUserSchema, insertTrendSchema, insertSourceSchema, insertNotificationSchema, insertActivitySchema, insertTagSchema, insertTrendTagSchema, insertSourceTagSchema, insertUserAPIKeySchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -2142,6 +2143,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Failed to test AI analysis",
         details: error instanceof Error ? error.message : "Unknown error"
       });
+    }
+  });
+
+  // Batch AI Analysis Trigger Endpoint (for ops/admin use only)
+  // Requires X-Admin-Secret header matching ADMIN_SECRET environment variable
+  app.post("/api/ai/batch/trigger", async (req: Request, res: Response) => {
+    try {
+      // SECURITY: Require admin secret to be configured
+      const expectedSecret = process.env.ADMIN_SECRET;
+      if (!expectedSecret) {
+        logger.error('ADMIN_SECRET environment variable not configured');
+        return res.status(503).json({ 
+          message: "Admin operations unavailable. Server configuration required."
+        });
+      }
+
+      // SECURITY: Require admin secret for batch trigger (no regular user access)
+      const adminSecret = req.headers['x-admin-secret'];
+      
+      if (!adminSecret || adminSecret !== expectedSecret) {
+        logger.warn(`Unauthorized batch trigger attempt from ${req.ip}`);
+        return res.status(403).json({ 
+          message: "Access denied. Admin authorization required."
+        });
+      }
+
+      logger.info(`Manual batch analysis triggered by authorized admin`);
+      
+      // Get batch analyzer status
+      const status = batchAnalyzer.getStatus();
+      if (status.isRunning) {
+        return res.status(429).json({ 
+          message: "Batch analysis is already running",
+          status
+        });
+      }
+
+      // Run batch analysis
+      const result = await batchAnalyzer.runBatchAnalysis();
+      
+      res.json({
+        success: true,
+        result,
+        message: `Batch analysis complete. Processed: ${result.processed}, Failed: ${result.failed}, Skipped: ${result.skipped}`
+      });
+    } catch (error) {
+      logger.error("Error running batch analysis:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to run batch analysis",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Get batch analyzer status
+  app.get("/api/ai/batch/status", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const status = batchAnalyzer.getStatus();
+      res.json(status);
+    } catch (error) {
+      logger.error("Error getting batch analyzer status:", error);
+      res.status(500).json({ message: "Failed to get batch analyzer status" });
     }
   });
 

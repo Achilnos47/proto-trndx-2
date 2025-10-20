@@ -1,6 +1,8 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { initializeBatchAnalyzer, batchAnalyzer } from "./services/batch-analyzer";
+import { storage } from "./storage";
 
 const app = express();
 app.use(express.json());
@@ -66,5 +68,22 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // Initialize and schedule batch AI analysis
+    initializeBatchAnalyzer(storage);
+    
+    // Run batch analysis every 6 hours (21600000 ms)
+    const SIX_HOURS = 6 * 60 * 60 * 1000;
+    setInterval(async () => {
+      log('Running scheduled batch AI analysis...');
+      try {
+        const result = await batchAnalyzer.runBatchAnalysis();
+        log(`Batch analysis complete: ${result.processed} processed, ${result.failed} failed, ${result.skipped} skipped`);
+      } catch (error) {
+        log(`Batch analysis error: ${error}`);
+      }
+    }, SIX_HOURS);
+    
+    log('Batch AI analyzer scheduled (runs every 6 hours)');
   });
 })();
