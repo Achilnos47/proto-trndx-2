@@ -12,6 +12,7 @@ export const users = pgTable("users", {
   plan: text("plan").default("FREE"),
   onboarded: boolean("onboarded").default(false),
   updateInterval: integer("update_interval").default(30), // seconds for real-time updates
+  monthlyUsage: jsonb("monthly_usage").default({ period: "", searches: 0, aiAnalyses: 0 }), // Track monthly usage: {period: "YYYY-MM", searches: number, aiAnalyses: number}
   createdAt: timestamp("created_at").defaultNow(),
 });
 

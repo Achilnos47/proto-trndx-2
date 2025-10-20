@@ -121,6 +121,11 @@ export interface IStorage {
   getAIAnalysisForTrend(trendId: number): Promise<AIAnalysis | undefined>;
   getUserAIAnalyses(userId: number, limit?: number): Promise<AIAnalysis[]>;
   getTrendAIAnalyses(trendId: number, limit?: number): Promise<AIAnalysis[]>;
+
+  // Usage Tracking
+  checkAIUsageLimit(userId: number): Promise<{ allowed: boolean; used: number; limit: number; resetDate: string }>;
+  incrementAIUsage(userId: number): Promise<void>;
+  getMonthlyUsage(userId: number): Promise<{ period: string; searches: number; aiAnalyses: number }>;
 }
 
 export class MemStorage implements IStorage {

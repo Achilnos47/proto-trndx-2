@@ -88,6 +88,11 @@ export class TrendAnalyzer {
     // Update provider usage if it's a user's key
     await aiAdapterFactory.recordProviderUsage(userId, provider);
 
+    // Increment AI usage counter for FREE tier users (only counts subsidized analyses)
+    if (provider.isSubsidized) {
+      await this.storage.incrementAIUsage(userId);
+    }
+
     return {
       analysis,
       provider,

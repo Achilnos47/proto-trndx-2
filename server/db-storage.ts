@@ -1407,4 +1407,103 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(aiAnalyses.createdAt))
       .limit(limit);
   }
+
+  // Usage Tracking
+  async checkAIUsageLimit(userId: number): Promise<{ allowed: boolean; used: number; limit: number; resetDate: string }> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      throw new Error(`User ${userId} not found`);
+    }
+
+    // Premium users have unlimited AI analyses
+    if (user.plan === 'PREMIUM') {
+      return {
+        allowed: true,
+        used: 0,
+        limit: -1, // -1 indicates unlimited
+        resetDate: ''
+      };
+    }
+
+    // FREE tier: 10 AI analyses per month
+    const FREE_TIER_LIMIT = 10;
+    const currentPeriod = new Date().toISOString().substring(0, 7); // YYYY-MM
+    
+    // Get or initialize monthly usage
+    const monthlyUsage = user.monthlyUsage as any || { period: '', searches: 0, aiAnalyses: 0 };
+    
+    // Reset usage if new month
+    if (monthlyUsage.period !== currentPeriod) {
+      monthlyUsage.period = currentPeriod;
+      monthlyUsage.searches = 0;
+      monthlyUsage.aiAnalyses = 0;
+      
+      // Update user record
+      await this.updateUser(userId, { monthlyUsage });
+    }
+
+    const used = monthlyUsage.aiAnalyses || 0;
+    const allowed = used < FREE_TIER_LIMIT;
+
+    // Calculate reset date (first day of next month)
+    const resetDate = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString().split('T')[0];
+
+    return {
+      allowed,
+      used,
+      limit: FREE_TIER_LIMIT,
+      resetDate
+    };
+  }
+
+  async incrementAIUsage(userId: number): Promise<void> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      throw new Error(`User ${userId} not found`);
+    }
+
+    // Premium users don't need tracking
+    if (user.plan === 'PREMIUM') {
+      return;
+    }
+
+    const currentPeriod = new Date().toISOString().substring(0, 7); // YYYY-MM
+    const monthlyUsage = user.monthlyUsage as any || { period: '', searches: 0, aiAnalyses: 0 };
+    
+    // Reset if new month
+    if (monthlyUsage.period !== currentPeriod) {
+      monthlyUsage.period = currentPeriod;
+      monthlyUsage.searches = 0;
+      monthlyUsage.aiAnalyses = 1; // Start at 1 for the current analysis
+    } else {
+      monthlyUsage.aiAnalyses = (monthlyUsage.aiAnalyses || 0) + 1;
+    }
+
+    await this.updateUser(userId, { monthlyUsage });
+  }
+
+  async getMonthlyUsage(userId: number): Promise<{ period: string; searches: number; aiAnalyses: number }> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      throw new Error(`User ${userId} not found`);
+    }
+
+    const currentPeriod = new Date().toISOString().substring(0, 7); // YYYY-MM
+    const monthlyUsage = user.monthlyUsage as any || { period: '', searches: 0, aiAnalyses: 0 };
+    
+    // Reset if new month
+    if (monthlyUsage.period !== currentPeriod) {
+      return {
+        period: currentPeriod,
+        searches: 0,
+        aiAnalyses: 0
+      };
+    }
+
+    return {
+      period: monthlyUsage.period || currentPeriod,
+      searches: monthlyUsage.searches || 0,
+      aiAnalyses: monthlyUsage.aiAnalyses || 0
+    };
+  }
 }
