@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import Header from '@/components/layout/header';
+import { TrendDetailDialog } from '@/components/trends/TrendDetailDialog';
 
 interface Trend {
   id: number;
@@ -114,6 +115,7 @@ export default function Trends() {
   // Dialog states
   const [isCreateTrendOpen, setIsCreateTrendOpen] = useState(false);
   const [isEditTrendOpen, setIsEditTrendOpen] = useState(false);
+  const [isTrendDetailOpen, setIsTrendDetailOpen] = useState(false);
   const [selectedTrend, setSelectedTrend] = useState<Trend | null>(null);
   const [selectedResult, setSelectedResult] = useState<TrendSearchResult | null>(null);
   const [isResultDetailOpen, setIsResultDetailOpen] = useState(false);
@@ -430,6 +432,11 @@ export default function Trends() {
         isActive: false
       } 
     });
+  };
+
+  const handleViewTrendDetail = (trend: Trend) => {
+    setSelectedTrend(trend);
+    setIsTrendDetailOpen(true);
   };
 
   const getSentimentColor = (sentiment?: string) => {
@@ -788,6 +795,16 @@ export default function Trends() {
                       </div>
                       
                       <div className="flex items-center gap-2 ml-4">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleViewTrendDetail(trend)}
+                          className="bg-[#ff5a5f] text-white hover:bg-[#ff5a5f]/90 border-[#ff5a5f]"
+                          data-testid={`button-view-trend-${trend.id}`}
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        
                         {trend.status === 'active' ? (
                           <Button
                             size="sm"
@@ -1140,6 +1157,13 @@ export default function Trends() {
             )}
           </DialogContent>
         </Dialog>
+
+        {/* Trend Detail Dialog with AI Analysis */}
+        <TrendDetailDialog
+          trend={selectedTrend}
+          open={isTrendDetailOpen}
+          onOpenChange={setIsTrendDetailOpen}
+        />
       </div>
     </div>
   );
