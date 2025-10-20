@@ -1996,6 +1996,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Analysis Test Endpoint
+  app.post("/api/ai/test", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const { groqService, GroqAPIError, GroqParseError, GroqValidationError } = await import("./services/groq-service");
+      
+      // Sample trend data for testing
+      const sampleTrendData = {
+        name: req.body.name || "Artificial Intelligence in Healthcare",
+        searchTerm: req.body.searchTerm || "AI healthcare",
+        category: req.body.category || "Technology",
+        description: req.body.description || "Testing AI-powered trend analysis",
+        recentData: req.body.recentData || [
+          {
+            title: "AI revolutionizes medical diagnostics",
+            content: "New AI system can detect diseases with 95% accuracy",
+            value: "1250",
+            mentions: 450,
+            sentiment: "positive",
+            source: "reddit",
+            publishedAt: new Date()
+          },
+          {
+            title: "Concerns about AI in healthcare privacy",
+            content: "Experts raise questions about patient data security",
+            value: "780",
+            mentions: 320,
+            sentiment: "negative",
+            source: "reddit",
+            publishedAt: new Date()
+          }
+        ]
+      };
+
+      // Analyze the trend
+      const analysis = await groqService.analyzeTrend(sampleTrendData);
+
+      res.json({
+        success: true,
+        analysis,
+        input: sampleTrendData
+      });
+    } catch (error) {
+      logger.error("Error testing Groq service:", error);
+      
+      // Differentiate error types and provide appropriate status codes
+      if (error instanceof Error) {
+        const { GroqAPIError, GroqParseError, GroqValidationError } = await import("./services/groq-service");
+        
+        if (error.constructor.name === 'GroqAPIError') {
+          const groqError = error as InstanceType<typeof GroqAPIError>;
+          return res.status(groqError.statusCode || 502).json({
+            success: false,
+            errorType: 'API_ERROR',
+            message: 'Groq API request failed',
+            details: error.message,
+            statusCode: groqError.statusCode
+          });
+        }
+        
+        if (error.constructor.name === 'GroqParseError') {
+          const parseError = error as InstanceType<typeof GroqParseError>;
+          return res.status(500).json({
+            success: false,
+            errorType: 'PARSE_ERROR',
+            message: 'Failed to parse AI response',
+            details: error.message,
+            rawResponse: parseError.rawResponse?.substring(0, 500) // Truncate for security
+          });
+        }
+        
+        if (error.constructor.name === 'GroqValidationError') {
+          const validationError = error as InstanceType<typeof GroqValidationError>;
+          return res.status(422).json({
+            success: false,
+            errorType: 'VALIDATION_ERROR',
+            message: 'AI response validation failed',
+            details: error.message,
+            validationErrors: validationError.validationErrors.errors
+          });
+        }
+      }
+      
+      // Generic error fallback
+      res.status(500).json({ 
+        success: false,
+        errorType: 'UNKNOWN_ERROR',
+        message: "Failed to test AI analysis",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   console.log('WebSocket server initialized for real-time collaboration');
   
   return httpServer;
