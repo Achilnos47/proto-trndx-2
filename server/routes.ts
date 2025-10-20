@@ -703,6 +703,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Recent AI analyses with detailed info for Settings page
+  app.get("/api/ai-analyses/recent", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const limit = parseInt(req.query.limit as string) || 20;
+      
+      // Get recent AI analyses for this user
+      const analyses = await storage.getUserAIAnalyses(userId, limit);
+      
+      // Enrich with trend names and AI provider information
+      const enrichedAnalyses = await Promise.all(
+        analyses.map(async (analysis) => {
+          const trend = await storage.getTrend(analysis.trendId);
+          return {
+            id: analysis.id,
+            trendId: analysis.trendId,
+            trendName: trend?.name || 'Unknown Trend',
+            aiProvider: analysis.metadata?.provider || 'groq',
+            analyzedAt: analysis.createdAt,
+            sentiment: analysis.sentiment,
+          };
+        })
+      );
+      
+      res.json(enrichedAnalyses);
+    } catch (error) {
+      logger.error("Error fetching recent AI analyses:", error);
+      res.status(500).json({ message: "Failed to fetch recent AI analyses" });
+    }
+  });
+
   // Google Trends integration endpoints
   app.post("/api/google-trends/search", authenticateToken, async (req: Request, res: Response) => {
     try {
@@ -1735,30 +1766,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const now = new Date();
       const currentPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       
-      const userMetadata = (user?.metadata as any) || {};
-      const monthlyUsage = userMetadata.monthlyUsage || { period: currentPeriod, count: 0 };
+      // Read from user.monthlyUsage column (not metadata)
+      const monthlyUsage = (user?.monthlyUsage as any) || { period: currentPeriod, searches: 0, aiAnalyses: 0 };
       
       // Reset if new month and persist the reset
       if (monthlyUsage.period !== currentPeriod) {
         monthlyUsage.period = currentPeriod;
-        monthlyUsage.count = 0;
+        monthlyUsage.searches = 0;
+        monthlyUsage.aiAnalyses = 0;
         
         // Persist the reset
         await storage.updateUser(userId, {
-          metadata: { ...userMetadata, monthlyUsage },
+          monthlyUsage,
         });
         
         logger.info(`Persisted monthly usage reset for user ${userId} for period ${currentPeriod}`);
       }
       
       const FREE_TIER_MONTHLY_LIMIT = 50;
+      const FREE_TIER_AI_LIMIT = 10;
       
       res.json({
         period: currentPeriod,
-        used: monthlyUsage.count,
+        used: monthlyUsage.searches || 0,
         limit: user?.plan === 'FREE' ? FREE_TIER_MONTHLY_LIMIT : null,
-        remaining: user?.plan === 'FREE' ? Math.max(0, FREE_TIER_MONTHLY_LIMIT - monthlyUsage.count) : null,
+        remaining: user?.plan === 'FREE' ? Math.max(0, FREE_TIER_MONTHLY_LIMIT - (monthlyUsage.searches || 0)) : null,
         plan: user?.plan || 'FREE',
+        aiAnalyses: {
+          used: monthlyUsage.aiAnalyses || 0,
+          limit: user?.plan === 'FREE' ? FREE_TIER_AI_LIMIT : null,
+          remaining: user?.plan === 'FREE' ? Math.max(0, FREE_TIER_AI_LIMIT - (monthlyUsage.aiAnalyses || 0)) : null,
+        },
       });
     } catch (error: any) {
       logger.error('Failed to get monthly usage:', error);

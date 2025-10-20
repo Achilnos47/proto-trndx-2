@@ -192,6 +192,12 @@ export default function Settings() {
     refetchInterval: 30000, // Refetch every 30 seconds
   });
 
+  // Fetch recent AI analyses
+  const { data: recentAnalyses = [], isLoading: isLoadingAnalyses } = useQuery<any[]>({
+    queryKey: ['/api/ai-analyses/recent'],
+    enabled: !!user,
+  });
+
   // Create API key mutation
   const createApiKeyMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -633,6 +639,77 @@ export default function Settings() {
                       )}
                     </div>
                   </div>
+
+                  <div className="flex items-center justify-between p-4 bg-[#f6fffb] rounded-lg border border-[#e5e7eb]">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-[#1a1e3f]">AI Analyses</p>
+                      <p className="text-2xl font-bold text-[#4ecdc4] mt-1">
+                        {monthlyUsage?.aiAnalyses?.used || 0}
+                      </p>
+                      {user?.plan === 'FREE' && (
+                        <>
+                          <p className="text-xs text-[#626c76] mt-1">
+                            Limit: {monthlyUsage?.aiAnalyses?.limit || 10} analyses/month (subsidized)
+                          </p>
+                          <div className="mt-2">
+                            <div className="flex justify-between text-xs text-[#626c76] mb-1">
+                              <span>Usage</span>
+                              <span>{monthlyUsage?.aiAnalyses?.used || 0}/{monthlyUsage?.aiAnalyses?.limit || 10}</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div 
+                                className="bg-[#4ecdc4] h-2 rounded-full transition-all"
+                                style={{ 
+                                  width: `${Math.min(((monthlyUsage?.aiAnalyses?.used || 0) / (monthlyUsage?.aiAnalyses?.limit || 10)) * 100, 100)}%` 
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-[#626c76]">Plan: {user?.plan || 'FREE'}</p>
+                      {user?.plan === 'FREE' && (
+                        <>
+                          <p className="text-xs text-[#626c76] mt-1">
+                            {monthlyUsage?.aiAnalyses?.remaining || 0} analyses remaining
+                          </p>
+                          <p className="text-xs text-[#626c76] mt-1">
+                            Resets: {new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toLocaleDateString()}
+                          </p>
+                        </>
+                      )}
+                      {user?.plan === 'PREMIUM' && (
+                        <p className="text-xs text-[#4ecdc4] mt-1">
+                          Unlimited analyses
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {recentAnalyses.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium text-[#1a1e3f]">Recent AI Analyses</p>
+                      <div className="max-h-60 overflow-y-auto space-y-2">
+                        {recentAnalyses.slice(0, 10).map((analysis: any) => (
+                          <div key={analysis.id} className="flex items-center justify-between p-3 bg-white rounded border border-[#e5e7eb]">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm text-[#1a1e3f] font-medium">{analysis.trendName || 'Unknown Trend'}</span>
+                                <Badge variant="outline" className="text-xs">
+                                  {analysis.aiProvider === 'groq' ? 'Subsidized Groq' : `Your ${analysis.aiProvider} Key`}
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-[#626c76] mt-1">
+                                {new Date(analysis.analyzedAt).toLocaleString()}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                     {userApiKeys.length > 0 && (
                       <div className="space-y-2">
