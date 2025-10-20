@@ -703,11 +703,18 @@ export default function Settings() {
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
+                                  <div className="px-2 py-1.5 text-xs font-semibold text-[#626c76]">Data Sources</div>
                                   <SelectItem value="reddit">Reddit API</SelectItem>
                                   <SelectItem value="google_trends">Google Trends API</SelectItem>
                                   <SelectItem value="newsapi">NewsAPI</SelectItem>
                                   <SelectItem value="twitter">Twitter/X API</SelectItem>
                                   <SelectItem value="youtube">YouTube API</SelectItem>
+                                  <div className="h-px bg-[#e5e7eb] my-1"></div>
+                                  <div className="px-2 py-1.5 text-xs font-semibold text-[#626c76]">AI Providers</div>
+                                  <SelectItem value="openai">OpenAI</SelectItem>
+                                  <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
+                                  <SelectItem value="google-gemini">Google Gemini</SelectItem>
+                                  <SelectItem value="groq">Groq (Your Own Key)</SelectItem>
                                 </SelectContent>
                               </Select>
                               <FormMessage />
