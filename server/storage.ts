@@ -1,6 +1,6 @@
 import { 
   users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags, sourceTags,
-  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments, userAPIKeys,
+  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments, userAPIKeys, aiAnalyses,
   type User, type InsertUser, type Trend, type InsertTrend, 
   type TrendData, type InsertTrendData, type Source, type InsertSource,
   type Tag, type InsertTag, type TrendTag, type InsertTrendTag,
@@ -10,7 +10,8 @@ import {
   type TrendBoard, type InsertTrendBoard, type BoardTrend, type InsertBoardTrend,
   type BoardInvitation, type InsertBoardInvitation, type BoardLike, type InsertBoardLike,
   type BoardComment, type InsertBoardComment,
-  type UserAPIKey, type InsertUserAPIKey
+  type UserAPIKey, type InsertUserAPIKey,
+  type AIAnalysis, type InsertAIAnalysis
 } from "@shared/schema";
 
 export interface IStorage {
@@ -113,6 +114,13 @@ export interface IStorage {
   toggleUserAPIKey(id: number, enabled: boolean): Promise<boolean>;
   getEnabledUserAPIKeys(userId: number, apiType?: string): Promise<UserAPIKey[]>;
   incrementAPIKeyUsage(id: number): Promise<void>;
+
+  // AI Analysis
+  createAIAnalysis(analysis: InsertAIAnalysis): Promise<AIAnalysis>;
+  getAIAnalysis(id: number): Promise<AIAnalysis | undefined>;
+  getAIAnalysisForTrend(trendId: number): Promise<AIAnalysis | undefined>;
+  getUserAIAnalyses(userId: number, limit?: number): Promise<AIAnalysis[]>;
+  getTrendAIAnalyses(trendId: number, limit?: number): Promise<AIAnalysis[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -123,6 +131,7 @@ export class MemStorage implements IStorage {
   private analytics: Map<number, Analytics> = new Map();
   private notifications: Map<number, Notification> = new Map();
   private activities: Map<number, Activity> = new Map();
+  private aiAnalyses: Map<number, AIAnalysis> = new Map();
   private currentId: number = 1;
 
   // Users
@@ -726,6 +735,63 @@ export class MemStorage implements IStorage {
       inv => inv.boardId === boardId && inv.userId === userId && 
              inv.status === 'accepted' && inv.role === 'editor'
     );
+  }
+
+  // AI Analysis
+  async createAIAnalysis(insertAnalysis: InsertAIAnalysis): Promise<AIAnalysis> {
+    const id = this.currentId++;
+    const analysis: AIAnalysis = {
+      id,
+      userId: insertAnalysis.userId,
+      trendId: insertAnalysis.trendId ?? null,
+      provider: insertAnalysis.provider,
+      insights: insertAnalysis.insights,
+      summary: insertAnalysis.summary,
+      sentiment: insertAnalysis.sentiment ?? null,
+      sentimentScore: insertAnalysis.sentimentScore ?? null,
+      predictions: insertAnalysis.predictions ?? null,
+      confidence: insertAnalysis.confidence ?? null,
+      metadata: insertAnalysis.metadata ?? null,
+      createdAt: new Date(),
+    };
+    this.aiAnalyses.set(id, analysis);
+    return analysis;
+  }
+
+  async getAIAnalysis(id: number): Promise<AIAnalysis | undefined> {
+    return this.aiAnalyses.get(id);
+  }
+
+  async getAIAnalysisForTrend(trendId: number): Promise<AIAnalysis | undefined> {
+    return Array.from(this.aiAnalyses.values())
+      .filter(a => a.trendId === trendId)
+      .sort((a, b) => {
+        const aTime = a.createdAt?.getTime() ?? 0;
+        const bTime = b.createdAt?.getTime() ?? 0;
+        return bTime - aTime;
+      })[0];
+  }
+
+  async getUserAIAnalyses(userId: number, limit: number = 10): Promise<AIAnalysis[]> {
+    return Array.from(this.aiAnalyses.values())
+      .filter(a => a.userId === userId)
+      .sort((a, b) => {
+        const aTime = a.createdAt?.getTime() ?? 0;
+        const bTime = b.createdAt?.getTime() ?? 0;
+        return bTime - aTime;
+      })
+      .slice(0, limit);
+  }
+
+  async getTrendAIAnalyses(trendId: number, limit: number = 5): Promise<AIAnalysis[]> {
+    return Array.from(this.aiAnalyses.values())
+      .filter(a => a.trendId === trendId)
+      .sort((a, b) => {
+        const aTime = a.createdAt?.getTime() ?? 0;
+        const bTime = b.createdAt?.getTime() ?? 0;
+        return bTime - aTime;
+      })
+      .slice(0, limit);
   }
 }
 

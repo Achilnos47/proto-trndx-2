@@ -2,7 +2,7 @@ import { eq, desc, and, gte, sql, inArray, or, ilike, asc } from 'drizzle-orm';
 import { db } from './db';
 import { 
   users, trends, trendData, sources, analytics, notifications, activities, tags, trendTags, sourceTags,
-  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments, notes, userAPIKeys,
+  trendBoards, boardTrends, boardInvitations, boardLikes, boardComments, notes, userAPIKeys, aiAnalyses,
   type User, type InsertUser, type Trend, type InsertTrend, 
   type TrendData, type InsertTrendData, type Source, type InsertSource,
   type Tag, type InsertTag, type TrendTag, type InsertTrendTag,
@@ -12,7 +12,8 @@ import {
   type TrendBoard, type InsertTrendBoard, type BoardTrend, type InsertBoardTrend,
   type BoardInvitation, type InsertBoardInvitation, type BoardLike, type InsertBoardLike,
   type BoardComment, type InsertBoardComment, type Note, type InsertNote,
-  type UserAPIKey, type InsertUserAPIKey
+  type UserAPIKey, type InsertUserAPIKey,
+  type AIAnalysis, type InsertAIAnalysis
 } from '../shared/schema';
 import type { IStorage } from './storage';
 
@@ -1372,5 +1373,38 @@ export class DatabaseStorage implements IStorage {
         updatedAt: new Date()
       })
       .where(eq(userAPIKeys.id, id));
+  }
+
+  // AI Analysis
+  async createAIAnalysis(analysis: InsertAIAnalysis): Promise<AIAnalysis> {
+    const result = await db.insert(aiAnalyses).values(analysis).returning();
+    return result[0];
+  }
+
+  async getAIAnalysis(id: number): Promise<AIAnalysis | undefined> {
+    const result = await db.select().from(aiAnalyses).where(eq(aiAnalyses.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getAIAnalysisForTrend(trendId: number): Promise<AIAnalysis | undefined> {
+    const result = await db.select().from(aiAnalyses)
+      .where(eq(aiAnalyses.trendId, trendId))
+      .orderBy(desc(aiAnalyses.createdAt))
+      .limit(1);
+    return result[0];
+  }
+
+  async getUserAIAnalyses(userId: number, limit: number = 10): Promise<AIAnalysis[]> {
+    return await db.select().from(aiAnalyses)
+      .where(eq(aiAnalyses.userId, userId))
+      .orderBy(desc(aiAnalyses.createdAt))
+      .limit(limit);
+  }
+
+  async getTrendAIAnalyses(trendId: number, limit: number = 5): Promise<AIAnalysis[]> {
+    return await db.select().from(aiAnalyses)
+      .where(eq(aiAnalyses.trendId, trendId))
+      .orderBy(desc(aiAnalyses.createdAt))
+      .limit(limit);
   }
 }
