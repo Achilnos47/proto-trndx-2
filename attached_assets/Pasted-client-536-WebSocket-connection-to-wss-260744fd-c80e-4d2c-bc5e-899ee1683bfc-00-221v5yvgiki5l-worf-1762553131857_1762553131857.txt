@@ -1,0 +1,70 @@
+client:536 WebSocket connection to 'wss://260744fd-c80e-4d2c-bc5e-899ee1683bfc-00-221v5yvgiki5l.worf.replit.dev/?token=c4Fhsak7uFTm' failed: 
+setupWebSocket @ client:536
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=c4Fhsak7uFTm' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+chunk-RPCDYKBN.js?v=424634d1:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+use-auth.ts:25 Found stored token, will validate
+use-auth.ts:25 Found stored token, will validate
+use-auth.ts:25 Found stored token, will validate
+source-distribution-chart.tsx:20 Calculating source distribution from local sources: Array(0)
+source-distribution-chart.tsx:37 Local source distribution calculated: Array(0)
+tag-usage-chart.tsx:22 Calculating tag usage from local sources: Array(0)
+tag-usage-chart.tsx:39 Local tag usage calculated: Array(0)
+sources.tsx:415 Current localStorage sources count: 0
+sources.tsx:416 Sources data received: undefined
+sources.tsx:415 Current localStorage sources count: 0
+sources.tsx:416 Sources data received: Object
+use-auth.ts:25 Found stored token, will validate
+trends.tsx:234 Uncaught TypeError: sources.filter is not a function
+    at Trends (trends.tsx:234:47)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=424634d1:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=424634d1:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=424634d1:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=424634d1:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=424634d1:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=424634d1:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=424634d1:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=424634d1:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=424634d1:19137:13)
+trends.tsx:234 Uncaught TypeError: sources.filter is not a function
+    at Trends (trends.tsx:234:47)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=424634d1:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=424634d1:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=424634d1:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=424634d1:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=424634d1:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=424634d1:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=424634d1:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=424634d1:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=424634d1:19137:13)
+chunk-RPCDYKBN.js?v=424634d1:14032 The above error occurred in the <Trends> component:
+
+    at Trends (https://260744fd-c80e-4d2c-bc5e-899ee1683bfc-00-221v5yvgiki5l.worf.replit.dev/src/pages/trends.tsx:58:37)
+    at Route (https://260744fd-c80e-4d2c-bc5e-899ee1683bfc-00-221v5yvgiki5l.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=424634d1:323:16)
+    at Switch (https://260744fd-c80e-4d2c-bc5e-899ee1683bfc-00-221v5yvgiki5l.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=424634d1:379:17)
+    at div
+    at main
+    at div
+    at AuthenticatedLayout (https://260744fd-c80e-4d2c-bc5e-899ee1683bfc-00-221v5yvgiki5l.worf.replit.dev/src/App.tsx?v=R0T61XrAgalhxXYShB3pd:39:32)
+    at Router (https://260744fd-c80e-4d2c-bc5e-899ee1683bfc-00-221v5yvgiki5l.worf.replit.dev/src/App.tsx?v=R0T61XrAgalhxXYShB3pd:76:29)
+    at Provider (https://260744fd-c80e-4d2c-bc5e-899ee1683bfc-00-221v5yvgiki5l.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=424634d1:38:15)
+    at TooltipProvider (https://260744fd-c80e-4d2c-bc5e-899ee1683bfc-00-221v5yvgiki5l.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=424634d1:64:5)
+    at QueryClientProvider (https://260744fd-c80e-4d2c-bc5e-899ee1683bfc-00-221v5yvgiki5l.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=424634d1:2805:3)
+    at App
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-RPCDYKBN.js?v=424634d1:14032
+chunk-RPCDYKBN.js?v=424634d1:9129 Uncaught TypeError: sources.filter is not a function
+    at Trends (trends.tsx:234:47)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=424634d1:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=424634d1:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=424634d1:15924:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=424634d1:19753:22)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=424634d1:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=424634d1:19137:13)
+    at renderRootSync (chunk-RPCDYKBN.js?v=424634d1:19116:15)
+    at recoverFromConcurrentError (chunk-RPCDYKBN.js?v=424634d1:18736:28)
+    at performSyncWorkOnRoot (chunk-RPCDYKBN.js?v=424634d1:18879:28)
