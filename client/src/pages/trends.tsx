@@ -140,10 +140,11 @@ export default function Trends() {
     queryKey: ['/api/trends'],
   });
 
-  // Fetch available sources
-  const { data: sources = [] } = useQuery({
+  // Fetch available sources (API returns paginated response)
+  const { data: sourcesData } = useQuery<{ sources: Source[]; total: number; page: number; totalPages: number }>({
     queryKey: ['/api/sources'],
   });
+  const sources = sourcesData?.sources || [];
 
   // Fetch available tags
   const { data: tags = [] } = useQuery({
