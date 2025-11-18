@@ -14,176 +14,186 @@ const helpPages = [
           </div>
           <h3 className="text-xl font-semibold text-[#1a1e3f] mb-2">Welcome to TrndX!</h3>
           <p className="text-gray-600">
-            Your comprehensive trend analysis platform. Let's get you started with tracking and analyzing trends from multiple sources.
+            Your AI-powered trend analysis platform. Track trends, analyze data, and get intelligent insights - all with your own API keys.
           </p>
         </div>
         <div className="bg-[#f6fffb] p-4 rounded-lg border border-[#d1f4e0]">
-          <h4 className="font-medium text-[#1a1e3f] mb-2">What you can do:</h4>
+          <h4 className="font-medium text-[#1a1e3f] mb-2">Key Features:</h4>
           <ul className="text-sm text-gray-600 space-y-1">
-            <li>• Track trends from Reddit, Google, and manual sources</li>
-            <li>• Organize data with tags and categories</li>
+            <li>• Use your own API keys for Reddit & Google Trends</li>
+            <li>• Get AI-powered insights (10 free analyses/month)</li>
+            <li>• Track unlimited trends and sources</li>
             <li>• Collaborate on trend boards with your team</li>
-            <li>• Get real-time analytics and insights</li>
           </ul>
         </div>
       </div>
     )
   },
   {
-    title: "API Keys & Integration",
+    title: "Adding Your API Keys",
     content: (
       <div className="space-y-4">
         <h3 className="text-xl font-semibold text-[#1a1e3f]">Connect Your Data Sources</h3>
         <p className="text-gray-600">
-          TrndX integrates with multiple platforms to gather comprehensive trend data.
+          TrndX uses your own API keys to fetch trend data, keeping costs transparent and giving you full control.
         </p>
         <div className="space-y-3">
           <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Reddit API</h4>
-            <p className="text-sm text-gray-600">Monitor subreddits and track discussion trends</p>
+            <h4 className="font-medium text-[#1a1e3f]">Step 1: Go to Settings</h4>
+            <p className="text-sm text-gray-600">Navigate to Settings → API & Data tab</p>
           </div>
           <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Google Trends</h4>
-            <p className="text-sm text-gray-600">Access search volume data and trending topics</p>
+            <h4 className="font-medium text-[#1a1e3f]">Step 2: Add Your Keys</h4>
+            <p className="text-sm text-gray-600">Click "Add API Key" and select Reddit or Google Trends. Your keys are encrypted with AES-256.</p>
           </div>
           <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Manual Entry</h4>
-            <p className="text-sm text-gray-600">Add your own data points and observations</p>
+            <h4 className="font-medium text-[#1a1e3f]">Step 3: Test Connection</h4>
+            <p className="text-sm text-gray-600">Use the "Test" button to verify your API key works</p>
           </div>
-        </div>
-        <p className="text-sm text-gray-500">
-          You can configure API keys in the Settings page to enable full functionality.
-        </p>
-      </div>
-    )
-  },
-  {
-    title: "Keyword Tracking",
-    content: (
-      <div className="space-y-4">
-        <h3 className="text-xl font-semibold text-[#1a1e3f]">Track What Matters</h3>
-        <p className="text-gray-600">
-          Set up keyword tracking to monitor trends across all your connected sources.
-        </p>
-        <div className="bg-[#f6fffb] p-4 rounded-lg border border-[#d1f4e0]">
-          <h4 className="font-medium text-[#1a1e3f] mb-2">Best Practices:</h4>
-          <ul className="text-sm text-gray-600 space-y-1">
-            <li>• Use specific, relevant keywords for your industry</li>
-            <li>• Include both broad and niche terms</li>
-            <li>• Track competitor names and products</li>
-            <li>• Monitor seasonal and trending hashtags</li>
-          </ul>
         </div>
         <div className="p-3 bg-[#fff5f5] rounded-lg border border-[#ff5a5f]/20">
           <p className="text-sm text-[#1a1e3f]">
-            <strong>Tip:</strong> Start with 5-10 keywords and expand based on your findings.
+            <strong>FREE Tier:</strong> Add 1 API key + 50 searches/month. Upgrade to Premium for unlimited.
           </p>
         </div>
       </div>
     )
   },
   {
-    title: "Sources Management",
+    title: "Creating Trends",
     content: (
       <div className="space-y-4">
-        <h3 className="text-xl font-semibold text-[#1a1e3f]">Manage Your Data Sources</h3>
+        <h3 className="text-xl font-semibold text-[#1a1e3f]">Track Trends Across Sources</h3>
         <p className="text-gray-600">
-          Organize and configure where your trend data comes from.
+          Create trends to monitor specific keywords across your connected data sources.
         </p>
         <div className="space-y-3">
           <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Source Types Available:</h4>
-            <div className="grid grid-cols-2 gap-2 mt-2 text-sm text-gray-600">
-              <div>• Google Keywords</div>
-              <div>• Reddit Communities</div>
-              <div>• Social Media</div>
-              <div>• News Websites</div>
-              <div>• YouTube Channels</div>
-              <div>• Manual Entry</div>
-            </div>
-          </div>
-        </div>
-        <p className="text-sm text-gray-500">
-          Visit the Sources page to add, edit, and organize your data sources with tags and filters.
-        </p>
-      </div>
-    )
-  },
-  {
-    title: "Collaboration Features",
-    content: (
-      <div className="space-y-4">
-        <h3 className="text-xl font-semibold text-[#1a1e3f]">Work Together</h3>
-        <p className="text-gray-600">
-          Create trend boards and collaborate with your team on trend analysis.
-        </p>
-        <div className="space-y-3">
-          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Trend Boards</h4>
-            <p className="text-sm text-gray-600">Create collections of related trends for focused analysis</p>
+            <h4 className="font-medium text-[#1a1e3f]">Create from Search</h4>
+            <p className="text-sm text-gray-600">Search for keywords on the Trends page, then save interesting results as trends to track</p>
           </div>
           <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Team Sharing</h4>
-            <p className="text-sm text-gray-600">Invite collaborators and share insights with your team</p>
+            <h4 className="font-medium text-[#1a1e3f]">Manual Creation</h4>
+            <p className="text-sm text-gray-600">Click "Create New Trend" to manually add a trend with name, category, and tags</p>
           </div>
           <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Comments & Likes</h4>
-            <p className="text-sm text-gray-600">Engage with trend boards through comments and reactions</p>
-          </div>
-        </div>
-      </div>
-    )
-  },
-  {
-    title: "Personalization",
-    content: (
-      <div className="space-y-4">
-        <h3 className="text-xl font-semibold text-[#1a1e3f]">Make It Yours</h3>
-        <p className="text-gray-600">
-          Customize TrndX to match your workflow and preferences.
-        </p>
-        <div className="space-y-3">
-          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Dashboard Customization</h4>
-            <p className="text-sm text-gray-600">Arrange widgets and charts to focus on what matters most</p>
-          </div>
-          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Tag System</h4>
-            <p className="text-sm text-gray-600">Create custom tags to organize trends and sources</p>
-          </div>
-          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Notifications</h4>
-            <p className="text-sm text-gray-600">Set up alerts for important trend changes</p>
-          </div>
-        </div>
-      </div>
-    )
-  },
-  {
-    title: "Usage & Monitoring",
-    content: (
-      <div className="space-y-4">
-        <h3 className="text-xl font-semibold text-[#1a1e3f]">Track Your Progress</h3>
-        <p className="text-gray-600">
-          Monitor your trend analysis activity and optimize your workflow.
-        </p>
-        <div className="space-y-3">
-          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Analytics Dashboard</h4>
-            <p className="text-sm text-gray-600">View detailed analytics about your trends and data sources</p>
-          </div>
-          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Activity Tracking</h4>
-            <p className="text-sm text-gray-600">See your recent actions and system updates</p>
-          </div>
-          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
-            <h4 className="font-medium text-[#1a1e3f]">Performance Insights</h4>
-            <p className="text-sm text-gray-600">Understand which trends and sources are most valuable</p>
+            <h4 className="font-medium text-[#1a1e3f]">Organize with Tags</h4>
+            <p className="text-sm text-gray-600">Use tags like Tech, Finance, Health to categorize and filter your trends</p>
           </div>
         </div>
         <div className="p-3 bg-[#fff5f5] rounded-lg border border-[#ff5a5f]/20">
           <p className="text-sm text-[#1a1e3f]">
-            <strong>Ready to start!</strong> You're all set to begin tracking and analyzing trends with TrndX.
+            <strong>Tip:</strong> Each trend can pull data from multiple sources for comprehensive analysis.
+          </p>
+        </div>
+      </div>
+    )
+  },
+  {
+    title: "AI-Powered Analysis",
+    content: (
+      <div className="space-y-4">
+        <h3 className="text-xl font-semibold text-[#1a1e3f]">Get Intelligent Insights</h3>
+        <p className="text-gray-600">
+          TrndX uses AI to analyze your trends and provide sentiment analysis, predictions, and insights.
+        </p>
+        <div className="space-y-3">
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">FREE Tier: 10 Analyses/Month</h4>
+            <p className="text-sm text-gray-600">We provide subsidized AI analysis using Groq - get 10 free AI analyses every month</p>
+          </div>
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">Premium: Unlimited</h4>
+            <p className="text-sm text-gray-600">Premium users get unlimited AI analyses, or add your own OpenAI/Anthropic/Gemini key for unlimited usage</p>
+          </div>
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">Automatic & On-Demand</h4>
+            <p className="text-sm text-gray-600">Trends are auto-analyzed every 6 hours, or click "Analyze Now" for instant insights</p>
+          </div>
+        </div>
+        <div className="p-3 bg-[#fff5f5] rounded-lg border border-[#ff5a5f]/20">
+          <p className="text-sm text-[#1a1e3f]">
+            <strong>Tip:</strong> View AI insights on the Dashboard or click any trend to see detailed analysis.
+          </p>
+        </div>
+      </div>
+    )
+  },
+  {
+    title: "Managing Sources",
+    content: (
+      <div className="space-y-4">
+        <h3 className="text-xl font-semibold text-[#1a1e3f]">Organize Your Data Sources</h3>
+        <p className="text-gray-600">
+          The Sources page lets you configure and manage all your data collection sources.
+        </p>
+        <div className="space-y-3">
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">11 Source Types</h4>
+            <p className="text-sm text-gray-600">Google Keywords, Reddit, Social Media, News, YouTube, Manual Entry, and more</p>
+          </div>
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">Advanced Filtering</h4>
+            <p className="text-sm text-gray-600">Search, filter by type/tag, sort, and paginate through your sources</p>
+          </div>
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">Bulk Operations</h4>
+            <p className="text-sm text-gray-600">Activate, deactivate, or delete multiple sources at once</p>
+          </div>
+        </div>
+      </div>
+    )
+  },
+  {
+    title: "Collaboration Boards",
+    content: (
+      <div className="space-y-4">
+        <h3 className="text-xl font-semibold text-[#1a1e3f]">Work Together on Trends</h3>
+        <p className="text-gray-600">
+          Create trend boards to organize related trends and collaborate with your team in real-time.
+        </p>
+        <div className="space-y-3">
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">Create Boards</h4>
+            <p className="text-sm text-gray-600">Make public or private boards to organize trends by topic, project, or team</p>
+          </div>
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">Real-Time Updates</h4>
+            <p className="text-sm text-gray-600">See live presence indicators and instant notifications when team members make changes</p>
+          </div>
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">Comments & Likes</h4>
+            <p className="text-sm text-gray-600">Discuss trends with your team using comments and show support with likes</p>
+          </div>
+        </div>
+      </div>
+    )
+  },
+  {
+    title: "Settings & Usage",
+    content: (
+      <div className="space-y-4">
+        <h3 className="text-xl font-semibold text-[#1a1e3f]">Manage Your Account</h3>
+        <p className="text-gray-600">
+          Use the Settings page to configure your profile, API keys, notifications, and monitor your usage.
+        </p>
+        <div className="space-y-3">
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">API & Data Tab</h4>
+            <p className="text-sm text-gray-600">Add/manage API keys, view monthly usage stats (searches & AI analyses), and track recent activity</p>
+          </div>
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">Usage Tracking</h4>
+            <p className="text-sm text-gray-600">See visual progress bars for your FREE tier limits and monthly reset dates</p>
+          </div>
+          <div className="p-3 bg-[#f6fffb] rounded-lg border border-[#d1f4e0]">
+            <h4 className="font-medium text-[#1a1e3f]">Notifications & Privacy</h4>
+            <p className="text-sm text-gray-600">Configure email alerts and manage your data preferences</p>
+          </div>
+        </div>
+        <div className="p-3 bg-[#fff5f5] rounded-lg border border-[#ff5a5f]/20">
+          <p className="text-sm text-[#1a1e3f]">
+            <strong>Ready to start!</strong> You're all set to track trends, analyze data, and get AI insights with TrndX.
           </p>
         </div>
       </div>
