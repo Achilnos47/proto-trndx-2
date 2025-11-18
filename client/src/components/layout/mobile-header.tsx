@@ -7,12 +7,17 @@ export default function MobileHeader() {
 
   if (!isMobile) return null;
 
+  const handleToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleSidebar();
+  };
+
   return (
     <header className="flex items-center justify-between p-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40 md:hidden">
       <Button
         variant="ghost"
         size="icon"
-        onClick={toggleSidebar}
+        onClick={handleToggle}
         className="h-9 w-9"
         aria-label="Toggle Sidebar"
       >

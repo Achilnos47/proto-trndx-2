@@ -71,7 +71,8 @@ interface ResponsiveSidebarProps {
 export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSidebarProps) {
   const [location] = useLocation();
   const { user, logout } = useAuth();
-  const [isMobile, setIsMobile] = useState(false);
+  // Initialize isMobile based on current window width to avoid flash of desktop layout
+  const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
 
   // Check if screen is mobile size
   useEffect(() => {
@@ -133,7 +134,10 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
           <Button
             variant="ghost"
             size="icon"
-            onClick={onToggle}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggle();
+            }}
             className="h-8 w-8 hover:bg-gray-100 text-[#1a1e3f] md:hidden"
             aria-label="Close Sidebar"
           >
@@ -229,7 +233,10 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
           <Button
             variant="ghost"
             size="icon"
-            onClick={onToggle}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggle();
+            }}
             className="h-10 w-10 hover:bg-gray-100 border border-gray-200 text-[#1a1e3f]"
             aria-label={isOpen ? "Close Sidebar" : "Open Sidebar"}
             aria-expanded={isOpen}
