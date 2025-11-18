@@ -212,7 +212,7 @@ export function HelpDialog() {
         <Button
           variant="ghost"
           size="sm"
-          className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-accent h-9 rounded-md px-3 hover:text-foreground text-[#d1f4e0] pl-[12px] pr-[12px] ml-[40px] mr-[40px]"
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-accent h-9 rounded-md px-3 hover:text-foreground text-[#ff5a5f] pl-[12px] pr-[12px] ml-[40px] mr-[40px]"
         >
           <HelpCircle className="h-4 w-4" />
         </Button>
