@@ -753,6 +753,105 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get hot Reddit threads (smart hybrid: user subreddits or r/all)
+  app.get("/api/reddit/hot-threads", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      const limit = parseInt(req.query.limit as string) || 20;
+      
+      // Check if user has any Reddit sources configured
+      const userSources = await storage.getSourcesWithFilters(userId, { 
+        type: 'Reddit',
+        limit: 100
+      });
+      
+      // Extract subreddit names from source details and deduplicate
+      const subreddits: string[] = [];
+      if (userSources.sources && userSources.sources.length > 0) {
+        const subredditSet = new Set<string>();
+        userSources.sources.forEach((source: any) => {
+          if (source.details && source.details.subreddit) {
+            subredditSet.add(source.details.subreddit);
+          }
+        });
+        subreddits.push(...Array.from(subredditSet));
+      }
+      
+      logger.info('Fetching Reddit hot threads', { 
+        userId, 
+        subredditsCount: subreddits.length,
+        usingFallback: subreddits.length === 0
+      });
+      
+      // Fetch hot threads (will use r/all if no subreddits)
+      const hotThreads = await redditService.getHotThreads(subreddits, limit);
+      
+      res.json({
+        threads: hotThreads,
+        source: subreddits.length > 0 ? 'user_subreddits' : 'r/all',
+        subredditsTracked: subreddits.length,
+        updatedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      logger.error("Error fetching hot Reddit threads:", error);
+      res.status(500).json({ message: "Failed to fetch hot Reddit threads" });
+    }
+  });
+
+  // Get momentum alerts for user's trends
+  app.get("/api/trends/momentum-alerts", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user.userId;
+      
+      // Get user's active trends
+      const userTrends = await storage.getTrends(userId);
+      const activeTrends = userTrends.filter(t => t.isActive && t.status === 'active');
+      
+      if (activeTrends.length === 0) {
+        return res.json({ alerts: [] });
+      }
+      
+      // Get current analytics (last 24 hours)
+      const currentAnalytics: any[] = [];
+      const previousAnalytics: any[] = [];
+      
+      for (const trend of activeTrends) {
+        const analytics = await storage.getAnalytics(trend.id);
+        
+        // Get the two most recent analytics entries for comparison
+        if (analytics.length >= 2) {
+          currentAnalytics.push(analytics[0]); // Most recent
+          previousAnalytics.push(analytics[1]); // Previous
+        }
+      }
+      
+      // Analyze and generate alerts
+      const { momentumAlertsService } = await import('./services/momentum-alerts');
+      const alerts = momentumAlertsService.analyzeTrendAlerts(
+        activeTrends,
+        currentAnalytics,
+        previousAnalytics
+      );
+      
+      // Enhance alerts with messages
+      const enrichedAlerts = alerts.map(alert => ({
+        ...alert,
+        message: momentumAlertsService.generateAlertMessage(alert)
+      }));
+      
+      logger.info('Generated momentum alerts', { userId, alertsCount: enrichedAlerts.length });
+      
+      res.json({
+        alerts: enrichedAlerts,
+        totalTrendsAnalyzed: activeTrends.length,
+        updatedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      logger.error("Error generating momentum alerts:", error);
+      res.status(500).json({ message: "Failed to generate momentum alerts" });
+    }
+  });
+
   // Google Trends integration endpoints
   app.post("/api/google-trends/search", authenticateToken, async (req: Request, res: Response) => {
     try {

@@ -117,6 +117,34 @@ export class RedditService {
       },
     };
   }
+
+  async getHotThreads(subreddits: string[], limit: number = 20): Promise<Array<RedditPost & { subreddit_display: string }>> {
+    try {
+      // If no subreddits provided, use r/all
+      const targetSubreddits = subreddits.length > 0 ? subreddits : ['all'];
+      
+      // Fetch hot posts from each subreddit
+      const allPosts = await Promise.all(
+        targetSubreddits.map(async (subreddit) => {
+          const posts = await this.getHotPosts(subreddit, Math.ceil(limit / targetSubreddits.length));
+          return posts.map(post => ({
+            ...post,
+            subreddit_display: post.subreddit
+          }));
+        })
+      );
+
+      // Flatten and sort by score
+      const flatPosts = allPosts.flat();
+      const sortedPosts = flatPosts.sort((a, b) => b.score - a.score);
+      
+      // Return top N
+      return sortedPosts.slice(0, limit);
+    } catch (error) {
+      console.error('Error fetching hot Reddit threads:', error);
+      return [];
+    }
+  }
 }
 
 export const redditService = new RedditService();
