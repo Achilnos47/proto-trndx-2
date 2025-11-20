@@ -34,6 +34,8 @@ Preferred communication style: Simple, everyday language.
 - **Settings Page**: Tabbed navigation for Profile, Notifications, Privacy, and API & Data with CRUD.
 - **Sources Page**: CRUD operations for 11 source types, filtering, sorting, pagination, global tagging.
 - **Google Trends Integration**: Top 15 trending searches banner with quick-create trend functionality.
+- **Reddit Buzz Heatmap**: Smart hybrid widget displaying hot threads from user's tracked subreddits (or r/all fallback), horizontal scrolling with upvotes/comments, one-click monitor functionality.
+- **Momentum Alert Bar**: Automated alerts for trends with 15%+ momentum changes or 20%+ volatility spikes, dismissible color-coded cards with quick actions (view details, compare, AI analysis).
 - **Global Tagging System**: 30 curated default tags, CRUD operations, color-coded interface.
 - **Performance Optimization**: Node-cache middleware, winston logging, pagination, caching for dashboard stats.
 
