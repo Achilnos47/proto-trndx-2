@@ -20,13 +20,26 @@ import Notes from "@/pages/notes";
 
 import ResponsiveSidebar from "@/components/layout/responsive-sidebar";
 import OnboardingWizard from "@/components/onboarding/wizard";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const toggleTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
-  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+  const toggleSidebar = () => {
+    // Debounce to prevent rapid double-toggles from touch events
+    if (toggleTimeoutRef.current) {
+      return; // Ignore if already pending
+    }
+    
+    setIsSidebarOpen(prev => !prev);
+    
+    // Set a small timeout to prevent immediate re-toggling
+    toggleTimeoutRef.current = setTimeout(() => {
+      toggleTimeoutRef.current = null;
+    }, 300);
+  };
   
   return (
     <div className="min-h-screen w-full bg-background overflow-x-hidden flex flex-col md:flex-row">

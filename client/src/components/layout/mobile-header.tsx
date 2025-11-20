@@ -7,7 +7,8 @@ export default function MobileHeader() {
 
   if (!isMobile) return null;
 
-  const handleToggle = (e: React.MouseEvent) => {
+  const handleToggle = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     toggleSidebar();
   };
@@ -17,6 +18,7 @@ export default function MobileHeader() {
       <Button
         variant="ghost"
         size="icon"
+        onTouchEnd={handleToggle}
         onClick={handleToggle}
         className="h-9 w-9"
         aria-label="Toggle Sidebar"

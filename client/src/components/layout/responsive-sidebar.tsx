@@ -134,7 +134,13 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
           <Button
             variant="ghost"
             size="icon"
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onToggle();
+            }}
             onClick={(e) => {
+              e.preventDefault();
               e.stopPropagation();
               onToggle();
             }}
@@ -233,7 +239,13 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
           <Button
             variant="ghost"
             size="icon"
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onToggle();
+            }}
             onClick={(e) => {
+              e.preventDefault();
               e.stopPropagation();
               onToggle();
             }}
@@ -258,7 +270,16 @@ export default function ResponsiveSidebar({ isOpen, onToggle }: ResponsiveSideba
       {isMobile && isOpen && (
         <div 
           className="fixed inset-0 bg-black/50 z-40 md:hidden"
-          onClick={onToggle}
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onToggle();
+          }}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onToggle();
+          }}
         />
       )}
       
