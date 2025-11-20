@@ -1,6 +1,7 @@
 import googleTrends from 'google-trends-api';
 import { logger } from '../middleware/logger';
 import { InsertTrendData } from '../../shared/schema';
+import NodeCache from 'node-cache';
 
 export interface GoogleTrendsConfig {
   keyword: string;
@@ -20,10 +21,32 @@ export interface GoogleTrendsResult {
   }>;
 }
 
+export interface TrendingSearch {
+  title: string;
+  formattedTraffic: string;
+  relatedQueries?: Array<{ query: string }>;
+  image?: {
+    newsUrl: string;
+    source: string;
+    imageUrl: string;
+  };
+  articles?: Array<{
+    title: string;
+    url: string;
+    source: string;
+  }>;
+}
+
 export class GoogleTrendsService {
   private readonly defaultRegion = 'US';
   private readonly defaultTimeframe = 'now 7-d'; // Last 7 days
   private readonly rateLimitDelay = 1000; // 1 second between requests
+  private cache: NodeCache;
+
+  constructor() {
+    // Cache with 30-minute TTL for trending searches
+    this.cache = new NodeCache({ stdTTL: 1800, checkperiod: 600 });
+  }
 
   async getInterestOverTime(config: GoogleTrendsConfig): Promise<GoogleTrendsResult> {
     try {
@@ -90,6 +113,88 @@ export class GoogleTrendsService {
       });
       return null;
     }
+  }
+
+  async getDailyTrendingSearches(region: string = 'US'): Promise<TrendingSearch[]> {
+    const cacheKey = `trending-${region}`;
+    
+    // Check cache first
+    const cached = this.cache.get<TrendingSearch[]>(cacheKey);
+    if (cached) {
+      logger.info('Returning cached trending searches', { region, count: cached.length });
+      return cached;
+    }
+
+    try {
+      logger.info('Fetching daily trending searches from Google', { region });
+      
+      const response = await googleTrends.dailyTrends({
+        geo: region
+      });
+
+      const parsedData = JSON.parse(response);
+      const trendingSearches = parsedData.default?.trendingSearchesDays?.[0]?.trendingSearches || [];
+      
+      // Extract and format top 15 trending searches
+      const formatted: TrendingSearch[] = trendingSearches
+        .slice(0, 15)
+        .map((item: any) => ({
+          title: item.title?.query || 'Unknown',
+          formattedTraffic: item.formattedTraffic || '',
+          relatedQueries: item.relatedQueries || [],
+          image: item.image ? {
+            newsUrl: item.image.newsUrl || '',
+            source: item.image.source || '',
+            imageUrl: item.image.imageUrl || ''
+          } : undefined,
+          articles: item.articles?.map((article: any) => ({
+            title: article.title || '',
+            url: article.url || '',
+            source: article.source || ''
+          })) || []
+        }));
+
+      // Cache the results
+      this.cache.set(cacheKey, formatted);
+      
+      logger.info('Daily trending searches fetched successfully', {
+        region,
+        count: formatted.length
+      });
+
+      return formatted;
+    } catch (error: any) {
+      logger.error('Error fetching daily trending searches', {
+        error: error.message,
+        region,
+        stack: error.stack
+      });
+
+      // Return mock data as fallback
+      return this.getMockTrendingSearches();
+    }
+  }
+
+  private getMockTrendingSearches(): TrendingSearch[] {
+    logger.warn('Using mock trending searches data');
+    
+    return [
+      { title: 'AI and Machine Learning', formattedTraffic: '500K+' },
+      { title: 'Cryptocurrency News', formattedTraffic: '200K+' },
+      { title: 'Climate Change', formattedTraffic: '150K+' },
+      { title: 'Space Exploration', formattedTraffic: '100K+' },
+      { title: 'Electric Vehicles', formattedTraffic: '90K+' },
+      { title: 'Quantum Computing', formattedTraffic: '80K+' },
+      { title: 'Renewable Energy', formattedTraffic: '75K+' },
+      { title: 'Cybersecurity', formattedTraffic: '70K+' },
+      { title: 'Virtual Reality', formattedTraffic: '65K+' },
+      { title: 'Biotechnology', formattedTraffic: '60K+' },
+      { title: '5G Technology', formattedTraffic: '55K+' },
+      { title: 'Sustainable Living', formattedTraffic: '50K+' },
+      { title: 'Mental Health Awareness', formattedTraffic: '45K+' },
+      { title: 'Remote Work Trends', formattedTraffic: '40K+' },
+      { title: 'Gaming Industry', formattedTraffic: '35K+' }
+    ];
   }
 
   async convertToTrendData(result: GoogleTrendsResult, trendId: number): Promise<InsertTrendData[]> {

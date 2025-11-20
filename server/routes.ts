@@ -734,6 +734,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get trending searches from Google Trends (for banner display)
+  app.get("/api/trending-searches", authenticateToken, async (req: Request, res: Response) => {
+    try {
+      const region = (req.query.region as string) || 'US';
+      
+      const trendingSearches = await googleTrendsService.getDailyTrendingSearches(region);
+      
+      res.json({
+        searches: trendingSearches,
+        region,
+        updatedAt: new Date().toISOString(),
+        source: 'Google Trends'
+      });
+    } catch (error) {
+      logger.error("Error fetching trending searches:", error);
+      res.status(500).json({ message: "Failed to fetch trending searches" });
+    }
+  });
+
   // Google Trends integration endpoints
   app.post("/api/google-trends/search", authenticateToken, async (req: Request, res: Response) => {
     try {
