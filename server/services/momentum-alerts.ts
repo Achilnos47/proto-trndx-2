@@ -34,10 +34,10 @@ export class MomentumAlertsService {
       const previousMomentum = parseFloat(previous.momentum || '0');
       const momentumChange = currentMomentum - previousMomentum;
       const momentumChangePercent = previousMomentum !== 0 
-        ? (momentumChange / Math.abs(previousMomentum)) * 100 
-        : currentMomentum * 100;
+        ? Math.abs(momentumChange / previousMomentum) * 100 
+        : Math.abs(currentMomentum) * 100;
 
-      if (Math.abs(momentumChange) >= this.MOMENTUM_THRESHOLD) {
+      if (momentumChangePercent >= this.MOMENTUM_THRESHOLD * 100) {
         alerts.push({
           trendId: trend.id,
           trendName: trend.name,
@@ -55,12 +55,11 @@ export class MomentumAlertsService {
       const currentVolatility = parseFloat(current.volatility || '0');
       const previousVolatility = parseFloat(previous.volatility || '0');
       const volatilityChange = currentVolatility - previousVolatility;
+      const volatilityChangePercent = previousVolatility !== 0 
+        ? (volatilityChange / previousVolatility) * 100 
+        : currentVolatility * 100;
 
-      if (volatilityChange >= this.VOLATILITY_THRESHOLD) {
-        const volatilityChangePercent = previousVolatility !== 0 
-          ? (volatilityChange / previousVolatility) * 100 
-          : currentVolatility * 100;
-
+      if (volatilityChangePercent >= this.VOLATILITY_THRESHOLD * 100) {
         alerts.push({
           trendId: trend.id,
           trendName: trend.name,

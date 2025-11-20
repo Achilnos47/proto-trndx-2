@@ -808,7 +808,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const activeTrends = userTrends.filter(t => t.isActive && t.status === 'active');
       
       if (activeTrends.length === 0) {
-        return res.json({ alerts: [] });
+        return res.json({ 
+          alerts: [],
+          totalTrendsAnalyzed: 0,
+          updatedAt: new Date().toISOString()
+        });
       }
       
       // Get current analytics (last 24 hours)
@@ -847,7 +851,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updatedAt: new Date().toISOString()
       });
     } catch (error) {
-      logger.error("Error generating momentum alerts:", error);
+      logger.error("Error generating momentum alerts:", { 
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined
+      });
       res.status(500).json({ message: "Failed to generate momentum alerts" });
     }
   });
