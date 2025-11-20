@@ -10,8 +10,67 @@ import KeywordAnalysisChart from '@/components/dashboard/keyword-analysis-chart'
 import SourceDistributionChart from '@/components/dashboard/source-distribution-chart';
 import AIInsightsSection from '@/components/dashboard/ai-insights-section';
 import FloatingActionButton from '@/components/ui/floating-action-button';
+import { TrendingBanner } from '@/components/TrendingBanner';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { useMutation } from '@tanstack/react-query';
+import { queryClient } from '@/lib/queryClient';
 
 export default function Dashboard() {
+  const [createTrendDialogOpen, setCreateTrendDialogOpen] = useState(false);
+  const [selectedTrendingSearch, setSelectedTrendingSearch] = useState('');
+  const { toast } = useToast();
+
+  const createTrendMutation = useMutation({
+    mutationFn: async (trendData: any) => {
+      const response = await fetch('/api/trends', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(trendData),
+      });
+      if (!response.ok) throw new Error('Failed to create trend');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/trends'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/dashboard/stats'] });
+      setCreateTrendDialogOpen(false);
+      setSelectedTrendingSearch('');
+      toast({
+        title: "Success",
+        description: "Trend created successfully from trending search",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create trend",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleTrendingSearchClick = (search: string) => {
+    setSelectedTrendingSearch(search);
+    setCreateTrendDialogOpen(true);
+  };
+
+  const handleQuickCreateTrend = () => {
+    if (!selectedTrendingSearch) return;
+    
+    createTrendMutation.mutate({
+      name: selectedTrendingSearch,
+      searchTerm: selectedTrendingSearch,
+      category: 'Trending',
+      description: `Trending topic from Google Trends`,
+      isActive: true,
+      status: 'active',
+    });
+  };
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden">
       <div className="max-w-7xl mx-auto p-6 pt-20 md:pt-6">
@@ -19,6 +78,8 @@ export default function Dashboard() {
           title="Dashboard" 
           subtitle="Welcome back! Here's your trend analysis overview."
         />
+        
+        <TrendingBanner onSearchClick={handleTrendingSearchClick} />
         
         <StatsCards />
         
@@ -62,6 +123,38 @@ export default function Dashboard() {
         
         <FloatingActionButton />
       </div>
+
+      {/* Quick Create Trend Dialog */}
+      <Dialog open={createTrendDialogOpen} onOpenChange={setCreateTrendDialogOpen}>
+        <DialogContent data-testid="dialog-quick-create-trend">
+          <DialogHeader>
+            <DialogTitle>Track Trending Topic</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Start tracking "{selectedTrendingSearch}" as a new trend?
+            </p>
+            <div className="flex gap-3">
+              <Button
+                onClick={handleQuickCreateTrend}
+                disabled={createTrendMutation.isPending}
+                className="flex-1"
+                data-testid="button-confirm-create-trend"
+              >
+                {createTrendMutation.isPending ? "Creating..." : "Track This Trend"}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setCreateTrendDialogOpen(false)}
+                disabled={createTrendMutation.isPending}
+                data-testid="button-cancel-create-trend"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
