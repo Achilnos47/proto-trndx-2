@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation } from '@tanstack/react-query';
-import { queryClient } from '@/lib/queryClient';
+import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useLocation } from 'wouter';
 
 export default function Dashboard() {
@@ -32,12 +32,9 @@ export default function Dashboard() {
 
   const createTrendMutation = useMutation({
     mutationFn: async (trendData: any) => {
-      const response = await fetch('/api/trends', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(trendData),
-      });
-      if (!response.ok) throw new Error('Failed to create trend');
+      console.log('Creating trend with data:', trendData);
+      console.log('Token in localStorage:', localStorage.getItem('trndx_token') ? 'exists' : 'missing');
+      const response = await apiRequest('POST', '/api/trends', trendData);
       return response.json();
     },
     onSuccess: () => {
@@ -92,12 +89,19 @@ export default function Dashboard() {
       hackernews: 'Tech',
       github: 'Open Source'
     };
+
+    const sources = {
+      google: 'google_trends',
+      hackernews: 'manual',
+      github: 'manual'
+    };
     
     createTrendMutation.mutate({
       name: selectedTrendingSearch,
       searchTerm: selectedTrendingSearch,
       category: categories[selectedTrendSource],
       description: sourceDescriptions[selectedTrendSource],
+      source: sources[selectedTrendSource],
       isActive: true,
       status: 'active',
     });
