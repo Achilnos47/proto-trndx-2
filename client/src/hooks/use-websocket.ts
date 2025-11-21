@@ -33,9 +33,13 @@ export function useWebSocket({
   const ws = useRef<WebSocket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState<Array<{ userId: number; username: string }>>([]);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout>();
   const reconnectAttempts = useRef(0);
   const maxReconnectAttempts = 5;
+  const hasShownErrorRef = useRef(false);
+  const authFailureRef = useRef(false);
+  const manualCloseRef = useRef(false);
 
   const connect = useCallback(() => {
     if (!user) return;
@@ -43,11 +47,13 @@ export function useWebSocket({
     const token = localStorage.getItem('trndx_token');
     if (!token) return;
 
+    // Reset auth failure flag on fresh connect (e.g., after refresh)
+    authFailureRef.current = false;
+    manualCloseRef.current = false;
+
     try {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const wsUrl = `${protocol}//${window.location.host}/ws?token=${encodeURIComponent(token)}`;
-
-      console.log('Connecting to WebSocket:', wsUrl);
 
       ws.current = new WebSocket(wsUrl);
     } catch (error) {
@@ -57,9 +63,13 @@ export function useWebSocket({
     }
 
     ws.current.onopen = () => {
-      console.log('WebSocket connected');
       setIsConnected(true);
+      // Only clear error if this isn't an auth failure retry
+      if (!authFailureRef.current) {
+        setConnectionError(null);
+      }
       reconnectAttempts.current = 0;
+      hasShownErrorRef.current = false;
 
       // Join board if boardId is provided
       if (boardId) {
@@ -73,7 +83,6 @@ export function useWebSocket({
     ws.current.onmessage = (event) => {
       try {
         const message: WSMessage = JSON.parse(event.data);
-        console.log('WebSocket message received:', message);
 
         // Call general message handler
         onMessage?.(message);
@@ -121,10 +130,22 @@ export function useWebSocket({
 
           case 'error':
             console.error('WebSocket error:', message.message);
+            // Surface auth/authorization errors to the UI
+            if (message.message && (
+              message.message.includes('Authentication') ||
+              message.message.includes('Authorization') ||
+              message.message.includes('Access denied')
+            )) {
+              setConnectionError(message.message);
+              hasShownErrorRef.current = true;
+              authFailureRef.current = true; // Mark as auth failure to prevent reconnects
+              manualCloseRef.current = true; // This is a manual close
+              ws.current?.close(); // Close connection
+            }
             break;
 
           case 'join_board_success':
-            console.log('Successfully joined board:', message.boardId);
+            // Board joined successfully
             break;
         }
       } catch (error) {
@@ -132,23 +153,52 @@ export function useWebSocket({
       }
     };
 
-    ws.current.onclose = () => {
-      console.log('WebSocket disconnected');
+    ws.current.onclose = (event) => {
       setIsConnected(false);
-      setOnlineUsers([]);
+      // Don't clear onlineUsers - preserve last known state
+      
+      // If this was a manual/intentional close, don't reconnect
+      if (manualCloseRef.current) {
+        manualCloseRef.current = false; // Reset for next connection attempt
+        return;
+      }
+      
+      // If auth failure already flagged, don't reconnect and preserve error message
+      if (authFailureRef.current) {
+        return;
+      }
+      
+      // Check if this was an explicit auth/handshake failure
+      // Only treat as auth failure if:
+      // 1. Code 1002/1008 (protocol error) - explicit server rejection
+      // 2. Server sent an auth-related error message (caught in onmessage)
+      // Don't treat code 1006 as auth failure - it's usually network issues
+      if (event.code === 1002 || event.code === 1008) {
+        if (!hasShownErrorRef.current) {
+          setConnectionError('Real-time collaboration unavailable - authentication failed');
+          hasShownErrorRef.current = true;
+          authFailureRef.current = true; // Mark as auth failure
+        }
+        return; // Don't attempt reconnect on auth failure
+      }
 
-      // Attempt to reconnect
+      // Attempt to reconnect for other errors
       if (reconnectAttempts.current < maxReconnectAttempts) {
         const timeout = Math.pow(2, reconnectAttempts.current) * 1000; // Exponential backoff
         reconnectTimeoutRef.current = setTimeout(() => {
           reconnectAttempts.current++;
           connect();
         }, timeout);
+      } else if (!hasShownErrorRef.current) {
+        setConnectionError('Real-time collaboration offline - please refresh to reconnect');
+        hasShownErrorRef.current = true;
       }
     };
 
-    ws.current.onerror = (error) => {
-      console.error('WebSocket error:', error);
+    ws.current.onerror = () => {
+      if (!hasShownErrorRef.current) {
+        setConnectionError('Connection error - real-time features may be limited');
+      }
     };
   }, [user, boardId, onMessage, onPresenceUpdate, onCommentAdded, onTrendAdded, onTrendRemoved, onLikeToggled]);
 
@@ -164,9 +214,11 @@ export function useWebSocket({
       }));
     }
 
+    manualCloseRef.current = true; // Mark as intentional close
     ws.current?.close();
+    ws.current = null; // Clear the reference
     setIsConnected(false);
-    setOnlineUsers([]);
+    // Preserve onlineUsers - don't clear last known state
   }, [boardId]);
 
   const sendMessage = useCallback((message: WSMessage) => {
@@ -218,6 +270,7 @@ export function useWebSocket({
   return {
     isConnected,
     onlineUsers,
+    connectionError,
     sendMessage,
     joinBoard,
     leaveBoard,

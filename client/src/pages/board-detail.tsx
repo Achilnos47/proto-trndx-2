@@ -81,11 +81,10 @@ export default function BoardDetailPage() {
 
   const boardId = parseInt(id || "0");
 
-  // Real-time collaboration with WebSocket
-  const { isConnected, onlineUsers } = useWebSocket({
+  // Real-time collaboration with WebSocket (optional - page works without it)
+  const websocket = useWebSocket({
     boardId: boardId || undefined,
     onPresenceUpdate: (data) => {
-      console.log('Presence update:', data);
       toast({
         title: `${data.username} ${data.action === 'joined' ? 'joined' : 'left'} the board`,
         duration: 3000,
@@ -101,7 +100,6 @@ export default function BoardDetailPage() {
       }]);
     },
     onCommentAdded: (data) => {
-      console.log('Comment added:', data);
       toast({
         title: `${data.user.username} added a comment`,
         duration: 3000,
@@ -120,7 +118,6 @@ export default function BoardDetailPage() {
       }]);
     },
     onTrendAdded: (data) => {
-      console.log('Trend added:', data);
       toast({
         title: `${data.addedBy.username} added a trend`,
         description: data.trend?.name,
@@ -140,7 +137,6 @@ export default function BoardDetailPage() {
       }]);
     },
     onTrendRemoved: (data) => {
-      console.log('Trend removed:', data);
       toast({
         title: `${data.removedBy.username} removed a trend`,
         duration: 3000,
@@ -159,7 +155,6 @@ export default function BoardDetailPage() {
       }]);
     },
     onLikeToggled: (data) => {
-      console.log('Like toggled:', data);
       toast({
         title: `${data.username} ${data.liked ? 'liked' : 'unliked'} the board`,
         duration: 3000,
@@ -377,13 +372,19 @@ export default function BoardDetailPage() {
           </div>
           
           {/* Real-time Presence Indicator */}
-          <PresenceIndicator onlineUsers={onlineUsers} className="mb-2" />
+          <PresenceIndicator onlineUsers={websocket?.onlineUsers || []} className="mb-2" />
           
           {/* WebSocket Connection Status */}
-          {isConnected && (
+          {websocket?.isConnected && (
             <div className="flex items-center gap-2 text-xs text-green-600">
               <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
               <span>Real-time collaboration active</span>
+            </div>
+          )}
+          {websocket?.connectionError && (
+            <div className="flex items-center gap-2 text-xs text-amber-600 mt-2">
+              <div className="h-2 w-2 rounded-full bg-amber-500" />
+              <span>{websocket.connectionError}</span>
             </div>
           )}
         </div>
