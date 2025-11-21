@@ -27,7 +27,8 @@ Preferred communication style: Simple, everyday language.
 - **AI Integration**: Groq-based AI analysis (with support for OpenAI, Anthropic, Google Gemini keys), automated batch processing, on-demand analysis, and usage tracking.
 
 ### Feature Specifications
-- **Authentication**: JWT, bcrypt, session management, role-based access, onboarding.
+- **Authentication**: JWT, bcrypt, session management, role-based access, onboarding, password reset via email.
+- **Password Reset**: Secure token-based password reset flow using Resend email service with 1-hour token expiration.
 - **Trend Management**: Reddit, Google Trends, manual entry, categorization, tagging, bulk operations.
 - **Analytics**: Momentum, volatility, prediction, sentiment analysis.
 - **User Interface**: Responsive, light theme, interactive charts, real-time notifications, onboarding.
@@ -50,4 +51,5 @@ Preferred communication style: Simple, everyday language.
     - Google Trends (public API, future planned integration for paid API)
     - Groq (for AI analysis)
     - OpenAI, Anthropic, Google Gemini (user-provided API keys for AI analysis)
+    - Resend (for transactional emails, password resets)
 - **Development Tools**: TypeScript, ESBuild, Vite, Tailwind CSS
