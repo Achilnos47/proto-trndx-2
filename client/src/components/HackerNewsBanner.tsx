@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Flame, ChevronLeft, ChevronRight, MessageCircle, ArrowUpCircle } from "lucide-react";
+import { Flame, ChevronLeft, ChevronRight, MessageCircle, ArrowUpCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useRef } from "react";
@@ -14,7 +14,13 @@ interface HackerNewsStory {
   time: number;
 }
 
-export function HackerNewsBanner({ onStoryClick }: { onStoryClick?: (title: string, url?: string) => void }) {
+interface HackerNewsBannerProps {
+  onStoryClick?: (title: string, url?: string) => void;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
+}
+
+export function HackerNewsBanner({ onStoryClick, isCollapsed = false, onToggleCollapse }: HackerNewsBannerProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
@@ -75,9 +81,18 @@ export function HackerNewsBanner({ onStoryClick }: { onStoryClick?: (title: stri
           <span className="text-xs text-muted-foreground ml-auto">
             Powered by Hacker News
           </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggleCollapse}
+            className="h-6 w-6 ml-2"
+            data-testid="button-toggle-hackernews"
+          >
+            {isCollapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+          </Button>
         </div>
 
-        <div className="relative">
+        {!isCollapsed && (<div className="relative">
           {showLeftArrow && (
             <Button
               variant="ghost"
@@ -135,7 +150,7 @@ export function HackerNewsBanner({ onStoryClick }: { onStoryClick?: (title: stri
               <ChevronRight className="h-4 w-4" />
             </Button>
           )}
-        </div>
+        </div>)}
       </div>
 
       <style>{`

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Star, ChevronLeft, ChevronRight, Code2, TrendingUp } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight, Code2, TrendingUp, ChevronDown, ChevronUp } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useRef } from "react";
@@ -14,7 +14,13 @@ interface GitHubRepo {
   todayStars: number;
 }
 
-export function GitHubTrendingBanner({ onRepoClick }: { onRepoClick?: (repoName: string, url: string) => void }) {
+interface GitHubTrendingBannerProps {
+  onRepoClick?: (repoName: string, url: string) => void;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
+}
+
+export function GitHubTrendingBanner({ onRepoClick, isCollapsed = false, onToggleCollapse }: GitHubTrendingBannerProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
@@ -90,9 +96,18 @@ export function GitHubTrendingBanner({ onRepoClick }: { onRepoClick?: (repoName:
           <span className="text-xs text-muted-foreground ml-auto">
             Powered by GitHub
           </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggleCollapse}
+            className="h-6 w-6 ml-2"
+            data-testid="button-toggle-github"
+          >
+            {isCollapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+          </Button>
         </div>
 
-        <div className="relative">
+        {!isCollapsed && (<div className="relative">
           {showLeftArrow && (
             <Button
               variant="ghost"
@@ -164,7 +179,7 @@ export function GitHubTrendingBanner({ onRepoClick }: { onRepoClick?: (repoName:
               <ChevronRight className="h-4 w-4" />
             </Button>
           )}
-        </div>
+        </div>)}
       </div>
 
       <style>{`

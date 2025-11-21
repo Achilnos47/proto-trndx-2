@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, Flame, ChevronLeft, ChevronRight } from "lucide-react";
+import { TrendingUp, Flame, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useRef } from "react";
@@ -16,7 +16,13 @@ interface TrendingSearchesResponse {
   source: string;
 }
 
-export function TrendingBanner({ onSearchClick }: { onSearchClick?: (search: string) => void }) {
+interface TrendingBannerProps {
+  onSearchClick?: (search: string) => void;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
+}
+
+export function TrendingBanner({ onSearchClick, isCollapsed = false, onToggleCollapse }: TrendingBannerProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
@@ -77,9 +83,18 @@ export function TrendingBanner({ onSearchClick }: { onSearchClick?: (search: str
           <span className="text-xs text-muted-foreground ml-auto">
             Powered by Google Trends
           </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggleCollapse}
+            className="h-6 w-6 ml-2"
+            data-testid="button-toggle-google-trends"
+          >
+            {isCollapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+          </Button>
         </div>
 
-        <div className="relative">
+        {!isCollapsed && (<div className="relative">
           {/* Left scroll button */}
           {showLeftArrow && (
             <Button
@@ -135,7 +150,7 @@ export function TrendingBanner({ onSearchClick }: { onSearchClick?: (search: str
               <ChevronRight className="h-4 w-4" />
             </Button>
           )}
-        </div>
+        </div>)}
       </div>
 
       {/* Hide scrollbar */}
