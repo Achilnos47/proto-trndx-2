@@ -34,6 +34,11 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
+  async getUserByResetToken(token: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.resetToken, token)).limit(1);
+    return result[0];
+  }
+
   async getAllUsers(): Promise<User[]> {
     return await db.select().from(users);
   }

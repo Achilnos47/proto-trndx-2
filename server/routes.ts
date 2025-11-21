@@ -12,6 +12,8 @@ import { initializeTrendAnalyzer, trendAnalyzer } from "./services/trend-analyze
 import { batchAnalyzer } from "./services/batch-analyzer";
 import { insertUserSchema, insertTrendSchema, insertSourceSchema, insertNotificationSchema, insertActivitySchema, insertTagSchema, insertTrendTagSchema, insertSourceTagSchema, insertUserAPIKeySchema } from "@shared/schema";
 import { z } from "zod";
+import { emailService } from "./services/email";
+import { randomBytes } from "crypto";
 
 // Auth middleware
 function authenticateToken(req: Request, res: Response, next: Function) {
@@ -118,6 +120,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).json({ message: "Internal server error", error: error.message });
+    }
+  });
+
+  app.post("/api/auth/forgot-password", async (req: Request, res: Response) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        return res.status(200).json({ message: "If an account exists with this email, a password reset link has been sent." });
+      }
+
+      const resetToken = randomBytes(32).toString('hex');
+      const resetTokenExpiry = new Date(Date.now() + 3600000);
+
+      await storage.updateUser(user.id, {
+        resetToken,
+        resetTokenExpiry,
+      });
+
+      await emailService.sendPasswordResetEmail({
+        email: user.email,
+        resetToken,
+        username: user.username,
+      });
+
+      res.status(200).json({ message: "If an account exists with this email, a password reset link has been sent." });
+    } catch (error) {
+      console.error("Forgot password error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/auth/reset-password", async (req: Request, res: Response) => {
+    try {
+      const { token, newPassword } = req.body;
+      
+      if (!token || !newPassword) {
+        return res.status(400).json({ message: "Token and new password are required" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters long" });
+      }
+
+      const user = await storage.getUserByResetToken(token);
+      
+      if (!user || !user.resetTokenExpiry) {
+        return res.status(400).json({ message: "Invalid or expired reset token" });
+      }
+
+      if (new Date() > new Date(user.resetTokenExpiry)) {
+        return res.status(400).json({ message: "Reset token has expired" });
+      }
+
+      const hashedPassword = await hashPassword(newPassword);
+      
+      await storage.updateUser(user.id, {
+        password: hashedPassword,
+        resetToken: null,
+        resetTokenExpiry: null,
+      });
+
+      await storage.addActivity({
+        userId: user.id,
+        type: "password_reset",
+        description: "Password was reset successfully",
+        metadata: { source: "system" },
+      });
+
+      res.status(200).json({ message: "Password has been reset successfully" });
+    } catch (error) {
+      console.error("Reset password error:", error);
+      res.status(500).json({ message: "Internal server error" });
     }
   });
 
