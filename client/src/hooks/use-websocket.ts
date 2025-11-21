@@ -43,12 +43,18 @@ export function useWebSocket({
     const token = localStorage.getItem('trndx_token');
     if (!token) return;
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/ws?token=${encodeURIComponent(token)}`;
+    try {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${protocol}//${window.location.host}/ws?token=${encodeURIComponent(token)}`;
 
-    console.log('Connecting to WebSocket:', wsUrl);
+      console.log('Connecting to WebSocket:', wsUrl);
 
-    ws.current = new WebSocket(wsUrl);
+      ws.current = new WebSocket(wsUrl);
+    } catch (error) {
+      console.error('Failed to create WebSocket connection:', error);
+      setIsConnected(false);
+      return;
+    }
 
     ws.current.onopen = () => {
       console.log('WebSocket connected');

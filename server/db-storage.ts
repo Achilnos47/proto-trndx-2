@@ -972,6 +972,24 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  async addBoardComment(comment: InsertBoardComment): Promise<BoardComment> {
+    return this.createBoardComment(comment);
+  }
+
+  async getBoardLikes(boardId: number): Promise<number> {
+    try {
+      const board = await db.select({ likesCount: trendBoards.likesCount })
+        .from(trendBoards)
+        .where(eq(trendBoards.id, boardId))
+        .limit(1);
+      
+      return board[0]?.likesCount || 0;
+    } catch (error) {
+      console.error('Error fetching board likes:', error);
+      return 0;
+    }
+  }
+
   // Notes operations
   async getNotes(userId: number, limit: number = 50, offset: number = 0, sortBy: string = 'createdAt', sortOrder: string = 'desc', tagId?: number, search?: string): Promise<Note[]> {
     try {
