@@ -26,6 +26,7 @@ import { useLocation } from 'wouter';
 export default function Dashboard() {
   const [createTrendDialogOpen, setCreateTrendDialogOpen] = useState(false);
   const [selectedTrendingSearch, setSelectedTrendingSearch] = useState('');
+  const [selectedTrendUrl, setSelectedTrendUrl] = useState<string | null>(null);
   const [selectedTrendSource, setSelectedTrendSource] = useState<'google' | 'hackernews' | 'github'>('google');
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -59,18 +60,21 @@ export default function Dashboard() {
 
   const handleTrendingSearchClick = (search: string) => {
     setSelectedTrendingSearch(search);
+    setSelectedTrendUrl(null); // Google Trends doesn't have direct URLs
     setSelectedTrendSource('google');
     setCreateTrendDialogOpen(true);
   };
 
-  const handleHackerNewsClick = (title: string) => {
+  const handleHackerNewsClick = (title: string, url?: string) => {
     setSelectedTrendingSearch(title);
+    setSelectedTrendUrl(url || null);
     setSelectedTrendSource('hackernews');
     setCreateTrendDialogOpen(true);
   };
 
-  const handleGitHubClick = (repoName: string) => {
+  const handleGitHubClick = (repoName: string, url: string) => {
     setSelectedTrendingSearch(repoName);
+    setSelectedTrendUrl(url);
     setSelectedTrendSource('github');
     setCreateTrendDialogOpen(true);
   };
@@ -193,6 +197,16 @@ export default function Dashboard() {
             <p className="text-sm text-muted-foreground">
               Start tracking "{selectedTrendingSearch}" as a new trend?
             </p>
+            {selectedTrendUrl && (
+              <Button
+                variant="outline"
+                onClick={() => window.open(selectedTrendUrl, '_blank')}
+                className="w-full"
+                data-testid="button-goto-source"
+              >
+                {selectedTrendSource === 'hackernews' ? 'Go To Article' : 'Go To Repository'}
+              </Button>
+            )}
             <div className="flex gap-3">
               <Button
                 onClick={handleQuickCreateTrend}

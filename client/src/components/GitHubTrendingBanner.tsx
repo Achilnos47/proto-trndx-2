@@ -14,7 +14,7 @@ interface GitHubRepo {
   todayStars: number;
 }
 
-export function GitHubTrendingBanner({ onRepoClick }: { onRepoClick?: (repoName: string) => void }) {
+export function GitHubTrendingBanner({ onRepoClick }: { onRepoClick?: (repoName: string, url: string) => void }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
@@ -115,7 +115,7 @@ export function GitHubTrendingBanner({ onRepoClick }: { onRepoClick?: (repoName:
             {data.map((repo, index) => (
               <button
                 key={`${repo.owner}/${repo.name}`}
-                onClick={() => onRepoClick?.(`${repo.owner}/${repo.name}`)}
+                onClick={() => onRepoClick?.(`${repo.owner}/${repo.name}`, repo.url)}
                 className="flex-shrink-0 group cursor-pointer"
                 data-testid={`button-github-repo-${index}`}
               >

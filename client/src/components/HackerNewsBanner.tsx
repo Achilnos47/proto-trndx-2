@@ -14,7 +14,7 @@ interface HackerNewsStory {
   time: number;
 }
 
-export function HackerNewsBanner({ onStoryClick }: { onStoryClick?: (title: string) => void }) {
+export function HackerNewsBanner({ onStoryClick }: { onStoryClick?: (title: string, url?: string) => void }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
@@ -100,7 +100,7 @@ export function HackerNewsBanner({ onStoryClick }: { onStoryClick?: (title: stri
             {data.map((story, index) => (
               <button
                 key={story.id}
-                onClick={() => onStoryClick?.(story.title)}
+                onClick={() => onStoryClick?.(story.title, story.url)}
                 className="flex-shrink-0 group cursor-pointer"
                 data-testid={`button-hn-story-${index}`}
               >
