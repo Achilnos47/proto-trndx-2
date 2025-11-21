@@ -64,7 +64,19 @@ export default function Login() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-navy">Password</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password" className="text-navy">Password</Label>
+                  <Link href="/forgot-password">
+                    <Button 
+                      variant="link" 
+                      className="p-0 h-auto text-xs text-vibrant-pink hover:text-vibrant-pink/80"
+                      data-testid="link-forgot-password"
+                      type="button"
+                    >
+                      Forgot password?
+                    </Button>
+                  </Link>
+                </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
                   <Input
@@ -83,6 +95,7 @@ export default function Login() {
                 type="submit"
                 className="w-full bg-gradient-to-r from-vibrant-pink to-bright-mint text-white font-semibold hover:opacity-90 transition-all shadow-lg"
                 disabled={isLoggingIn}
+                data-testid="button-sign-in"
               >
                 {isLoggingIn ? 'Signing In...' : 'Sign In'}
               </Button>
