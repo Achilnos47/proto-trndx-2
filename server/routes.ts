@@ -2321,26 +2321,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Real-time board like toggling
+  // Real-time board like toggling (duplicate endpoint - can be removed or merged with line 1340)
   app.post("/api/boards/:boardId/like", authenticateToken, async (req: Request, res: Response) => {
     try {
       const boardId = parseInt(req.params.boardId);
       const userId = (req as any).user.userId;
       
-      const result = await storage.toggleBoardLike(boardId, userId);
+      const liked = await storage.toggleBoardLike({ boardId, userId });
+      const likesCount = await storage.getBoardLikes(boardId);
 
       // Broadcast like toggle to all board members
       broadcastToBoard(boardId, {
         type: 'like_toggled',
         data: {
-          liked: result.liked,
+          liked,
           userId,
           username: (req as any).user.username
         },
         timestamp: new Date().toISOString()
       });
 
-      res.json(result);
+      res.json({ liked, likesCount });
     } catch (error) {
       logger.error("Error toggling board like:", error);
       res.status(500).json({ message: "Failed to toggle board like" });

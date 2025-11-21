@@ -900,25 +900,27 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async toggleBoardLike(boardId: number, userId: number): Promise<{ liked: boolean }> {
+  async toggleBoardLike(like: InsertBoardLike): Promise<boolean> {
     try {
+      const { boardId, userId } = like;
+      
       // Check if like exists
       const existingLike = await db
         .select()
         .from(boardLikes)
-        .where(and(eq(boardLikes.boardId, boardId), eq(boardLikes.userId, userId)))
+        .where(and(eq(boardLikes.boardId, boardId!), eq(boardLikes.userId, userId!)))
         .limit(1);
 
       if (existingLike.length > 0) {
         // Unlike
-        await db.delete(boardLikes).where(and(eq(boardLikes.boardId, boardId), eq(boardLikes.userId, userId)));
+        await db.delete(boardLikes).where(and(eq(boardLikes.boardId, boardId!), eq(boardLikes.userId, userId!)));
         
         // Decrement likes count
         await db.update(trendBoards)
           .set({ likesCount: sql`${trendBoards.likesCount} - 1` })
-          .where(eq(trendBoards.id, boardId));
+          .where(eq(trendBoards.id, boardId!));
         
-        return { liked: false };
+        return false;
       } else {
         // Like
         await db.insert(boardLikes).values({ boardId, userId });
@@ -926,9 +928,9 @@ export class DatabaseStorage implements IStorage {
         // Increment likes count
         await db.update(trendBoards)
           .set({ likesCount: sql`${trendBoards.likesCount} + 1` })
-          .where(eq(trendBoards.id, boardId));
+          .where(eq(trendBoards.id, boardId!));
         
-        return { liked: true };
+        return true;
       }
     } catch (error) {
       console.error('Error toggling board like:', error);
