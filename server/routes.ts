@@ -6,6 +6,8 @@ import { hashPassword, verifyPassword, generateToken, verifyToken, extractTokenF
 import { redditService } from "./services/reddit";
 import { analyticsService } from "./services/analytics";
 import { googleTrendsService } from "./services/googleTrends";
+import { hackerNewsService } from "./services/hackerNews";
+import { githubService } from "./services/github";
 import { performanceLogger, logger } from "./middleware/logger";
 import { encryptAPIKey, decryptAPIKey, maskAPIKey } from "./utils/crypto";
 import { initializeTrendAnalyzer, trendAnalyzer } from "./services/trend-analyzer";
@@ -1066,6 +1068,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       logger.error('Error collecting Google Trends data', { error });
       res.status(500).json({ message: "Failed to collect Google Trends data" });
+    }
+  });
+
+  // Hacker News integration endpoints
+  app.get("/api/hackernews/top-stories", async (req: Request, res: Response) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 15;
+      logger.info('Fetching Hacker News top stories', { limit });
+      
+      const stories = await hackerNewsService.getTopStories(limit);
+      
+      res.json(stories);
+    } catch (error) {
+      logger.error('Error fetching HN top stories', { error });
+      res.status(500).json({ message: "Failed to fetch Hacker News stories" });
+    }
+  });
+
+  // GitHub Trending integration endpoints
+  app.get("/api/github/trending", async (req: Request, res: Response) => {
+    try {
+      const language = (req.query.language as string) || '';
+      const since = (req.query.since as string) || 'daily';
+      logger.info('Fetching GitHub trending repos', { language, since });
+      
+      const repos = await githubService.getTrendingRepos(language, since);
+      
+      res.json(repos);
+    } catch (error) {
+      logger.error('Error fetching GitHub trending repos', { error });
+      res.status(500).json({ message: "Failed to fetch GitHub trending repositories" });
     }
   });
 
