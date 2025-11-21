@@ -34,9 +34,9 @@ Preferred communication style: Simple, everyday language.
 - **User Interface**: Responsive, light theme, interactive charts, real-time notifications, onboarding.
 - **Settings Page**: Tabbed navigation for Profile, Notifications, Privacy, and API & Data with CRUD.
 - **Sources Page**: CRUD operations for 11 source types, filtering, sorting, pagination, global tagging.
-- **Google Trends Integration**: Top 15 trending searches banner with quick-create trend functionality.
-- **Hacker News Banner**: "Trending in Tech" widget displaying top stories from Hacker News (Firebase API), horizontal scrolling with points/comments, one-click "Track This Trend" functionality. Orange theme (#ff6600) with mock fallback data.
-- **GitHub Trending Banner**: "Hot Repos Today" widget displaying trending repositories from GitHub public API, horizontal scrolling with stars/language, one-click "Track This Trend" functionality. Purple theme (#ff1af7) with mock fallback data.
+- **Google Trends Integration**: Top 15 trending searches banner with quick-create trend functionality, collapse/expand toggle with localStorage persistence.
+- **Hacker News Banner**: "Trending in Tech" widget displaying top stories from Hacker News (Firebase API), horizontal scrolling with points/comments, one-click "Track This Trend" functionality, "Go To Article" button to visit source in new tab, collapse/expand toggle with localStorage persistence. Orange theme (#ff6600) with mock fallback data.
+- **GitHub Trending Banner**: "Hot Repos Today" widget displaying trending repositories from GitHub public API, horizontal scrolling with stars/language, one-click "Track This Trend" functionality, "Go To Repository" button to visit source in new tab, collapse/expand toggle with localStorage persistence. Purple theme (#ff1af7) with mock fallback data.
 - **Momentum Alert Bar**: Automated alerts for trends with 15%+ momentum changes or 20%+ volatility spikes, dismissible color-coded cards with quick actions (view details, compare, AI analysis).
 - **Global Tagging System**: 30 curated default tags, CRUD operations, color-coded interface.
 - **Performance Optimization**: Node-cache middleware, winston logging, pagination, caching for dashboard stats.
