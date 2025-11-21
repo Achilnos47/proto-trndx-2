@@ -1,7 +1,7 @@
 # TrndX - Comprehensive Trend Analysis Platform
 
 ## Overview
-TrndX is a full-stack trend analysis platform designed to track, analyze, and visualize trends from diverse data sources like Reddit, Google Trends, and manual entries. It offers comprehensive analytics, real-time monitoring, and personalized insights to empower users in trend discovery and analysis.
+TrndX is a full-stack trend analysis platform designed to track, analyze, and visualize trends from diverse data sources like Hacker News, GitHub, Google Trends, and manual entries. It offers comprehensive analytics, real-time monitoring, and personalized insights to empower users in trend discovery and analysis. Features three free trending data banners on the dashboard (no API keys required): Google Trends, Hacker News, and GitHub Trending.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -35,7 +35,8 @@ Preferred communication style: Simple, everyday language.
 - **Settings Page**: Tabbed navigation for Profile, Notifications, Privacy, and API & Data with CRUD.
 - **Sources Page**: CRUD operations for 11 source types, filtering, sorting, pagination, global tagging.
 - **Google Trends Integration**: Top 15 trending searches banner with quick-create trend functionality.
-- **Reddit Buzz Heatmap**: Smart hybrid widget displaying hot threads from user's tracked subreddits (or r/all fallback), horizontal scrolling with upvotes/comments, one-click monitor functionality.
+- **Hacker News Banner**: "Trending in Tech" widget displaying top stories from Hacker News (Firebase API), horizontal scrolling with points/comments, one-click "Track This Trend" functionality. Orange theme (#ff6600) with mock fallback data.
+- **GitHub Trending Banner**: "Hot Repos Today" widget displaying trending repositories from GitHub public API, horizontal scrolling with stars/language, one-click "Track This Trend" functionality. Purple theme (#ff1af7) with mock fallback data.
 - **Momentum Alert Bar**: Automated alerts for trends with 15%+ momentum changes or 20%+ volatility spikes, dismissible color-coded cards with quick actions (view details, compare, AI analysis).
 - **Global Tagging System**: 30 curated default tags, CRUD operations, color-coded interface.
 - **Performance Optimization**: Node-cache middleware, winston logging, pagination, caching for dashboard stats.
@@ -47,8 +48,9 @@ Preferred communication style: Simple, everyday language.
 - **Charts**: Recharts
 - **Authentication**: JWT, bcrypt
 - **External APIs**:
-    - Reddit API (OAuth, rate limiting)
-    - Google Trends (public API, future planned integration for paid API)
+    - Hacker News Firebase API (public, no authentication required)
+    - GitHub Public API (trending repositories, no authentication required)
+    - Google Trends (public API)
     - Groq (for AI analysis)
     - OpenAI, Anthropic, Google Gemini (user-provided API keys for AI analysis)
     - Resend (for transactional emails, password resets)
