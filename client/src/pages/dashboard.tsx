@@ -14,7 +14,7 @@ import { TrendingBanner } from '@/components/TrendingBanner';
 import { HackerNewsBanner } from '@/components/HackerNewsBanner';
 import { GitHubTrendingBanner } from '@/components/GitHubTrendingBanner';
 import { MomentumAlertBar } from '@/components/MomentumAlertBar';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,30 @@ export default function Dashboard() {
   const [selectedTrendSource, setSelectedTrendSource] = useState<'google' | 'hackernews' | 'github'>('google');
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+
+  // Banner collapse states with localStorage persistence
+  const [googleTrendsCollapsed, setGoogleTrendsCollapsed] = useState(() => {
+    return localStorage.getItem('trndx_google_trends_collapsed') === 'true';
+  });
+  const [hackerNewsCollapsed, setHackerNewsCollapsed] = useState(() => {
+    return localStorage.getItem('trndx_hackernews_collapsed') === 'true';
+  });
+  const [githubCollapsed, setGithubCollapsed] = useState(() => {
+    return localStorage.getItem('trndx_github_collapsed') === 'true';
+  });
+
+  // Persist collapse states to localStorage
+  useEffect(() => {
+    localStorage.setItem('trndx_google_trends_collapsed', String(googleTrendsCollapsed));
+  }, [googleTrendsCollapsed]);
+
+  useEffect(() => {
+    localStorage.setItem('trndx_hackernews_collapsed', String(hackerNewsCollapsed));
+  }, [hackerNewsCollapsed]);
+
+  useEffect(() => {
+    localStorage.setItem('trndx_github_collapsed', String(githubCollapsed));
+  }, [githubCollapsed]);
 
   const createTrendMutation = useMutation({
     mutationFn: async (trendData: any) => {
@@ -132,11 +156,23 @@ export default function Dashboard() {
           subtitle="Welcome back! Here's your trend analysis overview."
         />
         
-        <TrendingBanner onSearchClick={handleTrendingSearchClick} />
+        <TrendingBanner 
+          onSearchClick={handleTrendingSearchClick}
+          isCollapsed={googleTrendsCollapsed}
+          onToggleCollapse={() => setGoogleTrendsCollapsed(!googleTrendsCollapsed)}
+        />
         
-        <HackerNewsBanner onStoryClick={handleHackerNewsClick} />
+        <HackerNewsBanner 
+          onStoryClick={handleHackerNewsClick}
+          isCollapsed={hackerNewsCollapsed}
+          onToggleCollapse={() => setHackerNewsCollapsed(!hackerNewsCollapsed)}
+        />
         
-        <GitHubTrendingBanner onRepoClick={handleGitHubClick} />
+        <GitHubTrendingBanner 
+          onRepoClick={handleGitHubClick}
+          isCollapsed={githubCollapsed}
+          onToggleCollapse={() => setGithubCollapsed(!githubCollapsed)}
+        />
         
         <StatsCards />
         
