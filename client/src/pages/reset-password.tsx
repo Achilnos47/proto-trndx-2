@@ -43,13 +43,7 @@ export default function ResetPassword() {
     setIsLoading(true);
 
     try {
-      await apiRequest("/api/auth/reset-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ token, newPassword }),
-      });
+      await apiRequest("POST", "/api/auth/reset-password", { token, newPassword });
 
       setSuccess(true);
       setTimeout(() => {

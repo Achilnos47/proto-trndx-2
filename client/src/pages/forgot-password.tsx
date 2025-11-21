@@ -19,13 +19,7 @@ export default function ForgotPassword() {
     setIsLoading(true);
 
     try {
-      await apiRequest("/api/auth/forgot-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email }),
-      });
+      await apiRequest("POST", "/api/auth/forgot-password", { email });
 
       setSubmitted(true);
     } catch (err: any) {
