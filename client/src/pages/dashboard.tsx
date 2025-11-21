@@ -11,7 +11,8 @@ import SourceDistributionChart from '@/components/dashboard/source-distribution-
 import AIInsightsSection from '@/components/dashboard/ai-insights-section';
 import FloatingActionButton from '@/components/ui/floating-action-button';
 import { TrendingBanner } from '@/components/TrendingBanner';
-import { RedditBuzzHeatmap } from '@/components/RedditBuzzHeatmap';
+import { HackerNewsBanner } from '@/components/HackerNewsBanner';
+import { GitHubTrendingBanner } from '@/components/GitHubTrendingBanner';
 import { MomentumAlertBar } from '@/components/MomentumAlertBar';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -25,8 +26,7 @@ import { useLocation } from 'wouter';
 export default function Dashboard() {
   const [createTrendDialogOpen, setCreateTrendDialogOpen] = useState(false);
   const [selectedTrendingSearch, setSelectedTrendingSearch] = useState('');
-  const [monitorThreadDialogOpen, setMonitorThreadDialogOpen] = useState(false);
-  const [selectedRedditThread, setSelectedRedditThread] = useState<any>(null);
+  const [selectedTrendSource, setSelectedTrendSource] = useState<'google' | 'hackernews' | 'github'>('google');
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -44,11 +44,8 @@ export default function Dashboard() {
       queryClient.invalidateQueries({ queryKey: ['/api/trends'] });
       queryClient.invalidateQueries({ queryKey: ['/api/dashboard/stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/trends/momentum-alerts'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/reddit/hot-threads'] });
       setCreateTrendDialogOpen(false);
       setSelectedTrendingSearch('');
-      setMonitorThreadDialogOpen(false);
-      setSelectedRedditThread(null);
       toast({
         title: "Success",
         description: "Trend created successfully",
@@ -65,48 +62,47 @@ export default function Dashboard() {
 
   const handleTrendingSearchClick = (search: string) => {
     setSelectedTrendingSearch(search);
+    setSelectedTrendSource('google');
+    setCreateTrendDialogOpen(true);
+  };
+
+  const handleHackerNewsClick = (title: string) => {
+    setSelectedTrendingSearch(title);
+    setSelectedTrendSource('hackernews');
+    setCreateTrendDialogOpen(true);
+  };
+
+  const handleGitHubClick = (repoName: string) => {
+    setSelectedTrendingSearch(repoName);
+    setSelectedTrendSource('github');
     setCreateTrendDialogOpen(true);
   };
 
   const handleQuickCreateTrend = () => {
     if (!selectedTrendingSearch) return;
     
+    const sourceDescriptions = {
+      google: 'Trending topic from Google Trends',
+      hackernews: 'Trending story from Hacker News',
+      github: 'Trending repository from GitHub'
+    };
+
+    const categories = {
+      google: 'Trending',
+      hackernews: 'Tech',
+      github: 'Open Source'
+    };
+    
     createTrendMutation.mutate({
       name: selectedTrendingSearch,
       searchTerm: selectedTrendingSearch,
-      category: 'Trending',
-      description: `Trending topic from Google Trends`,
+      category: categories[selectedTrendSource],
+      description: sourceDescriptions[selectedTrendSource],
       isActive: true,
       status: 'active',
     });
   };
 
-  const handleRedditThreadClick = (thread: any) => {
-    setSelectedRedditThread(thread);
-    setMonitorThreadDialogOpen(true);
-  };
-
-  const handleMonitorThread = () => {
-    if (!selectedRedditThread) return;
-    
-    createTrendMutation.mutate({
-      name: selectedRedditThread.title.substring(0, 100),
-      searchTerm: selectedRedditThread.title,
-      category: 'Reddit',
-      description: `Hot thread from r/${selectedRedditThread.subreddit_display}`,
-      source: 'reddit',
-      sourceData: {
-        url: selectedRedditThread.url,
-        subreddit: selectedRedditThread.subreddit_display,
-        score: selectedRedditThread.score,
-        comments: selectedRedditThread.num_comments,
-      },
-      isActive: true,
-      status: 'active',
-    });
-    setMonitorThreadDialogOpen(false);
-    setSelectedRedditThread(null);
-  };
 
   const handleViewTrendDetails = (trendId: number) => {
     setLocation(`/trends?highlight=${trendId}`);
@@ -130,7 +126,9 @@ export default function Dashboard() {
         
         <TrendingBanner onSearchClick={handleTrendingSearchClick} />
         
-        <RedditBuzzHeatmap onThreadClick={handleRedditThreadClick} />
+        <HackerNewsBanner onStoryClick={handleHackerNewsClick} />
+        
+        <GitHubTrendingBanner onRepoClick={handleGitHubClick} />
         
         <StatsCards />
         
@@ -213,53 +211,6 @@ export default function Dashboard() {
         </DialogContent>
       </Dialog>
 
-      {/* Monitor Reddit Thread Dialog */}
-      <Dialog open={monitorThreadDialogOpen} onOpenChange={setMonitorThreadDialogOpen}>
-        <DialogContent data-testid="dialog-monitor-reddit-thread">
-          <DialogHeader>
-            <DialogTitle>Monitor Reddit Thread</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            {selectedRedditThread && (
-              <>
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold text-[#ff5a5f]">
-                    r/{selectedRedditThread.subreddit_display}
-                  </p>
-                  <p className="text-sm font-medium text-[#1a1e3f]">
-                    {selectedRedditThread.title}
-                  </p>
-                  <div className="flex gap-3 text-xs text-muted-foreground">
-                    <span>👍 {selectedRedditThread.score} upvotes</span>
-                    <span>💬 {selectedRedditThread.num_comments} comments</span>
-                  </div>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Start monitoring this Reddit thread as a new trend?
-                </p>
-              </>
-            )}
-            <div className="flex gap-3">
-              <Button
-                onClick={handleMonitorThread}
-                disabled={createTrendMutation.isPending}
-                className="flex-1"
-                data-testid="button-confirm-monitor-thread"
-              >
-                {createTrendMutation.isPending ? "Creating..." : "Monitor This Thread"}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setMonitorThreadDialogOpen(false)}
-                disabled={createTrendMutation.isPending}
-                data-testid="button-cancel-monitor-thread"
-              >
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
